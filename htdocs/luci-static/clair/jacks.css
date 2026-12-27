@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* The contacts, wire and plug are individual SVG groups. State and
+ * insertion timing stay with LuCI's existing carrier-change rules. */
+#view .ifacebox > .cl-jack {
+    stroke: none;
+    color-interpolation: sRGB;
+    shape-rendering: geometricPrecision;
+}
+
+/* The silver surround picks up less of the white studio light at night. */
+[data-darkmode="true"] #view .cl-jack [id$="-rim"] stop:first-child { stop-color: #d7e5fc; }
+[data-darkmode="true"] #view .cl-jack [id$="-rim"] stop:nth-child(3) { stop-color: #889bb8; }
+[data-darkmode="true"] #view .cl-jack [id$="-well"] stop:last-child { stop-color: #485c76; }
+[data-darkmode="true"] #view .cl-jack [id$="-glass"] stop:nth-child(3) { stop-color: #32acff; }
+
+@media (prefers-contrast: more) {
+    #view .cl-jack .cl-socket > :first-child { stroke: var(--secondary); stroke-width: 1; }
+    #view .cl-jack .cl-pins path { stroke: #fff5d8; }
+}
+@media (forced-colors: active) {
+    #view .cl-jack { forced-color-adjust: none; }
+    #view .cl-jack .cl-socket > :first-child { fill: CanvasText; opacity: 1; }
+    #view .cl-jack .cl-socket > :nth-child(2) { fill: Canvas; }
+    #view .cl-jack .cl-socket > :nth-child(4) { fill: CanvasText; }
+    #view .cl-jack .cl-socket > [stroke],
+    #view .cl-jack .cl-tip > :not(:first-child),
+    #view .cl-jack .cl-cable > :not(:first-child) { display: none; }
+    #view .cl-jack .cl-pins path { stroke: Canvas; }
+    #view .cl-jack .cl-tip > :first-child { fill: Canvas; opacity: 1; }
+    #view .cl-jack .cl-cable > :first-child { stroke: LinkText; }
+}

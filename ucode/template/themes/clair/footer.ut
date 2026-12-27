@@ -1,0 +1,16 @@
+{#
+ Adapted from LuCI's Bootstrap footer for Clair.
+ SPDX-License-Identifier: Apache-2.0
+-#}
+{% if (!blank_page): %}
+        </main>
+        <footer id="cl-footer">
+            <a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">{{ entityencode(version.distname, true) }} {{ entityencode(version.distversion, true) }} ({{ entityencode(version.distrevision, true) }})</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">{{ entityencode(version.luciname, true) }} ({{ entityencode(version.luciversion, true) }})</a>
+            {% if (lua_active): %}<span>{{ _('Lua compatibility mode active') }}</span>{% endif %}
+        </footer>
+    </div>
+{% endif %}
+</body>
+</html>

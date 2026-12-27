@@ -1,0 +1,67 @@
+{#
+ Clair login. Keep LuCI's normal POST fields, including empty-password first boot.
+ SPDX-License-Identifier: Apache-2.0
+-#}
+{% include(`themes/${theme}/header`, { blank_page: true, clair_login: true }) %}
+{%
+    // Reuse the existing Argon source selector and public image directory.
+    // Nothing is fetched for an authenticated view. No changes to UCI.
+    import * as fs from 'fs';
+    import { cursor } from 'uci';
+    let online = '', photo = '', folder = '';
+    try {
+        if (fs.access('/etc/config/argon')) {
+            const config = cursor();
+            const source = config.get_first('argon', 'global', 'online_wallpaper') ??
+                (config.get_first('argon', 'global', 'bing_background') == '1' ? 'bing' : '');
+            if (source && source != 'none') {
+                const value = ubus.call('luci.argon_wallpaper', 'get_url')?.url;
+                if (type(value) == 'string' && length(value) <= 2048 &&
+                    match(value, /^(https:)?\/\/(www\.bing\.com\/th\?|images\.unsplash\.com\/|w\.wallhaven\.cc\/)/))
+                    online = index(value, '//') == 0 ? 'https:' + value : value;
+            }
+        }
+    } catch (e) { /* Argon is optional. */ }
+    try {
+        for (let themeName in ['clair','argon']) {
+            const path = '/www/luci-static/' + themeName + '/background/';
+            if (!fs.access(path)) continue;
+            const images = [];
+            for (let file in fs.lsdir(path)) {
+                if (substr(file,0,1) != '.' && match(lc(file), /\.(jpe?g|png|webp|avif)$/) &&
+                    fs.lstat(path + file)?.type == 'file')
+                    push(images, file);
+            }
+            if (length(images)) {
+                folder = themeName;
+                photo = images[time() % length(images)];
+                break;
+            }
+        }
+    } catch (e) { /* An absent or unreadable directory uses built-in art. */ }
+%}
+{% if (online || photo): %}
+<span hidden id="cl-wallpaper" data-online="{{ entityencode(online, true) }}" data-folder="{{ folder }}" data-photo="{{ entityencode(photo, true) }}"></span>
+{% endif %}
+<main class="cl-login" id="maincontent">
+    <h1 dir="auto">{{ entityencode(ubus.call('system', 'board').hostname ?? 'OpenWrt', true) }}</h1>
+    <form method="post">
+        <div class="cl-credentials">
+            <label>
+                <span>{{ _('Username') }}</span>
+                <input id="luci_username" type="text" name="luci_username" value="{{ entityencode(duser, true) }}"
+                       autocomplete="username" autocapitalize="none" spellcheck="false" {{ !duser ? 'autofocus' : '' }}>
+            </label>
+            <label>
+                <span>{{ _('Password') }}</span>
+                <input id="luci_password" type="password" name="luci_password" autocomplete="current-password"
+                       {{ duser ? 'autofocus' : '' }} {{ fuser ? 'aria-describedby="cl-login-error"' : '' }}>
+            </label>
+        </div>
+        {% if (fuser): %}
+        <p role="alert" id="cl-login-error">{{ _('Invalid username and/or password! Please try again.') }}</p>
+        {% endif %}
+        <button class="cl-submit" type="submit">{{ _('Log in') }}</button>
+    </form>
+</main>
+{% include(`themes/${theme}/footer`, { blank_page: true }) %}

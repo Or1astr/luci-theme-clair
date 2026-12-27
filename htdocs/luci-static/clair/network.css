@@ -1,0 +1,589 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Interface identity, live state and actions. The table and all original
+ * LuCI controls stay available at every viewport width.
+ */
+#view #cbi-network-interface.cl-net-list {
+    --net-x: clamp(1rem, 2.15vw, 1.65rem);
+    --net-icon: 2.5rem;
+    --net-action: max(2.32rem, var(--control-h));
+    --net-gap: clamp(.75rem, 1.75vw, 1.6rem);
+    --net-pad: 1.32rem;
+    container-type: inline-size;
+    container-name: net-list;
+    overflow: visible;
+    padding: 0;
+    margin: .55rem 0 1.3rem;
+    box-shadow: none;
+    background: none;
+}
+#view #cbi-network-interface.cl-net-list > .table {
+    display: block;
+    width: 100%;
+    padding: 0 var(--net-x);
+    border-radius: var(--group);
+    background: var(--soft);
+}
+#view #cbi-network-interface.cl-net-list > .table > tbody { display: block; }
+#view #cbi-network-interface .cl-net-row {
+    display: grid;
+    position: relative;
+    grid-template-columns: minmax(9rem,1.1fr) minmax(0,2.65fr) auto;
+    align-items: start;
+    gap: 0 var(--net-gap);
+    padding-block: var(--net-pad);
+    font-size: .94rem;
+    border: 0;
+}
+#view #cbi-network-interface .cl-net-row + .cl-net-row { border-block-start: 1px solid var(--line); }
+#view #cbi-network-interface .cl-net-row:hover { background: transparent; }
+#view #cbi-network-interface .cl-net-row > .td {
+    min-width: 0 !important;
+    width: auto !important;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    white-space: normal;
+}
+#view #cbi-network-interface .cl-net-row > [data-name="_ifacebox"] { grid-area: 1 / 1; }
+#view #cbi-network-interface .cl-net-row .ifacebox {
+    display: grid;
+    width: 100%;
+    grid-template-columns: var(--net-icon) minmax(0,1fr);
+    gap: .12rem .75rem;
+    text-align: start;
+    align-items: center;
+}
+#view #cbi-network-interface .cl-net-row .ifacebox-head {
+    grid-area: 1/2;
+    text-align: inherit;
+    background: none !important;
+    padding: 0;
+    min-width: 0;
+    border-radius: 0;
+    font-size: 1.085rem;
+    line-height: 1.25;
+}
+#view #cbi-network-interface .cl-net-row .ifacebox-head strong {
+    font-weight: 635;
+    letter-spacing: -.01em;
+    overflow-wrap: anywhere;
+}
+#view #cbi-network-interface .cl-net-row .ifacebox-body { display: contents; }
+#view #cbi-network-interface .cl-net-row .ifacebox-body > br { display: none; }
+#view #cbi-network-interface .cl-net-row .ifacebox-body > span:first-child { grid-area: 1/1/3/2; }
+#view #cbi-network-interface .cl-net-row .ifacebox-body > span:first-child > img {
+    display: block;
+    width: var(--net-icon);
+    height: var(--net-icon);
+}
+#view #cbi-network-interface .cl-net-row .ifacebox-body > small {
+    grid-area: 2/2;
+    color: var(--secondary);
+    font-size: .89rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+#view #cbi-network-interface .cl-net-row .ifacebox-body > span:not(:first-child) {
+    grid-area: 3/2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .16rem;
+    font-size: 0;
+}
+#view #cbi-network-interface .cl-net-row .ifacebox-body > span:not(:first-child) > span { font-size: 1rem; }
+#view #cbi-network-interface .cl-net-row .ifacebox-body > span:not(:first-child) > span > img {
+    width: 1.35rem;
+    height: 1.35rem;
+}
+#view #cbi-network-interface .cl-net-row:not(:is([data-cl-net-open],[data-cl-shutting])) .ifacebox-body > span:not(:first-child) { display: none; }
+#view #cbi-network-interface .cl-net-row > [data-name="_ifacestat"] { grid-area: 1/2; }
+#view #cbi-network-interface .cl-net-row .cl-net-values {
+    display: grid;
+    grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+    gap: .16rem .95rem;
+    column-count: auto;
+    line-height: 1.4;
+    font-size: .925rem;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+}
+#view #cbi-network-interface .cl-net-row .cl-net-values > .nowrap,
+#modal_overlay .cl-net-map .cl-net-values > .nowrap {
+    min-width: 0;
+    grid-column: 1/-1;
+    color: var(--text);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+#view #cbi-network-interface .cl-net-values > br,
+#modal_overlay .cl-net-map .cl-net-values > br { display: none; }
+#view #cbi-network-interface .cl-net-row .cl-net-values > [data-cl-net-field="address"] { grid-area: 1/1; font-weight: 540; }
+#view #cbi-network-interface .cl-net-row .cl-net-values > [data-cl-net-field="protocol"] {
+    grid-area: 2/1;
+    color: var(--secondary);
+    font-size: .866rem;
+}
+#view #cbi-network-interface .cl-net-row .cl-net-values > [data-cl-net-field="carrier"] { grid-area: 1/2; }
+#view #cbi-network-interface .cl-net-row .cl-net-values > [data-cl-net-field="uptime"] {
+    grid-area: 2/2;
+    color: var(--secondary);
+    font-size: .866rem;
+}
+#view #cbi-network-interface .cl-net-row .cl-net-values > [data-cl-net-extra] { font-size: .865rem; line-height: 1.55; }
+#view #cbi-network-interface .cl-net-row .cl-net-values > [data-cl-net-extra] > strong { display: inline-block; min-width: 4.5em; }
+#view #cbi-network-interface .cl-net-row .cl-net-values > [data-cl-net-field="mac"] { padding-top: .65rem; }
+#view #cbi-network-interface .cl-net-row:not(:is([data-cl-net-open],[data-cl-shutting])) .cl-net-values > [data-cl-net-extra],
+#modal_overlay .cl-net-map .cl-net-status:not(:is([data-cl-net-open],[data-cl-shutting])) .cl-net-values > [data-cl-net-extra] {
+    display: none;
+}
+#view #cbi-network-interface .cl-net-row .cl-net-values > :is([data-cl-net-field="protocol"],[data-cl-net-field="carrier"],[data-cl-net-field="address"]) > strong,
+#modal_overlay .cl-net-map .cl-net-status .cl-net-values > :is([data-cl-net-field="device"],[data-cl-net-field="carrier"],[data-cl-net-field="address"]) > strong,
+#modal_overlay .cl-net-map .cl-net-status > label.cbi-value-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+}
+
+/* One primary action and one disclosure per interface. The lower strip is
+ * in normal flow, so a long translation or enlarged text cannot be clipped. */
+#view #cbi-network-interface .cl-net-row > .td.cbi-section-actions,
+#view #cbi-network-interface .cl-net-row > .td.cbi-section-actions > div { display: contents; }
+#view #cbi-network-interface .cl-net-row .cbi-button-edit {
+    grid-area: 1/3;
+    justify-self: end;
+    margin-block-start: .12rem;
+    margin-inline-end: calc(var(--net-action) + .5rem);
+    min-height: var(--net-action);
+    min-width: 4.38rem;
+    padding-inline: 1rem;
+    border-radius: 99rem;
+    font-size: .91rem;
+    font-weight: 545;
+    color: var(--accent);
+    background: var(--surface);
+    box-shadow: var(--float);
+}
+.cl-net-toggle {
+    display: grid;
+    place-content: center;
+    width: var(--net-action);
+    height: var(--net-action);
+    padding: 0;
+    color: var(--secondary);
+    border-radius: 50%;
+    background: var(--fill);
+    transition: background-color .15s, color .15s;
+}
+#view #cbi-network-interface .cl-net-row .cl-net-toggle {
+    grid-area: 1/3;
+    justify-self: end;
+    margin-block-start: .12rem;
+}
+.cl-net-toggle::after {
+    display: block;
+    content: "";
+    width: .59rem;
+    height: .59rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    border-radius: .5px;
+    transform: translateY(-.13rem) rotate(45deg);
+}
+.cl-net-toggle[aria-expanded="true"]::after { transform: translateY(.13rem) rotate(225deg); }
+.cl-net-toggle[aria-expanded="true"] { color: var(--accent); background: var(--tint); }
+#view #cbi-network-interface .cl-net-controls {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    align-items: center;
+    margin-top: 1rem;
+}
+#view #cbi-network-interface .cl-net-row:not(:is([data-cl-net-open],[data-cl-shutting])) .cl-net-controls { display: none; }
+#view #cbi-network-interface .cl-net-controls > button {
+    flex: initial;
+    min-height: var(--net-action);
+    font-size: .895rem;
+    padding-inline: 1.05rem;
+    border-radius: 999px;
+}
+#view #cbi-network-interface .cl-net-controls > .cbi-button-remove {
+    margin-inline-start: auto;
+    color: var(--danger);
+    background: var(--danger-fill);
+}
+#view #cbi-network-interface.cl-net-list > .cbi-section-create {
+    margin: 1rem 0 0;
+    padding: 0;
+}
+#view #cbi-network-interface.cl-net-list > .cbi-section-create .cbi-button-add {
+    display: inline-flex;
+    align-items: center;
+    gap: .46rem;
+    padding: .53rem 1rem;
+    border-radius: 999px;
+    color: var(--accent);
+    background: var(--fill);
+}
+#view #cbi-network-interface.cl-net-list > .cbi-section-create .cbi-button-add::before {
+    content: "";
+    width: .85rem;
+    height: .85rem;
+    background: linear-gradient(currentColor,currentColor) center/100% 1.7px no-repeat,
+                linear-gradient(currentColor,currentColor) center/1.7px 100% no-repeat;
+}
+@media (hover:hover) {
+    .cl-net-toggle:hover { background: var(--hover); color: var(--text); }
+    #view #cbi-network-interface .cl-net-row .cbi-button-edit:hover { background: var(--tint); }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .cl-net-toggle::after { transition: transform .19s var(--ease); }
+}
+@container net-list (max-width: 46rem) {
+    #view #cbi-network-interface .cl-net-row {
+        --net-pad: 1rem;
+        --net-icon: 2.36rem;
+        grid-template-columns: minmax(0,1fr) auto;
+        gap: 0 .75rem;
+    }
+    #view #cbi-network-interface .cl-net-row > [data-name="_ifacestat"] { grid-area: 2/1/3/-1; margin-top: .8rem; }
+    #view #cbi-network-interface .cl-net-row .cl-net-values { grid-template-columns: minmax(0,1fr) minmax(0,1fr); font-size: .9rem; }
+    #view #cbi-network-interface .cl-net-row .cl-net-values > [data-cl-net-field="uptime"] > strong {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+    #view #cbi-network-interface .cl-net-row .cl-net-values > :is([data-cl-net-field="uptime"],[data-cl-net-field="carrier"]) { text-align: end; }
+    #view #cbi-network-interface .cl-net-row :is(.cl-net-toggle, .cbi-button-edit) { grid-area: 1/2; }
+    #view #cbi-network-interface .cl-net-row .cbi-button-edit { min-width: auto; padding-inline: .91rem; }
+}
+@container net-list (max-width: 23rem) {
+    #view #cbi-network-interface.cl-net-list > .table { padding-inline: .85rem; }
+    #view #cbi-network-interface .cl-net-row { --net-icon: 2.06rem; }
+    #view #cbi-network-interface .cl-net-row .ifacebox { column-gap: .48rem; }
+    #view #cbi-network-interface .cl-net-row .cl-net-values { gap: .18rem .4rem; font-size: .865rem; }
+    #view #cbi-network-interface .cl-net-row .cl-net-values > :is([data-cl-net-field="uptime"],[data-cl-net-field="protocol"]) { font-size: .825rem; }
+    #view #cbi-network-interface .cl-net-controls > button { padding-inline: .67rem; }
+}
+
+/* The mounted sheet owns its scrolling and buttons. Group consecutive
+ * fields by rounding just the first and last visible rows. */
+#modal_overlay .modal.cl-sheet > .cl-net-map {
+    --net-action: 44px;
+    --net-icon: 2.6rem;
+    --net-inset: clamp(.9rem, 2vw, 1.2rem);
+    --net-curve: max(1rem, calc(var(--sheet-r, 2.25rem) - var(--sheet-pad, 1.15rem)));
+}
+#modal_overlay .modal.cl-sheet > .cl-net-map > .cbi-section,
+#modal_overlay .modal.cl-sheet > .cl-net-map .cbi-section-node,
+#modal_overlay .modal.cl-sheet > .cl-net-map [data-name="_dhcp"],
+#modal_overlay .modal.cl-sheet > .cl-net-map #cbi-dhcp-dhcp {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    min-width: 0;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map [data-tab-title] > .cbi-value:not([data-name="_dhcp"]) {
+    position: relative;
+    padding-inline: var(--net-inset);
+    background: var(--surface);
+    border-block-start: 0;
+    border-radius: 0;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map [data-tab-title] > .cbi-value[data-cl-net-start] {
+    border-start-start-radius: var(--net-curve);
+    border-start-end-radius: var(--net-curve);
+}
+#modal_overlay .modal.cl-sheet .cl-net-map [data-tab-title] > .cbi-value[data-cl-net-end] {
+    border-end-start-radius: var(--net-curve);
+    border-end-end-radius: var(--net-curve);
+    margin-block-end: .95rem;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map [data-tab-title] > .cbi-value:not([data-name="_dhcp"],[data-cl-net-start])::before {
+    content: "";
+    position: absolute;
+    inset: 0 var(--net-inset) auto;
+    height: 1px;
+    background: var(--line);
+    pointer-events: none;
+}
+
+/* Device identity and the current address stay together. The disclosure
+ * spans both lines; expanding the live counters never moves the button. */
+#modal_overlay .modal.cl-sheet .cl-net-map .cbi-value.cl-net-status {
+    display: grid;
+    grid-template-columns: var(--net-icon) minmax(0,1fr) minmax(0,auto) var(--net-action);
+    align-items: center;
+    gap: .12rem .85rem;
+    padding-block: .94rem;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status :is(.cbi-value-field,output,.ifacebadge.large,.cl-net-values) {
+    display: contents;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status .ifacebadge.large > img {
+    grid-area: 1/1/3/2;
+    width: var(--net-icon);
+    height: var(--net-icon);
+    margin: 0;
+    place-self: center;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status > .cl-net-toggle {
+    grid-area: 1/4/3/5;
+    place-self: center;
+    width: var(--net-action);
+    height: var(--net-action);
+    border-radius: 50%;
+    margin: 0;
+    padding: 0;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status .cl-net-values > span.nowrap {
+    margin: 0;
+    text-align: start;
+    font-size: .91rem;
+    line-height: 1.42;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status .cl-net-values > [data-cl-net-field="device"] {
+    grid-area: 1/2;
+    font-size: 1.035rem;
+    font-weight: 600;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status .cl-net-values > [data-cl-net-field="carrier"] {
+    grid-area: 1/3;
+    text-align: end;
+    justify-self: end;
+    color: var(--secondary);
+    font-size: .86rem;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status .cl-net-values > [data-cl-net-field="address"] {
+    grid-area: 2/2/3/4;
+    font-variant-numeric: tabular-nums;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status .cl-net-values > [data-cl-net-extra] {
+    grid-column: 1/-1;
+    font-variant-numeric: tabular-nums;
+    padding-block-start: .35rem;
+    font-size: .87rem;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status .cl-net-values > [data-cl-net-field="uptime"] {
+    border-block-start: 1px solid var(--line);
+    margin-block-start: .62rem;
+    padding-block-start: .7rem;
+}
+
+/* The outer control switches settings panes. Nested DHCP pages use a
+ * scrollable text strip and an underline, with no second pill background. */
+#modal_overlay .modal.cl-sheet .cl-net-map #cbi-dhcp-dhcp > .cbi-tabmenu {
+    display: flex;
+    width: 100%;
+    margin: -.4rem 0 .96rem;
+    padding: 0;
+    gap: .85rem;
+    border-radius: 0;
+    background: none;
+    box-shadow: inset 0 -1px var(--line);
+    overflow-x: auto;
+    scroll-padding-inline: .8rem;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map #cbi-dhcp-dhcp > .cbi-tabmenu > li {
+    flex: 1 0 auto;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map #cbi-dhcp-dhcp > .cbi-tabmenu > li > a {
+    position: relative;
+    flex: 1;
+    min-height: var(--net-action);
+    padding-inline: .35rem;
+    font-size: .91rem;
+    font-weight: 480;
+    color: var(--secondary);
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    border: 0;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map #cbi-dhcp-dhcp > .cbi-tabmenu > .cbi-tab > a {
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: inset 0 -2px currentColor;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map #cbi-dhcp-dhcp > .cbi-tabmenu > li > a:hover { color: var(--accent); }
+#modal_overlay .modal.cl-sheet .cl-net-map [data-name="_dhcp"] { display: block; }
+
+/* A setting's explanatory text belongs to its title. Keep the live LuCI
+ * widgets in their original parents so dependent fields still update. */
+#modal_overlay .modal.cl-sheet .cl-net-map .cbi-value:is([data-widget="CBI.FlagValue"],[data-widget="CBI.RichListValue"],[data-widget="CBI.ListValue"]):has(> .cbi-value-field > .cbi-value-description:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,auto);
+    gap: .16rem 1rem;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cbi-value:is([data-widget="CBI.FlagValue"],[data-widget="CBI.RichListValue"],[data-widget="CBI.ListValue"]):has(> .cbi-value-field > .cbi-value-description:not(:empty)) > .cbi-value-field {
+    display: contents;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map .cbi-value:is([data-widget="CBI.FlagValue"],[data-widget="CBI.RichListValue"],[data-widget="CBI.ListValue"]) .cbi-value-description {
+    grid-area: 2/1;
+    text-align: start;
+    margin: 0;
+    line-height: 1.47;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map [data-widget="CBI.RichListValue"] .cbi-value-field > .cbi-dropdown {
+    justify-self: end;
+    width: fit-content;
+    min-width: min(100%,8rem);
+    max-width: min(100%,16rem);
+}
+#modal_overlay .modal.cl-sheet .cl-net-map [data-widget="CBI.RichListValue"] .cbi-dropdown > ul.dropdown:not([style*="left:"]) {
+    width: min(21rem,60vw);
+    inset-inline: auto 0;
+}
+#modal_overlay .modal.cl-sheet .cl-net-map [data-widget="CBI.RichListValue"] .cbi-dropdown > ul.dropdown li :is(.hide-close,.hide-open) {
+    min-width: 0 !important;
+    white-space: normal;
+}
+@media (max-width: 670px) {
+    #modal_overlay .modal.cl-sheet > .cl-net-map { --net-icon: 2.09rem; --net-inset: .91rem; }
+    #modal_overlay .modal.cl-sheet .cl-net-map .cbi-value.cl-net-status { column-gap: .55rem; padding-block: .78rem; }
+    #modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status .cl-net-values > [data-cl-net-field="device"] { font-size: .97rem; }
+    #modal_overlay .modal.cl-sheet .cl-net-map .cl-net-status .cl-net-values > [data-cl-net-field="address"] { font-size: .87rem; }
+    #modal_overlay .modal.cl-sheet .cl-net-map .cbi-value:is([data-widget="CBI.FlagValue"],[data-widget="CBI.RichListValue"],[data-widget="CBI.ListValue"]) .cbi-value-description {
+        grid-column: 1/-1;
+    }
+    #modal_overlay .modal.cl-sheet .cl-net-map [data-widget="CBI.RichListValue"] .cbi-value-field > .cbi-dropdown { max-width: 43vw; min-width: min(100%,6.3rem); }
+    #modal_overlay .modal.cl-sheet .cl-net-map #cbi-dhcp-dhcp > .cbi-tabmenu { gap: .4rem; }
+    #modal_overlay .modal.cl-sheet .cl-net-map #cbi-dhcp-dhcp > .cbi-tabmenu > li > a { font-size: .885rem; }
+}
+
+/* The device summary must not inherit the layout of the interface table.
+ * Names stay next to their existing icons and both native actions stay visible. */
+#view #cbi-network-device {
+    container: cl-devices / inline-size;
+    min-width:0;
+    max-width:100%;
+}
+#view #cbi-network-device > .table [data-name="name"] > .ifacebadge {
+    display:inline-flex; gap:.6rem; align-items:center;
+    line-height:1.36; text-align:start; color:var(--text); font-weight:575;
+}
+#view #cbi-network-device [data-name="name"] > .ifacebadge > .cbi-tooltip-container { flex:none; }
+#view #cbi-network-device [data-name="name"] > .ifacebadge > span:last-child[style*="opacity"] {
+    opacity:1 !important; color:var(--secondary);
+}
+#view #cbi-network-device td:is([data-name="macaddr"],[data-name="mtu"]) {
+    white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+#view #cbi-network-device > table:not([data-cl-devices]) td:is([data-name="name"],[data-name="type"]) {
+    min-width:7.2rem;
+}
+#view #cbi-network-device .cbi-section-actions .cbi-button-remove:disabled {
+    color:var(--secondary); background:none;
+}
+@container cl-devices (max-width:54rem) {
+    #view #cbi-network-device table[data-cl-devices],
+    #view #cbi-network-device table[data-cl-devices] tbody { display:block; min-width:0; width:100%; }
+    #view #cbi-network-device table[data-cl-devices] thead {
+        display:block; position:absolute; overflow:hidden; width:1px; height:1px; clip-path:inset(50%);
+    }
+    #view #cbi-network-device table[data-cl-devices] tr.cbi-section-table-row:not(.placeholder) {
+        display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+        align-items:center; gap:.3rem 1.25rem; padding:.9rem 0;
+        background:none; margin:0; min-width:0;
+    }
+    #view #cbi-network-device table[data-cl-devices] tr + tr {
+        border-top:1px solid var(--line);
+    }
+    #view #cbi-network-device table[data-cl-devices] td {
+        display:block; padding:0; border:0; width:auto !important; min-width:0 !important;
+        max-width:100%; text-align:start; font-size:.91rem; line-height:1.46;
+    }
+    #view #cbi-network-device table[data-cl-devices] td[data-name="name"] {
+        grid-area:1/1; font-size:1.025rem;
+    }
+    #view #cbi-network-device table[data-cl-devices] td[data-name="type"] {
+        grid-area:2/1; color:var(--secondary); overflow-wrap:anywhere; white-space:normal;
+    }
+    #view #cbi-network-device table[data-cl-devices] td[data-name="macaddr"] { grid-area:1/2; }
+    #view #cbi-network-device table[data-cl-devices] td[data-name="mtu"] { grid-area:2/2; color:var(--secondary); }
+    #view #cbi-network-device table[data-cl-devices] td[data-name="mtu"]::before {
+        content:attr(data-title) ' '; color:var(--secondary);
+    }
+    #view #cbi-network-device table[data-cl-devices] td.cbi-section-actions {
+        grid-area:1/3/3/4; max-inline-size:31cqi;
+    }
+    #view #cbi-network-device table[data-cl-devices] .cbi-section-actions > div {
+        min-width:0; flex-wrap:wrap; justify-content:end; gap:.42rem;
+    }
+    #view #cbi-network-device table[data-cl-devices] .cbi-section-actions button {
+        min-height:2.65rem; min-width:4.5rem; max-width:100%; white-space:normal;
+        overflow-wrap:anywhere; padding:.47rem .9rem; font-size:.91rem; border-radius:999px;
+    }
+    #view #cbi-network-device table[data-cl-devices] .cbi-button-edit { background:var(--surface); }
+}
+@container cl-devices (max-width:36rem) {
+    #view #cbi-network-device table[data-cl-devices] tr.cbi-section-table-row:not(.placeholder) {
+        grid-template-columns:minmax(0,1fr) minmax(0,max-content);
+        gap:.45rem .7rem; padding-block:1rem;
+    }
+    #view #cbi-network-device table[data-cl-devices] tr.cbi-section-table-row:first-child { padding-top:0; }
+    #view #cbi-network-device table[data-cl-devices] td[data-name="type"] {
+        grid-area:1/2; max-width:40cqi; text-align:end; font-size:.87rem;
+    }
+    #view #cbi-network-device table[data-cl-devices] td[data-name="macaddr"] {
+        grid-area:2/1; font-size:.865rem;
+    }
+    #view #cbi-network-device table[data-cl-devices] td[data-name="mtu"] {
+        grid-area:2/2; text-align:end; font-size:.855rem;
+    }
+    #view #cbi-network-device table[data-cl-devices] td.cbi-section-actions {
+        grid-area:3/1/4/-1; max-inline-size:none; margin-top:.18rem;
+    }
+    #view #cbi-network-device table[data-cl-devices] .cbi-section-actions > div {
+        gap:.55rem; justify-content:space-between;
+    }
+    #view #cbi-network-device table[data-cl-devices] .cbi-section-actions button { min-height:44px; }
+}
+@container cl-devices (max-width:15.1rem) {
+    #view #cbi-network-device table[data-cl-devices] td[data-name="macaddr"] { grid-area:2/1/3/-1; }
+    #view #cbi-network-device table[data-cl-devices] td[data-name="mtu"] { grid-area:3/1/4/-1; text-align:start; }
+    #view #cbi-network-device table[data-cl-devices] td.cbi-section-actions { grid-area:4/1/5/-1; }
+}
+
+/* DNS and DHCP use nested dnsmasq tables. Show the original placeholder
+ * across the section only while it is the entire body. Never hide filters,
+ * live entries, the lease status table, or the add controls. */
+#view #cbi-dhcp-dnsmasq .cbi-tblsection > table:has(> tbody > tr.placeholder:only-child),
+#view #cbi-dhcp-dnsmasq .cbi-tblsection > table > tbody:has(> tr.placeholder:only-child),
+#view #cbi-dhcp-dnsmasq .cbi-tblsection > table > tbody > tr.placeholder:only-child,
+#view #cbi-dhcp-dnsmasq .cbi-tblsection > table > tbody > tr.placeholder:only-child > td:only-child {
+    display:block; max-width:100%; min-width:0 !important; width:100% !important;
+    padding:0; margin:0; border:none; text-align:start;
+    white-space:normal; overflow-wrap:break-word; background:none;
+}
+#view #cbi-dhcp-dnsmasq .cbi-tblsection > table:has(> tbody > tr.placeholder:only-child)
+    > thead:not(:has(a,button,input,select,textarea,.cbi-section-table-filter,.cbi-section-table-descr)) {
+    display:none;
+}
+#view #cbi-dhcp-dnsmasq .cbi-tblsection > table > tbody > tr.placeholder:only-child > td:only-child {
+    padding-block:.38rem; color:var(--secondary); font-size:.93rem;
+}
+#view #cbi-dhcp-dnsmasq .cbi-tblsection:has(> table > tbody > tr.placeholder:only-child) {
+    margin:0; padding:.48rem 0;
+}
+#view #cbi-dhcp-dnsmasq .cl-tag-description {
+    font-size:.93rem; color:var(--text); line-height:1.6;
+    margin-bottom:.18rem; overflow-wrap:anywhere;
+}
+#view #cbi-dhcp-dnsmasq .cl-tag-description .cl-field-help { margin:.16rem 0; }
+#view #cbi-dhcp-dnsmasq .cl-tag-description summary { min-height:2.75rem; }
+#view #cbi-dhcp-tag .cbi-section-create:has(input.cbi-section-create-name) {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.62rem;
+    margin:.72rem 0 .12rem; max-width:100%;
+}
+#view #cbi-dhcp-tag .cbi-section-create:has(input.cbi-section-create-name) > div { min-width:0; }
+#view #cbi-dhcp-tag input.cbi-section-create-name { width:100%; }

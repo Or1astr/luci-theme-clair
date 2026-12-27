@@ -1,0 +1,26 @@
+Clair for LuCI
+
+The LuCI template integration and selected widget layout rules are adapted
+from the OpenWrt LuCI Bootstrap theme under Apache License 2.0.
+https://github.com/openwrt/luci/tree/openwrt-25.12/themes/luci-theme-bootstrap
+
+Copyright 2008 Steven Barth <steven@midlink.org>
+Copyright 2012 David Menting <david@nut-bolt.nl>
+Copyright 2008-2022 Jo-Philipp Wich <jo@mein.io>
+LuCI contributors
+
+Changes include the document layout, responsive navigation, independent
+login presentation, accessibility behavior, and widget styling.
+
+The reference photographs and application screenshots used for design
+research are not included in the theme. The navigation and connectivity
+symbols were drawn for this project.
+
+The isolated Chinese test fixture includes selected Simplified Chinese
+translations from OpenWrt LuCI, modules/luci-base/po/zh_Hans/base.po,
+openwrt-25.12, blob f94702d7081507710bdd681cea448a14fadebcc5.
+Copyright the respective OpenWrt LuCI translators and contributors.
+https://github.com/openwrt/luci/blob/openwrt-25.12/modules/luci-base/po/zh_Hans/base.po
+The firewall samples also use the Chinese firewall catalog from the same
+branch, blob 275f2f2ce8b836e629975499e230b7de6d342900.
+https://github.com/openwrt/luci/blob/openwrt-25.12/applications/luci-app-firewall/po/zh_Hans/firewall.po

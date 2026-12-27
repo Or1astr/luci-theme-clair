@@ -1,0 +1,53 @@
+# 本机 LuCI 预览
+
+需要 Python 3.9 或更高版本。将同一版本 LuCI 的公开前端资源放在项目根目录的 `.work/lab/`，保留下列相对路径。只需前端文件和菜单。
+
+- `www/luci-static/resources/` 包含 LuCI 核心脚本、图标、协议、工具和要预览的页面脚本。
+- `usr/share/luci/menu.d/*.json` 负责构建菜单。
+- `usr/share/ucode/luci/template/view.ut` 和 `usr/share/ucode/luci/template/admin_status/index.ut` 提供页面结构。
+
+在项目根目录运行以下命令。截图脚本默认使用 8732 端口。
+
+```sh
+python3 tests/render_shell.py
+python3 tests/lab/serve.py --port 8732
+```
+
+打开 [概览](http://127.0.0.1:8732/)、[系统设置](http://127.0.0.1:8732/cgi-bin/luci/admin/system/system)、[网络接口](http://127.0.0.1:8732/cgi-bin/luci/admin/network/network) 或 [登录预览](http://127.0.0.1:8732/login)。页面可加 `?lang=en` 查看英文，`?pending=1` 查看待提交更改，`?readonly=1` 测试只读视图。更改模板后须重新生成 HTML。
+
+服务仅绑定本机回环地址，使用合成的 RPC 数据和静态响应。登录预览禁止提交表单。菜单可见性、少量中文文案和硬件状态均为样例。未提供脚本的插件只显示标题。真实鉴权、插件权限、配置提交和网络诊断不在此预览中执行。
+
+## 插件样例
+
+将插件公开前端文件放入 `.work/plugin-check/static/`，其下的 `resources/` 和 `bootstrap/` 与 `www/luci-static/` 对应。当前主题从源码目录直接提供。需要提供与当前 LuCI 版本配套的 `ttyd.json`、`upnp.json` 菜单，以及 `attendedsysupgrade`、`dockerman`、`package-manager`、`statistics`、`ttyd` 和 `upnp` 的 `*.zh.json` 测试词条。词条和菜单放在 `.work/plugin-check/`。测试使用公开视图脚本和虚构响应，不需要导出设备的运行数据。
+
+在另一个终端运行 `python3 -B tests/lab/plugins.py`。服务绑定在 `127.0.0.1:8738`。核心视图使用 `127.0.0.1:8732`，两个预览端口只供本机测试。
+
+- 给概览或 DHCP 页面加 `?field=1`，可以看到双栈、同名本地域名、匿名设备和长字段。
+- `node tests/breadth.cjs --both --wide` 逐页检查文档宽度、异常窄列、控件边界、错误和空白页面。结果在 `.work/v015/breadth/`。加上页面路径片段可只看一页。
+- `node tests/regression.cjs` 使用本机合成环境。单项可以运行 `node tests/regression.cjs tables panels motion recovery`。在生成离线预览和图册后，运行 `node tests/regression.cjs --file`。
+- `node tests/continuity.cjs` 记录连续帧的高度、相邻行和页脚位置。连续性检查会暂时停止样例轮询，刷新与焦点恢复由 `leases.cjs`、`uplinks.cjs`、`status-refresh.cjs` 分开验证。
+- 登录错误样例来自 `sysauth.ut` 的提示分支，单独写到 `.work/login-invalid.html`。错误恢复检查只渲染这一分支，不尝试登录。
+- `tests/templates.uc` 用于包含 LuCI 模块的 ucode 环境，在解包后的安装根目录运行，校验登录、状态、网络和插件视图各自加载的资源。
+
+
+## 0.1.6 专项复查
+
+在上述环境之外，准备本地插件资源副本。将原生公共脚本和插件资源放入 `.work/audit/static/resources/`，中文 LMO 打包为 `.work/audit/lang.tar`，OpenClash 的 HTM 视图放入 `.work/audit/view/`。运行 `python3 -B tests/lab/repair.py`，监听 127.0.0.1:8743。该服务只为离线样例提供模拟响应。OpenClash 页面使用模板片段和公共脚本，不执行服务动作。
+
+```sh
+node tests/repair-openclash.cjs
+node tests/repair-tail.cjs --capture
+node tests/repair-network.cjs
+node tests/repair-panels.cjs
+node tests/scroll.cjs --native
+```
+
+滚动检查仍用 8732 端口。默认加快样例轮询，传入 `--native` 时保留 5 秒间隔。每个阅读位置至少覆盖两次换表。
+
+
+## 0.1.10 专项复测
+
+生成样例页并启动 8732 服务后，运行 `node tests/regression.cjs contrast optics material wallpaper`。材质测试检查抽屉模糊、菜单边缘与登录文字的实际渲染。壁纸测试使用本地拦截响应。
+
+`node tests/stats-layout.cjs` 读取 `.work/audit/static/resources/view/statistics/graphs.js` 和 `.work/plugin-check/statistics.zh.json`，用合成的 RRD 数据检查统计页。完整回归套件在这两个资源齐备时自动加入统计页测试。

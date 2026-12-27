@@ -1,0 +1,100 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Align each complete reading to its own track. A unit always follows its
+ * number with the space supplied by LuCI, regardless of the digit count. */
+#view #map[data-ci-realtime] .ci-metrics tr[data-ci-track] > td:nth-child(even),
+#view #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer > td:nth-child(n+6),
+#maincontent .oc .stats-grid .stat-item > .stat-value,
+#maincontent .oc .stats-grid .stat-item > .stat-value > font {
+    font-family:var(--font-sans,system-ui); font-variant-numeric:tabular-nums;
+    letter-spacing:normal; word-spacing:normal;
+    text-align:start !important; direction:ltr; unicode-bidi:isolate;
+}
+
+/* Intrinsic sizes of a rate or a peak must not determine another column. */
+#view #map[data-ci-realtime] table.ci-metrics tr[data-ci-track] {
+    grid-template-columns:minmax(0,1.34fr) repeat(2,minmax(0,1fr));
+}
+#view #map[data-ci-realtime] table.ci-metrics tr[data-ci-track] > td:nth-child(odd) {
+    white-space:normal; overflow-wrap:break-word;
+}
+@container ci-realtime (max-width:35rem) {
+    #view #map[data-ci-realtime] table.ci-metrics tr[data-ci-track^=load] {
+        grid-template-columns:minmax(0,1.62fr) repeat(2,minmax(0,1fr));
+    }
+    #view #map[data-ci-realtime] table.ci-metrics tr[data-ci-track]:is(
+        [data-ci-track=rx],[data-ci-track=tx],[data-ci-track=rate],
+        [data-ci-track=rssi],[data-ci-track=noise]
+    ) {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        grid-template-areas:"name current" "average peak" "avgval maxval";
+    }
+    #view #map[data-ci-realtime] table.ci-metrics tr:is(
+        [data-ci-track=rx],[data-ci-track=tx],[data-ci-track=rate],
+        [data-ci-track=rssi],[data-ci-track=noise]
+    ) > td {
+        text-align:start !important; font-size:.86rem;
+    }
+    #view #map[data-ci-realtime] table.ci-metrics tr:is([data-ci-track=rate],[data-ci-track=rssi],[data-ci-track=noise]) > td:nth-child(1) { grid-area:name; }
+    #view #map[data-ci-realtime] table.ci-metrics tr:is([data-ci-track=rate],[data-ci-track=rssi],[data-ci-track=noise]) > td:nth-child(2) { grid-area:current; }
+    #view #map[data-ci-realtime] table.ci-metrics tr:is([data-ci-track=rate],[data-ci-track=rssi],[data-ci-track=noise]) > td:nth-child(3) { grid-area:average; }
+    #view #map[data-ci-realtime] table.ci-metrics tr:is([data-ci-track=rate],[data-ci-track=rssi],[data-ci-track=noise]) > td:nth-child(4) { grid-area:avgval; }
+    #view #map[data-ci-realtime] table.ci-metrics tr:is([data-ci-track=rate],[data-ci-track=rssi],[data-ci-track=noise]) > td:nth-child(5) { grid-area:peak; }
+    #view #map[data-ci-realtime] table.ci-metrics tr:is([data-ci-track=rate],[data-ci-track=rssi],[data-ci-track=noise]) > td:nth-child(6) { grid-area:maxval; }
+    #view #map[data-ci-realtime] table.ci-metrics tr[data-ci-track] > td:nth-child(even) {
+        font-size:clamp(.8rem,4.72cqi,.92rem);
+    }
+    #view #map[data-ci-realtime] table.ci-metrics tr[data-ci-track] > td:nth-child(5) { text-align:start !important; }
+}
+
+/* Tailscale's table has fixed tracks on desktop. Budget enough room for
+ * "999 Bytes" and a full calendar date as well as the shorter MB / Now. */
+@container tailnet (min-width:59.001rem) {
+    #view #cbi-tailscale #service_status_display .cl-tail-devices th:nth-child(2) { width:14.5% !important; }
+    #view #cbi-tailscale #service_status_display .cl-tail-devices th:nth-child(3) { width:20.5% !important; }
+    #view #cbi-tailscale #service_status_display .cl-tail-devices th:is(:nth-child(6),:nth-child(7)) { width:10.5% !important; }
+    #view #cbi-tailscale #service_status_display .cl-tail-devices tr > :is(td,th):nth-child(n+6) {
+        text-align:start !important; padding-inline:.15rem !important;
+    }
+    #view #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer > td:nth-child(n+6) {
+        font-size:.8rem;
+    }
+}
+@container tailnet (max-width:59rem) {
+    #view #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer {
+        grid-template-columns:repeat(2,minmax(0,1fr)) 5.1rem;
+        column-gap:.4rem;
+    }
+    #view #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer > td:nth-child(n+6) {
+        position:relative; width:100%; max-width:none; margin:0;
+        font-size:.81rem; overflow-wrap:normal; white-space:normal;
+    }
+    #view #cbi-tailscale #service_status_display .cl-tail-peer > td:is(:nth-child(6),:nth-child(7)) {
+        padding-inline-start:.98rem !important;
+    }
+    #view #cbi-tailscale #service_status_display .cl-tail-peer > td:is(:nth-child(6),:nth-child(7))::before {
+        position:absolute; inset-inline-start:0; margin:0; top:.6rem; line-height:1.25;
+        width:.98rem; text-align:start; font-family:var(--font-sans);
+    }
+}
+@container tailnet (max-width:21rem) {
+    #view #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer {
+        grid-template-columns:repeat(2,minmax(0,1fr)) 4rem;column-gap:.28rem;
+    }
+    #view #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer > td:is(:nth-child(6),:nth-child(7)){
+        font-size:.79rem;white-space:nowrap;
+    }
+}
+
+/* OpenClash replaces the contents of individual stat-value elements. Its
+ * text color and inner font elements still belong to the running plugin. */
+#maincontent .oc .card-row.stats-grid > .stat-item {
+    min-width:0; align-items:stretch; container-type:inline-size;
+}
+#maincontent .oc .card-row.stats-grid > .stat-item > .stat-label {
+    align-self:flex-start; text-align:start; white-space:normal;
+}
+#maincontent .oc .card-row.stats-grid > .stat-item > .stat-value {
+    display:block; width:100%; min-width:0; margin:0;
+    font-size:clamp(.82rem,12.45cqi,1.03rem);
+    line-height:1.44; min-height:1.44em; white-space:normal; overflow-wrap:normal;
+}

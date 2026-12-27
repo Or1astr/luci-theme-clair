@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="cl-wired-rim" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#f6fcff"/>
+      <stop offset="0.36" stop-color="#c8d5e4"/>
+      <stop offset="0.72" stop-color="#abbacf"/>
+      <stop offset="1" stop-color="#e3ecfa"/>
+    </linearGradient>
+    <linearGradient id="cl-wired-well" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#172335"/>
+      <stop offset="0.42" stop-color="#344962"/>
+      <stop offset="1" stop-color="#667d98"/>
+    </linearGradient>
+    <linearGradient id="cl-wired-glass" x1="0" y1="0" x2="0.27" y2="1">
+      <stop offset="0" stop-color="#dffeff"/>
+      <stop offset="0.2" stop-color="#89e6ff"/>
+      <stop offset="0.55" stop-color="#158dfd"/>
+      <stop offset="0.85" stop-color="#0965f2"/>
+      <stop offset="1" stop-color="#7dd9ff"/>
+    </linearGradient>
+    <linearGradient id="cl-wired-boot" x1="0" y1="0" x2="0.91" y2="1">
+      <stop offset="0" stop-color="#89eaff"/>
+      <stop offset="0.38" stop-color="#199bff"/>
+      <stop offset="0.81" stop-color="#0063ed"/>
+      <stop offset="1" stop-color="#337cff"/>
+    </linearGradient>
+  </defs>
+  <g fill="none">
+    <path d="M9 3h30q7 0 7 7v16q0 7-7 7h-4l-2.3 3.2q-.6.8-2 .8H17.3q-1.4 0-2-.8L13 33H9q-7 0-7-7V10q0-7 7-7Z" fill="#788ca9" opacity="0.77"/>
+    <path d="M9 3.9h30q6 0 6 6V26q0 5.8-6 5.8h-4.5l-2.3 3.3q-.5.6-1.5.6H17.3q-1 0-1.5-.6l-2.3-3.3H9q-6 0-6-5.8V10q0-6.1 6-6.1Z" fill="url(#cl-wired-rim)"/>
+    <path d="M4.4 9.6q0-4.5 4.7-4.5h29.8q3.4 0 4.4 2.4" fill="none" stroke="#fff" stroke-width="1.15" stroke-linecap="round" opacity="0.83"/>
+    <path d="M10 7.3h28q3.5 0 3.5 3.5v14.3q0 3.5-3.5 3.5h-5.4L30 33H18l-2.6-4.4H10q-3.5 0-3.5-3.5V10.8q0-3.5 3.5-3.5Z" fill="url(#cl-wired-well)"/>
+    <path d="M7.3 25.3Q7.5 28 10 28h5.6l2.6 4.4h11.6l2.6-4.4H38q2.8 0 2.8-2.7" fill="none" stroke="#f5fcff" stroke-width="1.25" stroke-linecap="round" opacity="0.56"/>
+  </g>
+  <g fill="none">
+    <path d="M24 29v5c0 6-3.8 9-10 9H6" fill="none" stroke="#0d64d9" stroke-width="6" stroke-linecap="round"/>
+    <path d="M24 29v5c0 6-3.8 9-10 9H6" fill="none" stroke="#2393ff" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M22.8 34c0 5.3-3.5 7.8-9 7.8H6" fill="none" stroke="#91dfff" stroke-width="1.15" stroke-linecap="round" opacity="0.8"/>
+  </g>
+  <g fill="none">
+    <path d="M9.7 14Q9.7 9.6 14 9.6h20q4.3 0 4.3 4.4v8q0 1.5-1.1 2.6L31.6 31H16.4l-5.6-6.4Q9.7 23.5 9.7 22Z" fill="#0c4fba" opacity="0.7"/>
+    <path d="M10.5 14q0-3.6 3.6-3.6h19.8q3.6 0 3.6 3.6v7.6q0 1.3-1 2.5L31 30.4H17l-5.5-6.3q-1-1.2-1-2.5Z" fill="url(#cl-wired-glass)" opacity="0.89"/>
+    <path d="M10.7 14q3.5 1.2 5.3 3.5v4q0 3.1 2.2 7.9l-6.7-5.9q-.8-.7-.8-2Z" fill="#cdf6ff" opacity="0.52"/>
+    <path d="M37.3 14q-3.5 1.2-5.3 3.5v4q0 3.1-2.2 7.9l6.7-5.9q.8-.7.8-2Z" fill="#1835a7" opacity="0.39"/>
+    <path d="M11.3 17v-2.9q0-2.9 3-2.9H34q2.4 0 2.7 2.5" fill="none" stroke="#eaffff" stroke-width="1.17" stroke-linecap="round" opacity="0.89"/>
+    <path d="M16 17q0-1.4 1.4-1.4h13.2Q32 15.6 32 17l-.7 4.6H16.7Z" fill="#0a4abc" opacity="0.48"/>
+    <path d="M17.5 16.5h13" fill="none" stroke="#ceffff" stroke-width="1.36" stroke-linecap="round" opacity="0.88"/>
+    <path d="M16.8 25.5q0-2.5 2.5-2.5h9.4q2.5 0 2.5 2.5l-1.3 8.1q-.3 2.1-2.4 2.1h-7q-2.1 0-2.4-2.1Z" fill="url(#cl-wired-boot)" opacity="0.94"/>
+    <path d="M18 28.9l-.3-3.1q-.1-1.9 1.9-1.9h8.9" fill="none" stroke="#d6fbff" stroke-width="1.25" stroke-linecap="round" opacity="0.93"/>
+  </g>
+</svg>

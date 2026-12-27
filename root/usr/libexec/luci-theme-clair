@@ -1,0 +1,95 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Manage one LuCI theme. No service reload or network changes.
+set -eu
+
+die() {
+	printf 'Clair: %s\n' "$*" >&2
+	exit 1
+}
+
+installed() {
+	[ -s "/usr/share/ucode/luci/template/themes/$1/header.ut" ] &&
+	[ -s "/usr/share/ucode/luci/template/themes/$1/footer.ut" ] &&
+	[ -d "/www/luci-static/$1" ]
+}
+
+fallback() {
+	for name in Bootstrap Argon BootstrapLight BootstrapDark; do
+		path=$(config get "$pkg.themes.$name" || :)
+		case "$path" in
+			/luci-static/bootstrap|/luci-static/argon|/luci-static/bootstrap-light|/luci-static/bootstrap-dark)
+				if installed "${path##*/}"; then
+					printf '%s\n' "$path"
+					return 0
+				fi
+				;;
+		esac
+	done
+	return 1
+}
+
+theme=/luci-static/clair
+action=${1:-}
+case "$action" in
+	check|register|activate|unregister) ;;
+	*) die 'Use check, register, activate or unregister.' ;;
+esac
+[ -s /usr/share/ucode/luci/template/header.ut ] || die 'This theme requires ucode-based LuCI.'
+if [ "$action" != unregister ]; then
+	pending=$(uci -q changes luci) || die 'Unable to read the LuCI configuration.'
+	[ -z "$pending" ] || die 'LuCI has staged changes. Apply or revert them before changing themes.'
+fi
+if [ "$action" = register ] || [ "$action" = activate ]; then
+	installed clair || die 'Incomplete templates.'
+	for asset in cascade.css widgets.css optics.css facets.css jacks.css \
+		switches.css switches.js light.js shell.js \
+		details.css details.js network.css network.js tools.css tools.js inspect.css inspect.js \
+		motion.css motion.js plugins.css plugins.js openclash.css openclash.js leases.css leases.js uplinks.css uplinks.js \
+		panels.css panels.js tables.css tables.js \
+		live-values.css firewall-lists.css firewall-lists.js readings.css mark.svg port-down.svg bridge.svg ethernet.svg \
+		optics.webp optics-dark.webp optics-portrait.webp optics-dark-portrait.webp \
+		optics-hd.webp optics-dark-hd.webp optics-portrait-hd.webp optics-dark-portrait-hd.webp; do
+		[ -s "/www/luci-static/clair/$asset" ] || die "Missing $asset."
+	done
+	[ -s /usr/share/ucode/luci/template/themes/clair/sysauth.ut ] || die 'Missing login template.'
+fi
+
+# A private delta directory alone is insufficient: uci -t still reads
+# /tmp/.uci/luci. A unique package alias isolates both reads and writes.
+# Keep it beside luci so UCI can atomically rename onto the real target.
+work=$(mktemp -d /etc/config/.clair.XXXXXX)
+pkg=clair_${work##*.}
+stage=
+cleanup() {
+	if [ -n "$stage" ]; then rm -f "$stage/$pkg"; rmdir "$stage"; fi
+	rm -f "$work/$pkg"
+	rmdir "$work"
+}
+trap cleanup EXIT
+stage=$(mktemp -d /tmp/clair-uci.XXXXXX)
+ln -s ../luci "$work/$pkg"
+config() {
+	uci -q -c "$work" -t "$stage" "$@"
+}
+
+active=$(config get "$pkg.main.mediaurlbase") || die 'No LuCI theme configured.'
+entry=$(config get "$pkg.themes.Clair" || :)
+if [ "$action" = unregister ]; then
+	if [ "$active" = "$theme" ]; then
+		next=$(fallback) || die 'Switch to another installed theme before removing Clair.'
+		config set "$pkg.main.mediaurlbase=$next"
+	fi
+	if [ "$entry" = "$theme" ]; then config delete "$pkg.themes.Clair"; fi
+else
+	[ -z "$entry" ] || [ "$entry" = "$theme" ] || die 'Another theme already uses the Clair entry.'
+	[ "$action" != check ] || exit 0
+	if [ -z "$entry" ]; then
+		config get "$pkg.themes" >/dev/null || config set "$pkg.themes=internal"
+		config set "$pkg.themes.Clair=$theme"
+	fi
+	if [ "$action" = activate ] && [ "$active" != "$theme" ]; then
+		config set "$pkg.main.mediaurlbase=$theme"
+	fi
+fi
+if [ -s "$stage/$pkg" ]; then config commit "$pkg"; fi

@@ -1,0 +1,58 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Use the natural width of each string. Only the layout around it is stable.
+ * The browser measures real text, including localized units, at the current zoom. */
+#view :is(.cl-total,.cl-sensors,.apm-number,.apm-system,.ns-values,.ns-stat-value,.cl-net-values,.cl-up-times),
+#modal_overlay .cl-net-values {
+    font-variant-numeric:tabular-nums;
+    word-spacing:normal;
+}
+#view [data-cl-section="port-status"] .ifacebox > .ifacebox-body:last-of-type {
+    container:totals / inline-size;
+}
+#view [data-cl-section="port-status"] .ifacebox-body > .cbi-tooltip-container:has(.cl-total) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    max-width:none;
+    align-items:baseline;
+    gap:.17rem .32rem;
+    font-size:clamp(.76rem,7.7cqi,.85rem)!important;
+}
+#view [data-cl-section="port-status"] .ifacebox .cl-total {
+    display:inline-flex; align-items:baseline; gap:.18em; justify-self:start;
+    font-weight:450; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+#view [data-cl-section="port-status"] .cl-total .cl-direction {
+    flex:none; color:var(--accent); font-size:1.06em;
+}
+#view [data-cl-section="port-status"] .cl-total ~ .cl-total .cl-direction { color:var(--secondary) }
+/* Use the same inner width for both ports at a given breakpoint. */
+@container (max-width:37rem) {
+    .cl-overview #view > [data-cl-section="port-status"] :is(.cbi-title,.cl-legacy-title) + div > div[style*="grid"] > .ifacebox:nth-child(n) {
+        padding-inline:.5rem;
+    }
+}
+@container totals (max-width:10.6rem) {
+    #view [data-cl-section="port-status"] .ifacebox-body > .cbi-tooltip-container:has(.cl-total) {
+        grid-template-columns:minmax(0,1fr); row-gap:.21rem;
+        font-size:.845rem!important;
+    }
+}
+
+/* The AP runtime and the two transfer directions should never chase the
+ * preceding counter. The digits and suffix inside each column stay together. */
+#view .apm-page .apm-metrics {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:.75rem;
+}
+#view .apm-page .apm-system {flex-wrap:wrap;row-gap:.3em}
+#view .apm-page .apm-system > span:last-child {margin-inline-start:auto}
+#view .ns-root .ns-values {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.72rem;min-width:0;
+}
+#view .ns-root .ns-values > :is(.ns-down,.ns-up) {min-width:0;align-items:start}
+#view .ns-root .ns-values strong {white-space:nowrap}
+@container cl-inspect (max-width:27rem) {
+    #view[data-cl-inspect="processes"] .ci-list .table[data-ci-type] tr:not(.placeholder) {
+        grid-template-columns:max-content minmax(0,1fr) 3.42rem 3.42rem var(--ci-action);
+    }
+    #view[data-cl-inspect="processes"] .ci-list .table[data-ci-type] tr > td[data-ci-percent] {font-size:.8125rem}
+}

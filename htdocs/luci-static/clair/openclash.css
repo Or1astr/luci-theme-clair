@@ -1,0 +1,278 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Only loaded on OpenClash routes. The plugin owns all state and actions. */
+#maincontent .oc {
+    --text-title:var(--text); --text-primary:var(--text); --text-secondary:var(--secondary);
+    --bg-white:var(--surface); --bg-gray:var(--soft); --bg-light:var(--fill);
+    --border-light:var(--line); --border-color:var(--line);
+    --radius-lg:var(--group); --radius-md:1rem; --radius-sm:.78rem;
+    --control-height:44px;
+    font:normal .94rem/1.48 var(--font-sans);
+    text-align:start;
+}
+#maincontent fieldset.cbi-section:has(.main-cards-container),
+#maincontent fieldset.cbi-section:has(.main-cards-container) > table,
+#maincontent td:has(> .oc > .main-cards-container) {
+    min-width:0; width:100%; margin:0; padding:0; border:none; border-spacing:0; background:transparent;
+    box-shadow:none; table-layout:fixed;
+}
+#maincontent .oc .main-cards-container {
+    width:100%; min-width:0; max-width:none; grid-template-rows:auto auto;
+    grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.1rem; overflow:visible;
+}
+#maincontent .oc .announcement-card {
+    background:var(--soft); box-shadow:none; border:0; border-radius:var(--group);
+    min-height:0; padding:.5rem;
+}
+#maincontent .oc .announcement-card:has(#announcement-content:empty) {display:none}
+#maincontent .oc .main-card {
+    display:flex; flex-direction:column; gap:1rem; padding:0;
+    border:0; border-radius:0; box-shadow:none; background:none;
+    min-width:0; height:auto; grid-column:auto; grid-row:auto;
+}
+#maincontent .oc .card-row {
+    display:grid; min-width:0; height:auto; min-height:0; gap:1rem;
+    background:var(--soft); border-radius:var(--group); padding:1rem; box-shadow:none;
+}
+#maincontent .oc .card-row.full-width {grid-template-columns:minmax(0,1fr)}
+#maincontent .oc .card-row:is(.dual-cards,.stats-grid) {grid-template-columns:repeat(2,minmax(0,1fr))}
+#maincontent .oc .card-row .sub-card {
+    min-width:0; width:100%; padding:0; gap:.55rem; height:auto;
+    border:0; box-shadow:none; background:transparent; overflow:visible;
+}
+#maincontent .oc .card-row .card-title {
+    color:var(--text); height:auto; min-height:1.5rem; margin:0; padding:0;
+    font-size:1rem; font-weight:580; letter-spacing:-.01em; text-transform:none;
+    white-space:normal; line-height:1.35; gap:.38rem; overflow:visible;
+}
+#maincontent .oc .card-title::before, #maincontent .oc .stat-label::after {content:none}
+#maincontent .oc .core-status-row .card-title {font-size:1.1rem}
+#maincontent .oc .core-status-row {padding-top:.55rem}
+#maincontent .oc #usage-help-float {
+    position:static!important; inset:auto!important; transform:none!important;
+    flex:none; margin:0 0 0 auto; width:44px; height:44px; border:0;
+    box-shadow:none; border-radius:50%; background:none; color:var(--accent);
+    animation:none; z-index:auto;
+}
+#maincontent .oc #usage-help-float > * {display:none!important}
+#maincontent .oc #usage-help-float::before {
+    content:"?"; border:1.6px solid currentColor; border-radius:50%; background:none;
+    display:grid; place-items:center; width:1.26rem; height:1.26rem;
+    position:static; font:600 .94rem/1 var(--font-sans);
+}
+#maincontent .oc .version-display-container {position:static; flex-wrap:wrap; gap:.5rem}
+#maincontent .oc .version-display-container:not(:has(.version-display:not(.oc-hidden))) {display:none}
+#maincontent .oc .version-text,#maincontent .oc .file-info-item {font-size:.84rem}
+#maincontent .oc .core-main-controls {flex-wrap:wrap; gap:.65rem; overflow:visible}
+#maincontent .oc .core-status-toggle {flex:1 0 auto; justify-content:space-between; gap:.65rem; max-width:100%}
+#maincontent .oc .core-control-buttons {max-width:100%; flex-wrap:wrap; gap:.65rem}
+#maincontent .oc .value-indicator {
+    background:none; padding:0; border:none; box-shadow:none; font-size:.93rem;
+    height:auto; min-height:0; text-align:start; white-space:normal; overflow-wrap:anywhere;
+}
+#maincontent .oc .card-actions {min-width:0; flex-wrap:wrap; gap:.28rem; padding:0; overflow:visible}
+#maincontent .oc .core-status-row .card-actions {
+    border-top:1px solid var(--line); justify-content:space-between; padding-top:.56rem; gap:0;
+}
+#maincontent .oc .icon-btn,#maincontent .oc .sub_setting {
+    width:44px; min-width:44px; height:44px; padding:0; border:0; border-radius:50%;
+    color:var(--accent); box-shadow:none; background:var(--fill);
+}
+#maincontent .oc .core-status-row .card-actions .icon-btn {background:none;color:var(--secondary)}
+#maincontent .oc .icon-btn svg,#maincontent .oc button.sub_setting svg {
+    width:1.12rem!important; height:1.12rem!important; flex:none;
+}
+#maincontent .oc .icon-btn:is(#edit_overwrite,#logo_btn) {
+    width:auto; max-width:100%; height:auto; min-height:44px; padding:.42rem .86rem;
+    border-radius:2rem; gap:.36rem; justify-content:center!important;
+}
+#maincontent .oc #edit_overwrite .btn-text,#maincontent .oc #logo_btn :is(.logo-text,.mihomo-link) {
+    font-size:.875rem; max-width:none; white-space:normal; line-height:1.32!important;
+}
+#maincontent .oc #logo_btn {margin-inline:auto}
+#maincontent .oc .card-row .card-content {display:flex;flex-direction:column;align-items:stretch;gap:.5rem}
+#maincontent .oc .card-row :is(.card-value,.card-controls) {max-width:100%; width:100%;min-width:0}
+#maincontent .oc .card-controls .cbi-button-group {
+    display:flex; padding:3px; gap:2px; height:auto; width:100%;
+    background:var(--fill); box-shadow:none; border:0; border-radius:1.45rem; min-width:0;
+}
+#maincontent .oc .card-controls .cbi-button-group label.cbi-button-option {
+    flex:1 1 0; justify-content:center; min-width:0; font-size:.887rem; line-height:1.25;
+    min-height:40px; height:auto; padding:.45rem .17rem; white-space:normal; overflow-wrap:anywhere;
+    border:0; border-radius:1.4rem; color:var(--text); background:none; box-shadow:none;
+}
+#maincontent .oc .card-controls input:checked + label.cbi-button-option {
+    background:var(--surface); color:var(--selection); box-shadow:0 1px 4px #0002; font-weight:600;
+}
+#maincontent .oc .card-row .help-link svg {width:16px;height:16px}
+#maincontent .oc .config-file-bottom {align-items:stretch;flex-wrap:wrap;gap:.5rem}
+#maincontent .oc .config-selector {min-width:0;max-width:100%;flex:1 1 13rem}
+#maincontent .oc :is(.config-select,.select-class,.form-select) {
+    min-width:0; max-width:100%; min-height:44px; height:auto;
+    font-size:1rem; color:var(--text); background-color:var(--fill); border-radius:.9rem;
+}
+#maincontent .oc .config-file-bottom .card-actions {justify-content:space-between;flex:1 1 100%;gap:.2rem;flex-wrap:wrap}
+#maincontent .oc :is(.dashboard-buttons,.quick-actions-buttons) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#maincontent .oc .dashboard-btn {
+    width:100%; min-width:0; min-height:44px; height:auto!important; border-radius:1.4rem!important;
+    font-size:.9rem!important; white-space:normal; line-height:1.35; padding:.5rem .4rem!important;
+    border:0; background:var(--fill)!important; color:var(--accent)!important;
+}
+#maincontent .oc .stat-item {align-items:flex-start;gap:.18rem}
+#maincontent .oc .stat-label {color:var(--secondary);font-size:.86rem;font-weight:450;margin:0}
+#maincontent .oc .stat-value {
+    font-variant-numeric:tabular-nums; font-size:1.06rem; font-weight:570;
+    color:var(--text); text-align:start; min-height:0; margin:0; overflow-wrap:anywhere;
+}
+#maincontent .oc .sub_div {width:100%; min-width:0; max-width:100%; margin:0; gap:.42rem; flex-wrap:wrap}
+#maincontent .oc .sub_tab {min-width:min(100%,13rem);flex:1 0 min(100%,13rem);max-width:100%}
+#maincontent .oc .progress_bar_bg {min-width:0; border-radius:.8rem; height:auto; container-type:inline-size}
+#maincontent .oc .progress_bar_fill {min-height:52px; height:auto; min-width:0; overflow:visible}
+#maincontent .oc .progress_bar_text {position:relative; top:auto; width:100cqi; transform:none; padding:.45rem; overflow-wrap:anywhere}
+#maincontent .oc .progress_bar_text small.text_show,#maincontent .oc .subscription-info-text {
+    font-size:.875rem!important;line-height:1.45;white-space:normal;overflow-wrap:anywhere
+}
+#maincontent .oc :is(.progress_bar_expire,.subscription-info-header) {font-size:.84rem}
+@media (max-width:1220px){
+    #maincontent .oc .main-cards-container {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+    #maincontent .oc .card-row.dual-cards {grid-template-columns:minmax(0,1fr)}
+    #maincontent .oc .card-row.stats-grid:has(.card-controls) {gap:.9rem}
+    #maincontent .oc .core-control-buttons {width:100%}
+    #maincontent .oc #edit_overwrite {flex:1}
+    #maincontent .oc .core-status-row .card-actions {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));justify-items:center}
+    #maincontent .oc .core-status-row .card-actions .icon-btn {min-width:0;width:100%}
+    #maincontent .oc #logo_btn {grid-column:1/-1}
+}
+
+/* Preserve the original order and labels. Align each URL above its readings. */
+#maincontent .oc .select-popup-tab {
+    border:0; border-radius:var(--group); padding:1rem; box-shadow:none;
+    color:var(--text); background:var(--soft);
+}
+#maincontent .oc :is(.select-popup-header,.select-popup-option,.select-popup-status-bar,.select-popup-footer) {
+    background:none; border:0; box-shadow:none; padding:0;
+}
+#maincontent .oc .select-popup-tab .oc-option-text {font-size:.91rem}
+#maincontent .oc .addr-list-scroll {max-height:min(55vh,30rem);scrollbar-gutter:auto}
+#maincontent .oc .select-popup-tab .addr-list-scroll {max-height:none;overflow:visible}
+#maincontent .oc #addr-list-body {border:0;background:none}
+#maincontent .oc #addr-list-body :is(.addr-row,.addr-header) {
+    min-width:0; grid-template-columns:1.7rem minmax(13rem,2fr) repeat(4,minmax(0,1fr));
+    padding:.82rem .25rem; gap:.48rem; border-color:var(--line);
+}
+#maincontent .oc #addr-list-body .addr-header {background:var(--soft);line-height:1.36;height:auto}
+#maincontent .oc #addr-list-body :is(.addr-header-label,.addr-row-index,.addr-status,.ver-text,.addr-proxy-static) {
+    font-size:.84rem;min-width:0;white-space:normal!important;overflow-wrap:anywhere;
+    margin:0;line-height:1.35;padding:.18rem 0;
+}
+#maincontent .oc #addr-list-body .addr-row-url {
+    text-align:start; overflow-wrap:anywhere; word-break:normal!important;
+    font-size:.94rem; letter-spacing:-.01em; line-height:1.47; user-select:text;
+}
+#maincontent .oc .select-popup-footer {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem;
+    border-top:1px solid var(--line); padding-top:1rem; margin-block:1rem;
+}
+#maincontent .oc .select-popup-footer .footer-btn {
+    width:100%; height:auto; min-height:44px; padding:.58rem .6rem; border:0; box-shadow:none;
+    border-radius:1.5rem; color:var(--accent); background:var(--fill);
+    font-size:.935rem;font-weight:510; line-height:1.32;white-space:normal;overflow-wrap:anywhere;
+}
+#maincontent .oc .select-popup-footer :is(#del_log_button,[onclick*="remove_all_core"]) {
+    color:var(--danger);background:var(--danger-fill);
+}
+#maincontent .oc .select-popup-footer [onclick*="restore_config"] {
+    color:var(--warning); background:var(--warning-fill);
+}
+#maincontent .oc .select-popup-footer [onclick*="backup_file"] {color:white;background:var(--primary)}
+#maincontent .oc .select-popup-footer.log-footer {border:none;padding-top:0}
+#maincontent .oc .select-popup-footer.log-footer #del_log_button {order:1;grid-column:1/-1;margin-top:.5rem}
+#maincontent .oc .oc-tabmenu {gap:.2rem; padding:4px; border-radius:1.55rem; background:var(--fill);overflow-x:auto}
+#maincontent .oc .oc-tabmenu > li {padding:0;border:0;border-radius:1.48rem; box-shadow:none}
+#maincontent .oc .oc-tabmenu > li > a {
+    display:flex;justify-content:center;align-items:center;gap:.26rem;min-height:44px;
+    height:auto; padding:.35rem .5rem; font-size:.91rem; white-space:nowrap;
+}
+#maincontent .oc .oc-tabmenu > li.oc-tab {background:var(--surface)}
+#maincontent .oc .oc-tabmenu > li.oc-tab > a {color:var(--text)}
+#maincontent .oc .oc-tabmenu > li.oc-tab-disabled {background:none}
+#maincontent .oc .oc-tabmenu > li.oc-tab-disabled > a {color:var(--secondary)}
+#maincontent .oc #tab-header {padding:0;background:none;border:0}
+#maincontent .oc :is(.select-popup-status,.select-popup-tip,.upload-note) {font-size:.875rem;line-height:1.5;overflow-wrap:anywhere}
+#maincontent .oc :is(.upload-bar,.config-upload-buttons) {flex-wrap:wrap;gap:.65rem}
+#maincontent .oc .form-file {min-width:0;max-width:100%;min-height:44px}
+#maincontent .oc .upload-bar .btn {min-height:44px; border-radius:2rem;font-size:.94rem}
+#maincontent .oc :is(button,[role="button"],a,select):focus-visible {outline:2px solid var(--focus);outline-offset:-2px}
+@media (max-width:1120px) {
+    #maincontent .oc #addr-list-body :is(.addr-row,.addr-header) {
+        grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem .35rem;
+    }
+    #maincontent .oc #addr-list-body .addr-row-index,
+    #maincontent .oc #addr-list-body .addr-header-label:nth-child(-n+2),
+    #maincontent .oc #addr-list-body .addr-header-icon {display:none}
+    #maincontent .oc #addr-list-body .addr-row-url {grid-column:1/-1}
+    #maincontent .oc #addr-list-body .addr-header-label {justify-content:center;letter-spacing:normal;gap:.18rem}
+}
+@media(max-width:540px){
+    #maincontent .oc .select-popup-tab {padding:.86rem}
+    #maincontent .oc .select-popup-status-bar {flex-direction:column;align-items:stretch;gap:.45rem}
+    #maincontent .oc :is(.select-popup-status,.select-popup-tip) {text-align:start;max-width:100%;width:100%;margin:0}
+    #maincontent .oc #tab-header ul.oc-tabmenu svg {display:none}
+    #maincontent .oc .select-popup-footer#select-popup-footer > :is(.form-select-wrapper,[onclick*="backup_file"]) {grid-column:1/-1}
+}
+@media all {
+    @media (prefers-reduced-motion:reduce) {
+        #maincontent .oc *,#maincontent .oc *::after,#maincontent .oc *::before {
+            animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;
+        }
+    }
+}
+#maincontent .oc .dashboard-btn:has(> input.dashboard-btn) {background:none!important;padding:0!important}
+#maincontent .oc .dashboard-btn input.dashboard-btn {display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#maincontent .oc #_close_all_connection_btn input {color:var(--danger)!important}
+#maincontent .oc .mode-row .card-controls {margin-top:auto}
+#maincontent .oc .mode-row .card-content {justify-content:flex-end}
+#maincontent .oc #tab-header ul.oc-tabmenu > li {
+    height:auto;min-width:max-content;flex:1;overflow:hidden;border-radius:1.4rem
+}
+#maincontent .oc #tab-header ul.oc-tabmenu li.oc-tab {background:var(--surface);border-radius:1.4rem}
+#maincontent .oc #tab-header ul.oc-tabmenu li > a {font-size:.91rem;color:var(--secondary)!important}
+#maincontent .oc #tab-header ul.oc-tabmenu li.oc-tab > a {color:var(--text)!important}
+#maincontent .oc .plugin-toggle-switch {min-width:44px}
+#maincontent .oc .plugin-toggle-switch input {top:50%;transform:translateY(-50%)}
+#maincontent .oc .core-status-toggle :is(.value-indicator,b) {font-size:.93rem}
+#maincontent .oc .card-title .help-link {min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}
+#maincontent .oc .config-file-content .subscription-info-text {line-height:1.5}
+#maincontent .oc :is(.sub_setting,.icon-btn,.dashboard-btn):enabled:active {filter:brightness(.93)}
+@media(max-width:380px){
+    #maincontent .oc .card-row.stats-grid:has(.card-controls) {grid-template-columns:minmax(0,1fr)}
+    #maincontent .oc .core-status-row .card-actions {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+#maincontent .oc #addr-list-body :is(#custom-addr-option,.custom-option-input,#addCustomOption) {
+    min-width:0; max-width:100%; width:100%; min-height:44px; font-size:.9rem;
+}
+#maincontent .oc .addr-list-scroll .addr-row :is(.ver-text,.addr-status) {
+    text-align:center; line-height:1.45; white-space:normal; overflow-wrap:anywhere;
+}
+#maincontent .oc .addr-list-scroll .ver-text > a {font-size:.845rem;overflow-wrap:anywhere}
+#maincontent .oc .sub_div:has(.sub_tab) {
+    display:grid; grid-template-columns:repeat(3,44px); justify-content:center;
+}
+#maincontent .oc .sub_div .sub_tab {grid-column:1/-1; width:100%;min-width:0}
+@supports (width:1cqi) {
+    #maincontent .oc .sub_div:has(.sub_tab) {grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center}
+}
+#maincontent .oc .sub_div .sub_setting {width:44px}
+#maincontent .oc .progress_bar_bg {flex-wrap:nowrap; overflow:hidden}
+#maincontent .oc .progress_bar_text .text_show {font-size:.875rem!important; vertical-align:middle; max-width:100%}
+#maincontent .oc .progress_bar_fill {display:flex; align-items:center}
+#maincontent .oc .progress_bar_fill > .progress_bar_text {flex:none}
+#maincontent .oc #logo_btn .mihomo-link {font-size:.86rem}
+#maincontent .oc .core-main-controls:has(#restart_core) {row-gap:.68rem}
+@media(max-width:540px){
+    #maincontent .oc .select-popup-status-bar {gap:.3rem}
+    #maincontent .oc .select-popup-status-bar > :is(.select-popup-tip,.select-popup-status) {
+        display:block; flex:auto; width:100%; max-width:none; text-align:start; white-space:normal;
+    }
+}

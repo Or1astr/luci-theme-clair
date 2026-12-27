@@ -1,0 +1,361 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Blur the actual layer below the surface. The form and navigation symbols
+ * stay sharp, and the drawer never needs access to page pixels. */
+:root {
+    --cl-art:url("optics.webp");
+    --cl-wall:#dfeefd;
+    --cl-ink:#101722;
+    --cl-subdued:#34475d;
+    --cl-seam:rgb(255 255 255 / 45%);
+    --cl-cast:0 12px 36px rgb(16 35 60 / 12%),0 2px 7px rgb(16 35 60 / 6%);
+    --cl-workspace:rgb(253 254 255 / 96%);
+    --cl-form:rgb(251 253 255 / 76%);
+    --cl-rail:rgb(252 253 255 / 68%);
+    --cl-well:rgb(20 38 64 / 7.5%);
+    --cl-active:#003970;
+    --cl-row:rgb(0 89 194 / 12%);
+}
+:root[data-darkmode="true"] {
+    --cl-art:url("optics-dark.webp");
+    --cl-wall:#111c37;
+    --cl-ink:#fafbff;
+    --cl-subdued:#ced8e5;
+    --cl-seam:rgb(255 255 255 / 10%);
+    --cl-cast:0 16px 44px rgb(0 4 16 / 24%),0 2px 8px rgb(0 4 16 / 14%);
+    --cl-workspace:rgb(21 22 27 / 96%);
+    --cl-form:rgb(10 16 27 / 72%);
+    --cl-rail:rgb(24 26 32 / 61%);
+    --cl-well:rgb(240 246 255 / 10%);
+    --cl-active:#c1e3ff;
+    --cl-row:rgb(73 157 255 / 21%);
+}
+/* Select a single source for the viewport. Small, standard-density screens
+ * don't need to download the artwork prepared for a Retina display. */
+@media (orientation: landscape) and (min-resolution: 1.5dppx),
+       (orientation: landscape) and (min-width: 2241px),
+       (orientation: landscape) and (min-height: 1401px) {
+    :root { --cl-art: url("optics-hd.webp"); }
+    :root[data-darkmode="true"] { --cl-art: url("optics-dark-hd.webp"); }
+}
+@media (orientation: portrait) {
+    :root { --cl-art: url("optics-portrait.webp"); }
+    :root[data-darkmode="true"] { --cl-art: url("optics-dark-portrait.webp"); }
+}
+@media (orientation: portrait) and (min-resolution: 1.75dppx),
+       (orientation: portrait) and (min-width: 1121px),
+       (orientation: portrait) and (min-height: 2365px) {
+    :root { --cl-art: url("optics-portrait-hd.webp"); }
+    :root[data-darkmode="true"] { --cl-art: url("optics-dark-portrait-hd.webp"); }
+}
+body.cl-auth, body.cl-app { isolation: isolate; background: var(--cl-wall); }
+body.cl-auth::before, body.cl-app::before, [data-darkmode="true"] body.cl-auth::before {
+    content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background: var(--cl-art) center center/cover no-repeat;
+}
+body.cl-auth::after { content:none; }
+body.cl-auth { padding-block: max(1.4rem,env(safe-area-inset-top)) max(3.1rem,env(safe-area-inset-bottom)); }
+body.cl-auth .cl-login {
+    --cl-pad:1.375rem;
+    --cl-control-r:1.5rem;
+    position:relative; isolation:isolate; color:var(--cl-ink);
+    width:min(100%,22.5rem); min-width:0;
+    padding:calc(var(--cl-pad) + .48rem) var(--cl-pad) var(--cl-pad);
+    border-radius:calc(var(--cl-control-r) + var(--cl-pad));
+    background:var(--cl-form);
+    box-shadow:var(--cl-cast);
+    -webkit-backdrop-filter:blur(21px) saturate(122%); backdrop-filter:blur(21px) saturate(122%);
+}
+.cl-optical-edge,.cl-previous-art {
+    position:absolute; inset:0; width:100%; height:100%; display:block;
+    pointer-events:none; user-select:none; z-index:-1;
+}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .cl-previous-art { display:none; }
+}
+.cl-optical-edge:not([data-ready]) { visibility:hidden; }
+body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
+[data-darkmode] #cl-side:has(> .cl-optical-edge[data-ready]) {
+    background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.cl-login h1 {
+    font-size:1.8rem; letter-spacing:-.032em; font-weight:620;
+    font-kerning:normal; line-height:1.2; margin:0 0 1.3rem; text-align:center;
+}
+.cl-login .cl-credentials {
+    background:rgb(255 255 255 / 54%);
+    border:0; border-radius:var(--cl-control-r); padding:0 1.15rem;
+    color:var(--cl-ink); -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+[data-darkmode="true"] .cl-login .cl-credentials { background:rgb(5 10 20 / 29%); }
+.cl-login .cl-credentials label {
+    min-height:3.125rem; gap:.9rem; position:relative;
+}
+.cl-login .cl-credentials label + label { border-top:.5px solid rgb(40 52 70 / 21%); }
+[data-darkmode="true"] .cl-login .cl-credentials label + label { border-top-color:rgb(242 248 255 / 21%); }
+.cl-login .cl-credentials label span {
+    text-align:start; width:5.25rem; max-width:37%; font-size:.945rem;
+    color:var(--cl-subdued); font-weight:460;
+}
+.cl-login:lang(zh) .cl-credentials label span { width:3.6rem; }
+.cl-login .cl-credentials label input { font-size:1rem; font-weight:455; color:inherit; }
+.cl-login .cl-submit, .cbi-page-actions > .cbi-button-apply,
+#modal_overlay > .modal .cbi-button-positive.important {
+    position:relative; border-radius:999px;
+    background:var(--primary); color:white; box-shadow:none;
+}
+.cl-login .cl-submit {
+    margin-top:1rem; min-height:calc(2 * var(--cl-control-r)); font-size:1.03rem; font-weight:560;
+    background:#0265dc; border:none;
+}
+.cl-login .cl-submit:focus-visible { outline: 3px solid var(--cl-ink); outline-offset: 3px; }
+.cl-login #cl-login-error {
+    display:flex; align-items:flex-start; gap:.52rem;
+    color:var(--cl-ink); background:none; padding:0 .35rem;
+    font-size:.9rem; line-height:1.44; font-weight:480; overflow-wrap:anywhere;
+}
+.cl-login #cl-login-error::before {
+    content:""; flex:none; width:1.045rem; height:1.045rem; margin-block-start:.11rem;
+    --alert-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6.5v6.4M12 17v.2'/%3E%3C/svg%3E");
+    background:var(--danger);
+    -webkit-mask:var(--alert-mark) center/contain no-repeat; mask:var(--alert-mark) center/contain no-repeat;
+}
+@media (max-width: 540px) {
+    body.cl-auth { padding-inline: max(clamp(1.4rem,9vw,2.65rem),env(safe-area-inset-left)) max(clamp(1.4rem,9vw,2.65rem),env(safe-area-inset-right)); }
+    body.cl-auth .cl-login { width:min(100%,20rem); --cl-pad:1.125rem; --cl-control-r:1.375rem; padding-top:1.5rem; }
+    .cl-login h1 { margin-bottom:1.16rem; font-size:clamp(1.5rem,6.4vw,1.625rem); }
+    .cl-login .cl-credentials label { min-height:3rem; gap:.75rem; }
+    .cl-login .cl-credentials { padding-inline:1rem; }
+    .cl-login .cl-credentials label span { width:5.1rem; font-size:.95rem; }
+    .cl-login:lang(zh) .cl-credentials label span { width:3.45rem; }
+    .cl-login .cl-credentials label input { min-height:44px; border-radius:0; }
+
+    .cl-login .cl-submit { margin-top:.875rem; font-size:1rem; }
+}
+@media (max-height: 520px) {
+    body.cl-auth { padding-block: max(.8rem,env(safe-area-inset-top)) max(.8rem,env(safe-area-inset-bottom)); }
+    body.cl-auth .cl-login { --cl-pad:1.12rem; --cl-control-r:1.45rem; padding-block:var(--cl-pad); }
+    .cl-login h1 { font-size: 1.52rem; margin-bottom: 1rem; }
+    .cl-login .cl-credentials label { min-height: 2.88rem; }
+    .cl-login .cl-submit { margin-top:.92rem; }
+}
+
+
+/* One material for the panel. Search and selection are quiet fills. */
+#cl-side, [data-darkmode="true"] #cl-side {
+    color:var(--cl-ink); background:var(--cl-rail); border-radius:var(--window-radius,2.2rem);
+    box-shadow:var(--cl-cast);
+    -webkit-backdrop-filter:blur(32px) saturate(138%); backdrop-filter:blur(32px) saturate(138%);
+}
+#cl-side #cl-nav a[aria-current="page"],#cl-side #cl-nav .cl-sub a[aria-current="page"],
+[data-darkmode="true"] #cl-side #cl-nav .cl-sub a[aria-current="page"] {
+    color:var(--cl-active); background:var(--cl-row); font-weight:610; box-shadow:none;
+}
+#cl-side #cl-nav .cl-sub a,#cl-side #cl-nav .cl-group,#cl-side #cl-nav a,#cl-exit a {border-radius:1rem}
+#cl-side .cl-search {
+    border-radius:999px; margin-bottom:.92rem; gap:.44rem;
+    color:var(--cl-subdued); background:var(--cl-well); box-shadow:none;
+}
+#cl-side .cl-search:focus-within { background:var(--lens); }
+#cl-side #cl-search, #cl-side .brand { color:var(--cl-ink); }
+#cl-side #cl-search::placeholder { color:var(--cl-subdued); opacity:1; }
+#cl-side #cl-exit a { color:var(--cl-subdued); }
+#cl-side .cl-icon svg { stroke-width:2; }
+#cl-side #cl-nav .cl-group::after { opacity:.7; color:var(--cl-subdued); }
+#cl-bar #indicators > [data-indicator="poll-status"]:not([data-style="inactive"]),#cl-bar .cl-icon {
+    background:var(--glass-control); box-shadow:0 1px 4px rgb(12 24 40 / 6%);
+}
+#cl-bar .cl-icon:active, #cl-bar #indicators > [data-indicator="poll-status"]:active { transform:scale(.94); }
+#view > .cbi-page-actions, #maincontent > .cbi-page-actions, #maincontent > form > .cbi-page-actions {
+    background:color-mix(in srgb,var(--surface) 78%,transparent);
+    box-shadow:0 2px 12px rgb(23 44 86 / 8%);
+}
+#modal_overlay > .modal.cl-sheet > .button-row > button:first-child {
+    color:var(--text); background:var(--glass-control); box-shadow:none;
+}
+#cl-workspace { position:relative; min-width:0; }
+@media (min-width:851px) {
+    .cl-app {
+        --rail:calc(var(--side-width) + var(--side-inset));
+        --window-radius:2.25rem;
+        padding: var(--side-inset) var(--side-inset) var(--side-inset) 0;
+        --gutter:clamp(2rem,3.7vw,4rem);
+    }
+    body.cl-app::after {
+        content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+        background:linear-gradient(to right,rgb(241 248 255 / 10%),rgb(241 248 255 / 35%) 65%,rgb(234 245 255 / 12%));
+    }
+    [data-darkmode="true"] body.cl-app::after { background:rgb(10 16 32 / 28%); }
+    [dir="rtl"] body.cl-app { padding-inline:0 var(--side-inset); }
+    :root[data-compact="true"] .cl-app { --rail:0px; }
+    #cl-workspace {
+        margin-inline-start: calc(var(--rail) + var(--side-inset));
+        min-height:calc(100vh - var(--side-inset)*2); background:var(--cl-workspace);
+        border-radius:var(--window-radius);
+        box-shadow: inset 0 1px .8px var(--cl-seam), 0 0 0 .8px rgb(52 72 100 / 8%),0 14px 40px rgb(10 27 59 / 10%);
+    }
+    #cl-bar:not(.cl-scrolled) { border-radius:var(--window-radius) var(--window-radius) 0 0; }
+    #cl-bar .cl-bar-inner { min-height: 4.95rem; padding-block: .72rem; }
+    #maincontent.container { padding-block-start: .4rem; }
+    #cl-bar #indicators > [data-indicator="poll-status"] { margin-inline-end: 0; }
+    #cl-side .cl-side-head { margin-top: .13rem; margin-bottom: 1.09rem; }
+    #cl-side .brand { padding-inline-start: .965rem; font-size: 1.43rem; letter-spacing: -.045em; }
+    #cl-side .cl-side-head .cl-icon { margin-inline-end: .295rem; }
+
+    #cl-side #cl-search { height: 2.35rem; }
+}
+@media (max-width:850px) {
+    body.cl-app { background:var(--canvas); }
+    body.cl-app::before {
+        height: 26rem; opacity:.26;
+        mask-image:linear-gradient(#000,transparent 92%);
+        -webkit-mask-image:linear-gradient(#000,transparent 92%);
+    }
+    [data-darkmode="true"] body.cl-app::before { opacity: .5; }
+    #cl-workspace { background: linear-gradient(to bottom,transparent,var(--canvas) 23rem); }
+    /* WebKit can flatten backdrop filters on a moving layer. Blur the
+       content once, below the actual drawer, while the document is inert. */
+    body.cl-drawer #cl-side, [data-darkmode="true"] body.cl-drawer #cl-side {
+        background:rgb(255 255 255 / 58%); box-shadow:var(--cl-cast);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+    }
+    [data-darkmode="true"] body.cl-drawer #cl-side { background:rgb(48 50 60 / 42%); }
+    body.cl-drawer #cl-workspace, body.cl-drawer::before { filter:blur(21px) saturate(132%); }
+    /* Keep data from showing through the panel as it slides off screen. */
+    body.cl-app:not(.cl-drawer) #cl-side { background:var(--side); }
+    body.cl-drawer #cl-dim { background:rgb(9 14 25 / 14%); }
+    #cl-bar .cl-bar-inner { padding-block:.65rem; }
+    #cl-side .cl-icon { box-shadow:none; background:var(--cl-well); }
+    #view > [data-cl-section="port-status"] .cbi-title h3 { padding-inline-start: .24rem; }
+}
+.cl-overview #view > [data-cl-section="port-status"] > :is(.cbi-title,.cl-legacy-title) + div:has(.ifacebox) {
+    border-radius: 24px;
+    background: linear-gradient(115deg,#e5f1ff,#f1f3fe 68%,#f6f2fa);
+    box-shadow: inset 0 .95px 1px rgb(255 255 255 / 79%),0 0 0 .65px rgb(42 87 139 / 8%);
+}
+[data-darkmode="true"] .cl-overview #view > [data-cl-section="port-status"] > :is(.cbi-title,.cl-legacy-title) + div:has(.ifacebox) {
+    background: linear-gradient(115deg,#1b314f,#232e46 55%,#2a273e);
+    box-shadow: inset 0 .9px 1px rgb(241 246 255 / 12%);
+}
+#view .ifacebox > .cl-jack { color:#0069d4; }
+[data-darkmode="true"] #view .ifacebox > .cl-jack { color:#87c4ff; }
+#view .ifacebox[data-cl-link="down"] > .cl-jack { color:var(--secondary); }
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
+    body.cl-auth::before, body.cl-app::before, body.cl-auth::after, body.cl-app::after,
+    .cl-optical-edge { display:none; }
+    #cl-workspace, body.cl-auth,body.cl-app,body.cl-auth .cl-login,body.cl-app #cl-side,
+    body.cl-auth .cl-login .cl-credentials, #view > .cbi-page-actions, #cl-bar.cl-scrolled {
+        background:var(--canvas); -webkit-backdrop-filter:none; backdrop-filter:none;
+    }
+    #cl-side #cl-nav .cl-sub a[aria-current="page"], [data-darkmode="true"] #cl-side #cl-nav .cl-sub a[aria-current="page"] {
+        background:var(--primary); color:white;
+    }
+    body.cl-auth .cl-login .cl-credentials { outline:1px solid var(--edge); outline-offset:-1px; }
+}
+/* Keep accessibility preferences inside a group. OpenClash removes top-level reduced-motion rules. */
+@media all {
+@media (prefers-reduced-motion:reduce) {
+    .cl-icon, #indicators span, .cl-submit { transition:none; }
+}
+}
+@media print {
+    body.cl-app::before, body.cl-app::after, .cl-optical-edge { display:none; }
+    #cl-workspace { box-shadow:none; background:white; margin:0; }
+}
+
+
+/* A pair of cubic arcs per quadrant. Both ends of each quadrant have
+ * collinear handles, so the curvature starts and ends at zero. These arcs
+ * follow the 2.5-power contour used by light.js. Only the substrate is
+ * clipped; field focus, menus and external shadows can extend past it. */
+@supports (clip-path:shape(from 0 0, line to 100% 0, line to 0 100%, close)) {
+    :is(#cl-workspace,#modal_overlay > .modal,.cl-rounded-surface)::before,
+    .cl-login .cl-credentials, .cl-soft-shape {
+        --c:calc(1.235 * var(--cl-contour, 1.35rem));
+        --a:calc(.823 * var(--c)); --b:calc(.484284 * var(--c)); --h:calc(.242142 * var(--c));
+        --ci:calc(100% - var(--c)); --ai:calc(100% - var(--a)); --bi:calc(100% - var(--b)); --hi:calc(100% - var(--h));
+        --cl-path:shape(from var(--c) 0, hline to var(--ci),
+            curve to var(--hi) var(--h) with var(--ai) 0 / var(--bi) 0,
+            curve to 100% var(--c) with 100% var(--b) / 100% var(--a),
+            vline to var(--ci),
+            curve to var(--hi) var(--hi) with 100% var(--ai) / 100% var(--bi),
+            curve to var(--ci) 100% with var(--bi) 100% / var(--ai) 100%,
+            hline to var(--c),
+            curve to var(--h) var(--hi) with var(--a) 100% / var(--b) 100%,
+            curve to 0 var(--ci) with 0 var(--bi) / 0 var(--ai),
+            vline to var(--c),
+            curve to var(--h) var(--h) with 0 var(--a) / 0 var(--b),
+            curve to var(--c) 0 with var(--b) 0 / var(--a) 0, close);
+        --cl-path-top:shape(from var(--c) 0, hline to var(--ci),
+            curve to var(--hi) var(--h) with var(--ai) 0 / var(--bi) 0,
+            curve to 100% var(--c) with 100% var(--b) / 100% var(--a),
+            vline to 100%, hline to 0, vline to var(--c),
+            curve to var(--h) var(--h) with 0 var(--a) / 0 var(--b),
+            curve to var(--c) 0 with var(--b) 0 / var(--a) 0, close);
+    }
+
+    #cl-workspace { --cl-contour:var(--window-radius,2.2rem); }
+    .cl-login .cl-credentials { --cl-contour:var(--cl-control-r); clip-path:var(--cl-path); }
+    @media (min-width:851px) {
+        #cl-workspace { isolation:isolate; background:transparent; box-shadow:0 12px 36px rgb(10 27 59 / 11%); }
+        #cl-workspace::before {
+            content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+            background:var(--cl-workspace); clip-path:var(--cl-path);
+        }
+    }
+    #modal_overlay > .modal:is(.cl-sheet,.uci-dialog) {
+        isolation:isolate; position:relative; background:transparent; box-shadow:var(--cl-cast);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+    }
+    #modal_overlay > .modal.cl-sheet { --cl-contour:var(--sheet-r); }
+    #modal_overlay > .modal.uci-dialog { --cl-contour:calc(var(--alert-inset,1.25rem) + 1.25rem); }
+    #modal_overlay > .modal:is(.cl-sheet,.uci-dialog)::before,
+    .cl-rounded-surface::before {
+        content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+        background:var(--cl-fill,var(--sheet)); clip-path:var(--cl-path);
+    }
+    #modal_overlay > .modal.uci-dialog::before {
+        background:color-mix(in srgb,var(--cover) 62%,var(--surface));
+        -webkit-backdrop-filter:blur(34px) saturate(135%); backdrop-filter:blur(34px) saturate(135%);
+    }
+    @media (max-width:670px) {
+        #modal_overlay > .modal.cl-sheet::before { clip-path:var(--cl-path-top); }
+    }
+    @media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
+        #cl-workspace::before, #modal_overlay > .modal.uci-dialog::before { background:var(--surface); }
+        body.cl-drawer #cl-side, [data-darkmode="true"] body.cl-drawer #cl-side { background:var(--surface); }
+    }
+    @media print { #cl-workspace::before { display:none; } }
+}
+@supports (corner-shape:superellipse(1.322)) {
+    :is(.cl-credentials,.cbi-section-node,.cbi-tblsection,.cbi-dropdown[open] > ul.dropdown,.cbi-tooltip,.apm-card),
+    .cbi-value-field :is(.cbi-input-text,select,textarea), .cl-rounded-surface, .cl-soft-shape {
+        corner-shape:superellipse(1.322);
+    }
+    #cl-side,body.cl-auth .cl-login { corner-shape:superellipse(1.322); }
+    .cl-login .cl-credentials { border-radius:calc(1.235 * var(--cl-control-r)); }
+}
+
+/* The picture has no hit targets. Keep the form and dark/light foreground
+ * independent of a photo's contrast and aspect ratio. */
+body.cl-auth > img.cl-wallpaper {
+    position:fixed; inset:0; width:100%; height:100%; max-width:none;
+    z-index:-2; object-fit:cover; object-position:center;
+    pointer-events:none; user-select:none; -webkit-user-select:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+    body.cl-auth > img.cl-wallpaper {animation:cl-picture-in .42s ease-out both}
+    @keyframes cl-picture-in {from {opacity:0} to {opacity:1}}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more),(forced-colors:active) {
+    body.cl-auth > img.cl-wallpaper {display:none}
+}
+
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+    body.cl-auth .cl-login,body.cl-app #cl-side,[data-darkmode] body.cl-drawer #cl-side {background:var(--side)}
+}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
+    body.cl-drawer #cl-workspace { filter:none; }
+    [data-darkmode] body.cl-app #cl-side,[data-darkmode] body.cl-drawer #cl-side {
+        background:var(--canvas); -webkit-backdrop-filter:none; backdrop-filter:none;
+    }
+}

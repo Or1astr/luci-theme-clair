@@ -1,0 +1,282 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Overview only. Keep an upstream address intact and group the values
+ * people compare, even when both IP families have several addresses.
+ */
+.cl-overview #view [data-cl-section="network"] .network-status-table {
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,22rem),1fr));
+    gap: 1rem;
+    margin: .2rem 0 1.05rem;
+}
+.cl-overview #view .cl-uplink {
+    container: uplink / inline-size;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.2rem clamp(1rem,2vw,1.37rem);
+    background: var(--soft);
+    color: var(--text);
+    text-align: start;
+    border-radius: var(--group);
+    font-variant-numeric: tabular-nums;
+}
+.cl-overview #view .cl-uplink .ifacebox-head {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) minmax(0,auto);
+    gap: .08rem .7rem;
+    margin: 0;
+    align-items: center;
+    font-size: 1rem;
+    line-height: 1.34;
+}
+.cl-overview #view .cl-uplink .ifacebox-head > strong {
+    grid-area: 1 / 2;
+    align-self: baseline;
+    font-weight: 600;
+    font-size: 1.01rem;
+}
+.cl-overview #view .cl-uplink .ifacebox-head > :is(img,svg) {
+    grid-area: 1/1/3/2;
+    color: var(--accent);
+    width: 2.13rem;
+    height: 2.13rem;
+    object-fit: contain;
+}
+.cl-overview #view .cl-uplink .ifacebox-head:not(.active) > :is(img,svg) { color: var(--secondary); }
+.cl-overview #view .cl-uplink .ifacebox-head .cl-up-field { display: block; }
+.cl-overview #view .cl-uplink .ifacebox-head [data-up="protocol"] {
+    grid-area: 1/3;
+    align-self: baseline;
+    font-size: .91rem;
+    text-align: end;
+    color: var(--text);
+}
+.cl-overview #view .cl-uplink .ifacebox-head [data-up="device"] {
+    grid-area: 2/2/3/4;
+    font-size: .855rem;
+    text-align: start;
+    color: var(--secondary);
+}
+.cl-overview #view .cl-uplink .cl-up-kind::after {
+    content: "·";
+    margin-inline-start: .33rem;
+    color: var(--secondary);
+}
+.cl-overview #view .cl-uplink .cl-up-interface {
+    -webkit-user-select: all;
+    user-select: all;
+}
+.cl-overview #view .cl-uplink .ifacebox-body {
+    text-align: start !important;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: 1;
+    gap: .78rem;
+    margin-top: .85rem;
+}
+.cl-overview #view .cl-uplink .cl-up-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    min-width: 0;
+    gap: .14rem .7rem;
+    white-space: normal;
+    font-size: .925rem;
+    line-height: 1.45;
+}
+.cl-overview #view .cl-uplink .cl-up-field > strong {
+    color: var(--secondary);
+    font-weight: 425;
+    font-size: .875rem;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+.cl-overview #view .cl-uplink .cl-up-value {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.cl-overview #view .cl-uplink .cl-up-address {
+    display: block;
+    -webkit-user-select: all;
+    user-select: all;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: normal;
+    hyphens: none;
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-wrap: balance;
+}
+.cl-overview #view .cl-uplink .cl-up-primary {
+    display: block;
+    flex: none;
+    width: 100%;
+    text-align: start;
+    font-size: clamp(1.1rem,5.9cqi,1.48rem);
+    line-height: 1.31;
+    font-weight: 570;
+    letter-spacing: -.018em;
+}
+.cl-overview #view .cl-uplink .cl-up-primary.cl-up-long {
+    font-size: clamp(1.025rem,4.4cqi,1.25rem);
+    line-height: 1.39;
+}
+.cl-overview #view .cl-uplink :is(.cl-up-primary, .ifacebox-head .cl-up-field) > strong {
+    position: absolute;
+    inset: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.cl-overview #view .cl-uplink .ifacebox-body > :is(.cl-up-route,.cl-up-servers,.cl-up-times) {
+    display: grid;
+    gap: .46rem 1rem;
+    min-width: 0;
+    grid-template-columns: minmax(0,1fr);
+}
+.cl-overview #view .cl-uplink .ifacebox-body > :is(.cl-up-servers,.cl-up-times):has(> :nth-child(2)):not(:has(.cl-up-long)) {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+}
+.cl-overview #view .cl-uplink :is(.cl-up-servers,.cl-up-times):has(> :nth-child(2)):not(:has(.cl-up-long)) > .cl-up-field {
+    flex-direction: column;
+    align-items: start;
+    gap: .11rem;
+}
+.cl-overview #view .cl-uplink :is(.cl-up-servers,.cl-up-times):has(> :nth-child(2)):not(:has(.cl-up-long)) > .cl-up-field > strong {
+    font-size: .82rem;
+}
+.cl-overview #view .cl-uplink .cl-up-route > .cl-up-field > .cl-up-value,
+.cl-overview #view .cl-uplink .cl-up-servers:has(.cl-up-long) .cl-up-address {
+    text-align: end;
+    margin-inline-start: auto;
+}
+.cl-overview #view .cl-uplink .cl-up-times {
+    padding-block-start: .7rem;
+    border-top: 1px solid var(--line);
+}
+.cl-overview #view .network-status-table:has(.cl-up-stat[open]) { align-items: start; }
+.cl-overview #view .cl-uplink .cl-up-times .cl-up-value { font-size: .885rem; }
+.cl-overview #view .cl-uplink .cl-up-stat {
+    color: var(--text);
+    font-size: .89rem;
+    margin: -.43rem 0 -.46rem;
+}
+.cl-overview #view .cl-uplink .cl-up-stat summary {
+    display: flex;
+    align-items: center;
+    gap: .54rem;
+    min-height: 44px;
+    color: var(--accent);
+    cursor: pointer;
+    list-style: none;
+    touch-action: manipulation;
+}
+.cl-overview #view .cl-uplink .cl-up-stat summary::-webkit-details-marker { display: none; }
+.cl-overview #view .cl-uplink .cl-up-stat summary > strong { font-weight: 515; }
+.cl-overview #view .cl-uplink .cl-up-chart { width: 1.16rem; height: 1.16rem; flex-shrink: 0; }
+.cl-overview #view .cl-uplink .cl-up-stat summary::after {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    border: solid currentColor;
+    border-width: 0 1.6px 1.6px 0;
+    transform: rotate(-45deg);
+    margin-inline: auto .4rem;
+}
+.cl-overview #view .cl-uplink .cl-up-stat[open] summary::after { transform: rotate(45deg); }
+.cl-overview #view .cl-uplink .cl-up-packets {
+    display: block;
+    padding: .05rem 0 .51rem;
+}
+.cl-overview #view .cl-uplink .cl-up-packets br { display: none; }
+.cl-overview #view .cl-uplink .cl-up-packets .cl-up-field { padding: .21rem 0; font-size: .875rem; }
+/* A wide uplink has enough space for the two durations and the statistics
+ * control on one baseline. The full counter list expands underneath. */
+@supports selector(details::details-content) {
+    @container uplink (min-width: 25.5rem) {
+        .cl-overview #view .cl-uplink .ifacebox-body:has(> .cl-up-times):has(> .cl-up-stat) {
+            display: grid;
+            grid-template-columns: minmax(0,1fr) minmax(0,auto);
+            align-content: start;
+            align-items: center;
+        }
+        .cl-overview #view .cl-uplink .ifacebox-body:has(> .cl-up-stat) > :is(.cl-up-primary,.cl-up-route,.cl-up-servers) {
+            grid-column: 1/-1;
+        }
+        .cl-overview #view .cl-uplink .ifacebox-body:has(> .cl-up-stat) > .cl-up-times {
+            grid-column: 1;
+            border: 0;
+            position: relative;
+            align-self: start;
+            min-height: calc(44px + .7rem);
+            align-items: center;
+        }
+        .cl-overview #view .cl-uplink .ifacebox-body:has(> .cl-up-stat) > .cl-up-times::before {
+            position: absolute;
+            inset-block-start: 0;
+            inset-inline-start: 0;
+            content: "";
+            width: 100cqi;
+            height: 1px;
+            background: var(--line);
+        }
+        .cl-overview #view .cl-uplink .ifacebox-body:has(> .cl-up-times) > .cl-up-stat { display: contents; }
+        .cl-overview #view .cl-uplink .cl-up-stat summary {
+            grid-column: 2;
+            margin-top: .7rem;
+            gap: .38rem;
+            max-width: 42cqi;
+        }
+        .cl-overview #view .cl-uplink .cl-up-stat::details-content { grid-column: 1/-1; }
+        .cl-overview #view .cl-uplink .cl-up-stat:not([open])::details-content { display: none; }
+        .cl-overview #view .cl-uplink .cl-up-stat .cl-up-packets { grid-column: 1/-1; }
+    }
+}
+@container uplink (max-width: 17.5rem) {
+    .cl-overview #view .cl-uplink .ifacebox-head { column-gap: .44rem; }
+    .cl-overview #view .cl-uplink .ifacebox-head > :is(img,svg) { width: 1.78rem; height: 1.78rem; }
+    .cl-overview #view .cl-uplink .ifacebox-head > strong { font-size: .94rem; }
+    .cl-overview #view .cl-uplink .ifacebox-head [data-up="protocol"] { font-size: .835rem; }
+    .cl-overview #view .cl-uplink .cl-up-times .cl-up-value { font-size: .81rem; }
+}
+
+/* The path gets the whole second line, away from the capacity readout.
+ * Break long container layer IDs in chunks, not one character at a time. */
+.cl-overview #view > [data-cl-section="storage"] .tr > .td { min-width: 0; max-width: 100%; }
+.cl-overview #view > [data-cl-section="storage"] .tr.cl-up-mount {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: baseline;
+    row-gap: .22rem;
+}
+.cl-overview #view > [data-cl-section="storage"] .cl-up-mount .td:first-child { display: contents; }
+.cl-overview #view > [data-cl-section="storage"] .cl-up-storage-device {
+    grid-area: 1 / 1;
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.cl-overview #view > [data-cl-section="storage"] .cl-up-mount .td:last-child { grid-area: 1 / 2; }
+.cl-overview #view > [data-cl-section="storage"] .cl-up-path {
+    grid-column: 1/-1;
+    max-width: 100%;
+    min-width: 0;
+    font: .805rem/1.52 var(--font-mono);
+    color: var(--secondary);
+    text-align: start;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    -webkit-user-select: all;
+    user-select: all;
+}
+@media (max-width: 380px) {
+    .cl-overview #view > [data-cl-section="storage"] .tr.cl-up-mount { grid-template-columns: minmax(0,1fr); }
+    .cl-overview #view > [data-cl-section="storage"] .cl-up-mount .td:last-child { grid-area: 3 / 1; }
+}

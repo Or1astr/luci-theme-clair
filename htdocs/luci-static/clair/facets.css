@@ -1,0 +1,50 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * One symbol column. Group labels and their children share a text edge. */
+#cl-side {
+    --symbol:1.39rem;
+    --gap-symbol:.7rem;
+    --start-label:calc(.78rem + var(--symbol) + var(--gap-symbol));
+    --symbol-color:#065ebc;
+}
+[data-darkmode="true"] #cl-side { --symbol-color:#83c3ff; }
+#cl-side #cl-nav .cl-glyph, #cl-side #cl-exit .cl-glyph {
+    width:var(--symbol); height:var(--symbol);
+    color:var(--symbol-color); border-radius:0;
+}
+#cl-side #cl-nav .cl-glyph svg, #cl-side #cl-exit .cl-glyph svg {
+    width:100%; height:100%; display:block; overflow:visible;
+}
+#cl-side #cl-nav #topmenu > li > :is(.cl-group,a),
+#cl-side #cl-exit a {
+    gap:var(--gap-symbol); padding-inline:.78rem .95rem; min-height:2.65rem;
+}
+#cl-side #cl-nav .cl-sub { padding:.08rem 0 .58rem calc(var(--start-label) - .92rem); }
+#cl-side #cl-nav .cl-sub a { padding-inline:.92rem; }
+#cl-side #cl-nav .cl-group::after {
+    width:.46rem; height:.46rem; border-width:0 1.6px 1.6px 0; border-radius:.055rem;
+}
+#cl-side #cl-exit .cl-glyph { color:inherit; }
+#cl-side #cl-exit .cl-glyph svg { width:89%; height:89%; }
+#cl-side .cl-search svg { stroke-width:2; }
+#cl-side .cl-search svg path { stroke-width:2.4; }
+#cl-toggle .cl-rail-inset { fill:currentColor; fill-opacity:.15; stroke:none; }
+#cl-toggle .cl-rail-edge { stroke-width:1.7; }
+#cl-toggle .cl-rail-dot { fill:currentColor; stroke:none; }
+[dir="rtl"] :is(#cl-toggle,#cl-exit) svg { transform:scaleX(-1); }
+@media (forced-colors:none) and (prefers-contrast:no-preference) {
+    #cl-nav[data-cl-above] { --start-edge:1.15rem; }
+    #cl-nav[data-cl-below] { --end-edge:1.15rem; }
+    #cl-nav:is([data-cl-above],[data-cl-below]):not(:has(:focus-visible)) {
+        --scroll-edges:linear-gradient(to bottom,transparent,#000 var(--start-edge,0px),
+            #000 calc(100% - var(--end-edge,0px)),transparent);
+        -webkit-mask-image:var(--scroll-edges); mask-image:var(--scroll-edges);
+    }
+}
+@media (max-width:850px),(pointer:coarse) {
+    #cl-side { --symbol:1.5rem; --gap-symbol:.765rem; }
+    #cl-side #cl-nav #topmenu > li > :is(.cl-group,a), #cl-side #cl-exit a { min-height:46px; }
+}
+@media (prefers-contrast:more),(forced-colors:active) {
+    #cl-side #cl-nav .cl-glyph { color:inherit; }
+    #cl-nav .cl-glyph path { opacity:1; }
+}

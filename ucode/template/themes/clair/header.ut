@@ -1,0 +1,172 @@
+{#
+ Adapted for Clair from LuCI's Bootstrap header (layout and navigation replaced).
+ Copyright 2008 Steven Barth <steven@midlink.org>
+ Copyright 2012 David Menting <david@nut-bolt.nl>
+ Copyright 2008-2022 Jo-Philipp Wich <jo@mein.io>
+ SPDX-License-Identifier: Apache-2.0
+-#}
+{%
+    import { getuid, getspnam } from 'luci.core';
+    const boardinfo = ubus.call('system', 'board');
+    const host = entityencode(boardinfo.hostname ?? 'OpenWrt', true);
+    const label = entityencode(striptags(dispatched?.title ? _(dispatched.title) : ''), true);
+    const lang = dispatcher.lang;
+    const rtl = match(lang, /^(ar|fa|he|ur)([-_]|$)/);
+    const ver = '0.1.11';
+    http.prepare_content('text/html; charset=UTF-8');
+-%}
+<!doctype html>
+<html lang="{{ replace(lang, '_', '-') }}" dir="{{ rtl ? 'rtl' : 'ltr' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="darkreader-lock">
+    <title>{{ label ? label + ' · ' : '' }}{{ host }}</title>
+    <script>
+        (() => {
+            const root = document.documentElement;
+            const scheme = matchMedia('(prefers-color-scheme: dark)');
+            const update = () => root.dataset.darkmode = String(scheme.matches);
+            update();
+            if (scheme.addEventListener) scheme.addEventListener('change', update);
+            else scheme.addListener(update);
+            try {
+                if (sessionStorage.getItem('clair.compact') === '1') root.dataset.compact = 'true';
+            } catch (_) {}
+        })();
+    </script>
+    <link rel="icon" href="{{ media }}/mark.svg?v={{ ver }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ media }}/cascade.css?v={{ ver }}">
+    <link rel="stylesheet" href="{{ media }}/optics.css?v={{ ver }}">
+    <script defer src="{{ media }}/light.js?v={{ ver }}"></script>
+    <link rel="stylesheet" href="{{ media }}/motion.css?v={{ ver }}">
+    <script defer src="{{ media }}/motion.js?v={{ ver }}"></script>
+    {% if (!clair_login): %}
+    <link rel="stylesheet" href="{{ media }}/widgets.css?v={{ ver }}">
+    <link rel="stylesheet" href="{{ media }}/facets.css?v={{ ver }}">
+    <link rel="stylesheet" href="{{ media }}/jacks.css?v={{ ver }}">
+    <link rel="stylesheet" href="{{ media }}/switches.css?v={{ ver }}">
+    <script defer src="{{ media }}/switches.js?v={{ ver }}"></script>
+    <link rel="stylesheet" href="{{ media }}/panels.css?v={{ ver }}">
+    <link rel="stylesheet" href="{{ media }}/tables.css?v={{ ver }}">
+    {% if (node?.css): %}
+    <link rel="stylesheet" href="{{ resource }}/{{ entityencode(node.css, true) }}">
+    {% endif %}
+    {% if (css): %}<style>{{ css }}</style>{% endif %}
+    <script src="{{ dispatcher.build_url('admin/translations', lang) }}"></script>
+    <script src="{{ resource }}/cbi.js?v={{ pkgs_update_time }}"></script>
+    {% if (!blank_page): %}
+    <script defer src="{{ media }}/shell.js?v={{ ver }}"></script>
+    <link rel="stylesheet" href="{{ media }}/details.css?v={{ ver }}">
+    <script defer src="{{ media }}/details.js?v={{ ver }}"></script>
+    <script defer src="{{ media }}/panels.js?v={{ ver }}"></script>
+    <script defer src="{{ media }}/tables.js?v={{ ver }}"></script>
+    {% if (ctx.path[1] == 'services' || ctx.path[1] == 'system'): %}
+    <link rel="stylesheet" href="{{ media }}/plugins.css?v={{ ver }}">
+    <script defer src="{{ media }}/plugins.js?v={{ ver }}"></script>
+    {% endif %}
+    {% if (ctx.path[1] == 'services' && ctx.path[2] == 'openclash'): %}
+    <link rel="stylesheet" href="{{ media }}/openclash.css?v={{ ver }}">
+    <script defer src="{{ media }}/openclash.js?v={{ ver }}"></script>
+    {% endif %}
+    {% if (ctx.path[1] == 'network'): %}
+    <link rel="stylesheet" href="{{ media }}/network.css?v={{ ver }}">
+    <script defer src="{{ media }}/network.js?v={{ ver }}"></script>
+    <link rel="stylesheet" href="{{ media }}/tools.css?v={{ ver }}">
+    <script defer src="{{ media }}/tools.js?v={{ ver }}"></script>
+    {% endif %}
+    {% if (ctx.path[1] == 'status'): %}
+    <link rel="stylesheet" href="{{ media }}/inspect.css?v={{ ver }}">
+    <script defer src="{{ media }}/inspect.js?v={{ ver }}"></script>
+    {% if (ctx.path[2] == 'overview'): %}
+    <link rel="stylesheet" href="{{ media }}/uplinks.css?v={{ ver }}">
+    <script defer src="{{ media }}/uplinks.js?v={{ ver }}"></script>
+    {% endif %}
+    {% endif %}
+    {% if ((ctx.path[1] == 'status' && ctx.path[2] == 'overview') || (ctx.path[1] == 'network' && ctx.path[2] == 'dhcp')): %}
+    <link rel="stylesheet" href="{{ media }}/leases.css?v={{ ver }}">
+    <script defer src="{{ media }}/leases.js?v={{ ver }}"></script>
+    {% endif %}
+    {% if (ctx.path[1] == 'network' && ctx.path[2] == 'firewall'): %}
+    <link rel="stylesheet" href="{{ media }}/firewall-lists.css?v={{ ver }}">
+    <script defer src="{{ media }}/firewall-lists.js?v={{ ver }}"></script>
+    {% endif %}
+    {% if (ctx.path[1] == 'services' || ctx.path[1] == 'status'): %}
+    <link rel="stylesheet" href="{{ media }}/live-values.css?v={{ ver }}">
+    {% endif %}
+    {% if (ctx.path[1] == 'network' || ctx.path[1] == 'status'): %}
+    <link rel="stylesheet" href="{{ media }}/readings.css?v={{ ver }}">
+    {% endif %}
+    {% endif %}
+    {% endif %}
+</head>
+<body class="lang_{{ lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}{{ clair_login ? ' cl-auth' : (blank_page ? '' : ' cl-app') }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}" data-route="{{ entityencode(join('-', ctx.path), true) }}">
+{% if (!blank_page): %}
+    <a id="cl-skip" href="#maincontent">{{ _('Skip to content') }}</a>
+    <aside id="cl-side" aria-label="{{ _('Menu') }}">
+        <div class="cl-side-head">
+            <a class="brand" href="{{ dispatcher.build_url() }}">
+                <span dir="auto">{{ host }}</span>
+            </a>
+            <button id="cl-close" class="cl-icon" type="button" aria-label="{{ _('Close') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+        <div class="cl-search" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg>
+            <input type="search" id="cl-search" aria-label="{{ _('Search') }}" placeholder="{{ _('Search') }}" autocomplete="off" spellcheck="false">
+        </div>
+        <nav id="cl-nav" aria-label="{{ _('Menu') }}">
+            <ul id="topmenu"></ul>
+            <ul id="cl-results" hidden></ul>
+            <div id="cl-empty" role="status" hidden></div>
+        </nav>
+        <div class="cl-side-foot">
+            <ul id="modemenu" hidden></ul>
+            <div id="cl-exit"></div>
+        </div>
+    </aside>
+    <div id="cl-dim" hidden></div>
+    <div id="cl-workspace">
+        <header id="cl-bar">
+            <div class="cl-bar-inner">
+                <button type="button" class="cl-icon" id="cl-toggle" aria-controls="cl-side" aria-expanded="false" aria-label="{{ _('Menu') }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path class="cl-rail-inset" d="M6 4.4h3V20H6q-4 0-4-4V8.4q0-4 4-4Z"/>
+                        <rect class="cl-rail-edge" x="1.8" y="3.7" width="20.4" height="16.6" rx="4.45"/>
+                        <path class="cl-rail-edge" d="M9.2 4v16"/>
+                        <path class="cl-rail-dot" d="M4.4 7.4h2.5v1.4H4.4zm0 3.45h2.5v1.4H4.4zm0 3.45h2.5v1.4H4.4z"/>
+                    </svg>
+                </button>
+                <h1 id="cl-title">{{ label }}</h1>
+                <div id="indicators"></div>
+            </div>
+        </header>
+        <main class="container" id="maincontent" tabindex="-1">
+            {% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+            <div class="alert-message warning" role="alert">
+                <h4>{{ _('No password set!') }}</h4>
+                <p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+                {% if (dispatcher.lookup("admin/system/admin")): %}
+                <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% if (boardinfo.rootfs_type == 'initramfs'): %}
+            <div class="alert-message warning" role="alert">
+                <h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+                <p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+                {% if (dispatcher.lookup("admin/system/flash")): %}
+                <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+                {% endif %}
+            </div>
+            {% endif %}
+            <noscript>
+                <div class="alert-message warning">
+                    <h4>{{ _('JavaScript required!') }}</h4>
+                    <p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+                </div>
+            </noscript>
+            <div id="tabmenu" style="display:none"></div>
+{% endif %}

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Clair · LuCI 界面预览</title>
+<style>
+:root { color-scheme:light; --bg:#e8edf4; --panel:rgba(255,255,255,.84); --ink:#191a1e; --muted:#585e68; --stroke:rgba(13,23,39,.1); --selection:#fff; --switch:rgba(105,125,147,.12); --action:#005ec0; font-family:-apple-system,BlinkMacSystemFont,system-ui,"PingFang SC",sans-serif; }
+[data-mode="dark"] { color-scheme:dark; --bg:#111317; --panel:#23252adc; --ink:#f6f7fa; --muted:#babec6; --stroke:rgba(255,255,255,.11); --selection:#555960; --switch:#1013179c; --action:#95c8ff; }
+* { box-sizing:border-box; }
+body { background:var(--bg); color:var(--ink); margin:0; height:100vh; height:100dvh; display:flex; flex-direction:column; }
+header { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem 1rem; justify-content:space-between; padding:.75rem 1.4rem; background:var(--panel); border-bottom:1px solid var(--stroke); }
+h1 { font-size:1rem; letter-spacing:-.01em; margin:0; font-weight:620; }
+h1 span { font-weight:425; font-size:.82rem; margin-left:.6rem; color:var(--muted); }
+nav, .switch, .tools, .name { display:flex; align-items:center; gap:.56rem; }
+:where(button,select) { font:inherit; font-size:.92rem; font-weight:500; color:inherit; cursor:pointer; border:0; padding:0; border-radius:100px; background:transparent; min-height:36px; min-width:36px; }
+button:focus-visible, select:focus-visible { outline:3px solid var(--action); outline-offset:2px; }
+button { display:flex; justify-content:center; align-items:center; }
+button:hover { background:var(--switch); }
+button:active { transform:scale(.97); }
+svg { stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; fill:none; stroke-width:1.85; width:20px; height:20px; }
+nav { background:var(--switch); border-radius:999px; gap:.1rem; padding:2px; }
+nav select { text-align:center; text-align-last:center; padding-inline:.3rem; min-width:8.2rem; }
+.switch { gap:2px; background:var(--switch); border-radius:100px; padding:3px; }
+.switch button { padding-inline:1rem; min-height:34px; }
+.switch button[aria-pressed=true] { color:var(--ink); background:var(--selection); box-shadow:0 1px 4px rgba(20,28,43,.17); }
+main { min-height:0; flex:1; overflow:auto; padding:clamp(.9rem,2vw,1.75rem) 1rem .88rem; display:flex; }
+#picture { border:0; background:none; border-radius:16px; padding:0; display:block; margin:auto; min-width:0; min-height:0; flex:none; box-shadow:0 7px 26px rgb(20 35 53 / 9%),0 1px 2px rgb(20 35 53 / 7%),0 0 0 .7px var(--stroke); cursor:zoom-in; }
+#picture img { display:block; width:100%; height:auto; border-radius:inherit; }
+#picture:active { transform:none; }
+[data-size="phone"] #picture { border-radius:31px; }
+#picture.full { cursor:zoom-out; }
+footer { font-size:.79rem; color:var(--muted); display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.2rem .55rem; padding:.25rem .55rem max(.95rem,env(safe-area-inset-bottom)); }
+footer span { white-space:nowrap; }
+@media(max-width:1000px) { header {padding:.6rem .8rem;gap:.5rem;} h1 span {display:none} }
+@media(max-width:700px) {
+  header {padding:.58rem .7rem;flex-wrap:nowrap;gap:.5rem}
+  .name {display:none}
+  :where(select,button),.switch button {min-height:40px}
+  nav select{min-width:6.1rem;}
+  .switch button{padding-inline:.78rem}
+  main {padding:.78rem .6rem .55rem}
+  footer {font-size:.735rem;padding:.22rem .8rem max(.68rem, env(safe-area-inset-bottom))}
+  #picture {border-radius:8px}
+  [data-size="phone"] #picture {border-radius:24px}
+}
+@media(max-width:365px) { .switch button {padding-inline:.54rem;font-size:.84rem} nav select{min-width:5.4rem;width:5.65rem;font-size:.84rem} }
+</style>
+</head>
+<body>
+<header>
+ <div class="name"><h1>Clair<span>LuCI 界面预览</span></h1></div>
+ <nav aria-label="选择页面">
+ <button type="button" id="back" title="上一张" aria-label="上一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15.5 5-7 7 7 7"/></svg></button>
+ <select aria-label="页面" id="route"></select>
+ <button type="button" id="next" title="下一张" aria-label="下一张"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 5 7 7-7 7"/></svg></button>
+ </nav>
+ <div class="tools">
+  <div class="switch" role="group" aria-label="外观"><button type="button" data-color="light">浅色</button><button type="button" data-color="dark">深色</button></div>
+ </div>
+</header>
+<main><button id="picture" aria-label="放大效果图"><img id="shot" decoding="async" alt=""></button></main>
+<footer><span id="position" aria-live="polite"></span><span>·</span><span>本地效果图，使用示例数据</span><span>·</span><span id="hint">点图放大</span></footer>
+<script>
+const frames = /*FRAMES*/{};
+const pages=Object.keys(frames);
+const get=id=>document.getElementById(id);
+const select=get('route'),main=document.querySelector('main'),root=document.documentElement;
+const compact=matchMedia('(max-width:850px)');
+const appearance=matchMedia('(prefers-color-scheme: dark)');
+let screenSize=compact.matches?'phone':'desktop';
+let mode=appearance.matches?'dark':'light';
+let enlarged=false;
+for(const key of pages)select.append(new Option(frames[key].label,key));
+function fit(){
+  const mobile=screenSize==='phone';
+  const w=mobile?440:1440,h=mobile?956:900;
+  const css=getComputedStyle(main);
+  const cw=main.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
+  const ch=main.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
+  const normal=Math.min(cw/w,ch/h,mobile?1.38:2);
+  const ratio=enlarged?Math.min(mobile?3:32/9,Math.max(normal*1.72,1.1)):normal;
+  const box=get('picture');
+  box.style.width=Math.floor(w*ratio)+'px';
+  box.style.height=Math.floor(h*ratio)+'px';
+  box.classList.toggle('full',enlarged);
+  box.setAttribute('aria-label',enlarged?'缩回全图':'放大效果图');
+  get('hint').textContent=enlarged?'点图缩小':'点图放大';
+}
+function paint(){
+  root.dataset.mode=mode;root.dataset.size=screenSize;
+  for(const el of document.querySelectorAll('[data-color]'))el.setAttribute('aria-pressed',el.dataset.color===mode);
+  const data=frames[select.value];
+  get('shot').alt=data.label+'，'+(screenSize==='phone'?'手机':'桌面')+(mode==='light'?'浅色':'深色');
+  get('position').textContent=(select.selectedIndex+1)+' / '+pages.length;
+  get('shot').src=data[screenSize+'-'+mode];
+  fit();main.scrollTo(0,0);
+}
+function step(n){select.selectedIndex=(select.selectedIndex+n+pages.length)%pages.length;paint();}
+get('back').onclick=()=>step(-1);get('next').onclick=()=>step(1);select.onchange=paint;
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{mode=b.dataset.color;paint()});
+compact.addEventListener('change',()=>{screenSize=compact.matches?'phone':'desktop';enlarged=false;paint()});
+appearance.addEventListener('change',()=>{mode=appearance.matches?'dark':'light';paint()});
+get('picture').onclick=e=>{
+  const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.x)/r.width,y=(e.clientY-r.y)/r.height;
+  enlarged=!enlarged;fit();
+  if(enlarged&&e.detail)main.scrollTo(x*main.scrollWidth-main.clientWidth/2,y*main.scrollHeight-main.clientHeight/2);
+  else main.scrollTo(0,0);
+};
+window.onresize=fit;new ResizeObserver(fit).observe(main);
+document.onkeydown=e=>{
+  if(e.target===select||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+  if(e.key==='Escape'&&enlarged){enlarged=false;fit();}
+};
+paint();
+</script>
+</body>
+</html>

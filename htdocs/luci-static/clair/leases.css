@@ -1,0 +1,255 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Shared by status and the network DHCP lease list. The native table has no new
+ * columns; each record owns the full available reading width.
+ */
+.cl-app #view :is(.cbi-title,.cl-legacy-title) + div:has(> table[data-cl-lease-table]) {
+    container: cl-leases / inline-size;
+    min-width:0;
+    max-width:100%;
+    padding:.1rem 0 .65rem;
+    scroll-padding-inline:0;
+    background:none;
+    border:0;
+    box-shadow:none;
+    overflow-x:auto;
+}
+#view #cbi-dhcp [data-name="__status__"]:has(table[data-cl-lease-table]) {
+    container: cl-leases / inline-size;
+    padding-block-start: .76rem;
+}
+.cl-app #view .cl-lease-head {
+    display:flex; align-items:center; gap:.7rem;
+    min-height:2.75rem; justify-content:space-between;
+    margin:0 0 .14rem;
+}
+.cl-app #view table + .cl-lease-head { margin-block-start:1.8rem; }
+.cl-app #view .cl-lease-head :is(h3,h4) {
+    position:static; min-width:0; padding:0; margin:0;
+    font:inherit; font-weight:600; font-size:1.04rem; line-height:1.4;
+    letter-spacing:-.012em; overflow-wrap:break-word;
+}
+.cl-app #view .cl-lease-head .cl-lease-sort {
+    flex:none; appearance:none; -webkit-appearance:none;
+    width:4.72rem; min-height:44px; margin:0; padding:.4rem 1.52rem .4rem .6rem;
+    font-size:.915rem; font-weight:500; text-align:end; text-align-last:end; color:var(--accent);
+    background:var(--select-mark) no-repeat right .24rem center / 1rem;
+    border:0; box-shadow:none; border-radius:1rem; cursor:pointer;
+}
+.cl-app #view .cl-lease-sort option { background:var(--surface); color:var(--text); }
+.cl-app #view .cl-lease-sort:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
+
+.cl-app #view table[data-cl-lease-table],
+.cl-app #view table[data-cl-lease-table] > :is(thead,tbody) {
+    display:block; width:100%; min-width:0; padding:0;
+    margin:0; background:none; box-shadow:none; border:none; border-radius:0;
+}
+.cl-app #view table[data-cl-lease-table] .table-titles { display:none; }
+.cl-app #view table[data-cl-lease-table] .placeholder > .td {
+    position:static; display:block; margin:0; padding:.42rem 0;
+    font-size:.935rem; line-height:1.4; color:var(--secondary);
+    background:transparent; white-space:normal; border:0;
+}
+.cl-app #view table[data-cl-lease-table] tr[data-cl-lease] {
+    --lease-end:1.94rem;
+    display:grid; position:relative;
+    grid-template-columns:minmax(0,1fr) minmax(0,max-content);
+    align-items:baseline; gap:0 .75rem;
+    padding-block:1.03rem 1.06rem; padding-inline:0 var(--lease-end);
+    border:0; margin:0;
+    font-size:1rem; line-height:1.44;
+    text-align:start; background:none;
+    cursor:pointer;
+}
+.cl-app #view table[data-cl-lease-table] tr[data-cl-lease] + tr[data-cl-lease] {
+    border-block-start:1px solid var(--line);
+}
+.cl-app #view table[data-cl-lease-table] tr[data-cl-lease] > td[data-cl-lease-field] {
+    position:static; z-index:auto; display:block;
+    min-width:0; max-width:none; width:auto; padding:0;
+    line-height:1.42; background:none; border:none;
+    white-space:normal; overflow-wrap:anywhere; word-break:normal;
+    font-variant-numeric:tabular-nums;
+}
+.cl-app #view table[data-cl-lease-table] tr[data-cl-lease] > td:first-child::before {
+    position:static; content:none; width:auto; height:auto; inset:auto; background:none;
+}
+.cl-app #view [data-cl-lease] > td[data-cl-lease-field="host"] {
+    grid-area:1/1;
+    font-size:1.04rem; font-weight:575; color:var(--text); letter-spacing:-.012em;
+}
+.cl-app #view table[data-cl-lease-table] tr[data-cl-lease] > td[data-cl-lease-field="host"] {
+    white-space:normal; overflow-wrap:anywhere; text-wrap:pretty;
+}
+.cl-app #view [data-cl-lease] > td[data-cl-remaining]::before {
+    content:attr(data-cl-remaining) " "; font-weight:410;
+}
+.cl-app #view [data-cl-lease] .cl-lease-alias { display:block; font-size:.88rem; font-weight:400; color:var(--secondary); }
+.cl-app #view [data-cl-lease]:not(:is([data-cl-lease-open],[data-cl-shutting])) .cl-lease-alias { display:none; }
+.cl-app #view table[data-cl-lease-table] tr[data-cl-lease-plain] { cursor:default; }
+.cl-app #view [data-cl-lease] .cl-ip-tail { display:inline-block; white-space:nowrap; }
+
+.cl-app #view [data-cl-lease] > td[data-cl-lease-field="address"] {
+    grid-area:2/1/3/-1; margin-top:.23rem;
+    font-size:.955rem; font-weight:445; color:var(--text); unicode-bidi:isolate;
+}
+.cl-app #view [data-cl-lease] > td[data-cl-lease-field="mac"] {
+    grid-area:3/1/4/-1; margin-top:.16rem;
+    font-size:.835rem; font-weight:415; letter-spacing:.014em; color:var(--secondary);
+}
+.cl-app #view [data-cl-lease] > td[data-cl-lease-field="time"] {
+    grid-area:1/2; justify-self:end;
+    text-align:end; font-size:.86rem; font-weight:435; color:var(--secondary);
+}
+.cl-app #view [data-cl-lease] > td[data-cl-lease-field="time"] em { font-style:normal; }
+.cl-app #view table[data-cl-lease-table] tr[data-cl-lease] > td[data-cl-lease-field="time"] {
+    max-width:43cqi; overflow-wrap:break-word;
+}
+.cl-app #view [data-cl-lease] .cl-lease-toggle {
+    display:grid; place-items:center;
+    position:absolute; inset-inline-end:0; top:.39rem;
+    width:44px; height:44px; padding:0; padding-inline-start:1.2rem; margin:0;
+    background:none; color:var(--secondary);
+    border-radius:50%; border:none; box-shadow:none;
+}
+.cl-app #view .cl-lease-toggle::after {
+    display:block; content:""; width:.5rem; height:.5rem;
+    border:solid currentColor; border-width:0 1.75px 1.75px 0;
+    transform:rotate(-45deg); border-radius:.05rem;
+}
+.cl-app #view .cl-lease-toggle[aria-expanded="true"] { color:var(--accent); }
+.cl-app #view .cl-lease-toggle[aria-expanded="true"]::after { transform:translateY(-.12rem) rotate(45deg); }
+.cl-app #view .cl-lease-toggle:focus-visible { outline:2px solid var(--focus); outline-offset:-5px; }
+.cl-app #view tr[data-cl-lease]:focus-within > td[data-cl-lease-field="host"] { color:var(--selection); }
+
+/* Missing host names promote the original address. Never derive a host name
+ * from a hardware address or fabricate a status for an unknown device. */
+.cl-app #view table[data-cl-lease-table] tr[data-cl-anonymous] > td[data-cl-lease-field="host"],
+.cl-app #view table[data-cl-lease-table] tr[data-cl-lease] > td[data-cl-lease-empty]:not([data-cl-lease-field="time"],[data-cl-lease-field="host"]) {
+    display:none;
+}
+.cl-app #view table[data-cl-lease-table] tr[data-cl-anonymous] > td[data-cl-lease-field="address"] {
+    grid-area:1/1; margin:0; font-size:1.025rem; font-weight:550;
+}
+.cl-app #view table[data-cl-lease-table] tr[data-cl-anonymous] > td[data-cl-lease-field="mac"] { grid-row:2; margin-top:.23rem; }
+
+/* Keep high-value fields in sight, including MAC. Expand the native
+ * identifier cells and static lease action only on request. */
+.cl-app #view table[data-cl-lease-table] tr[data-cl-lease] > td:is(
+    [data-cl-lease-field="interface"],[data-cl-lease-field="duid"],
+    [data-cl-lease-field="iaid"],[data-cl-lease-field="action"]
+) { display:none; }
+.cl-app #view table[data-cl-lease-table] tr:is([data-cl-lease-open],[data-cl-shutting]) > td[data-cl-lease-field]:not(
+    [data-cl-lease-empty],[data-cl-lease-field="host"],[data-cl-lease-field="address"],
+    [data-cl-lease-field="mac"],[data-cl-lease-field="time"]
+) {
+    display:flex; grid-column:1/-1; justify-content:space-between; gap:.8rem;
+    align-items:baseline; min-width:0;
+    margin-top:.62rem; margin-inline-end:calc(-1 * var(--lease-end));
+    padding:.2rem 0 0; font-size:.91rem; font-weight:445;
+    text-align:end; color:var(--text); cursor:text; user-select:text;
+}
+.cl-app #view table[data-cl-lease-table] tr:is([data-cl-lease-open],[data-cl-shutting]) > td[data-cl-lease-field]:not(
+    [data-cl-lease-field="host"],[data-cl-lease-field="address"],
+    [data-cl-lease-field="mac"],[data-cl-lease-field="time"]
+)::before {
+    content:attr(data-title); color:var(--secondary); flex:none;
+    max-width:42%; text-align:start; font-weight:400;
+}
+.cl-app #view table[data-cl-lease-table] tr:is([data-cl-lease-open],[data-cl-shutting]) > td[data-cl-lease-field="action"]:not([data-cl-lease-empty]) {
+    align-items:center; cursor:default;
+}
+.cl-app #view table[data-cl-lease-table] tr:is([data-cl-lease-open],[data-cl-shutting]) > td[data-cl-lease-field="duid"]:not([data-cl-lease-empty]) {
+    font-family:var(--font-mono); font-size:.84rem; letter-spacing:-.012em;
+    overflow-wrap:anywhere;
+}
+.cl-app #view table[data-cl-lease-table] tr:is([data-cl-lease-open],[data-cl-shutting]) > td[data-cl-lease-field="duid"]:not([data-cl-lease-empty])::before {
+    font-family:var(--font-sans); font-size:.91rem;
+}
+.cl-app #view [data-cl-lease-field="action"] .cbi-button {
+    color:var(--accent); background:var(--fill); border-radius:999px;
+    min-height:2.38rem; padding:.38rem 1.12rem;
+}
+@container cl-leases (min-width:40rem) {
+    .cl-app #view table[data-cl-lease-table] tr[data-cl-lease] {
+        --lease-end:2.45rem;
+        grid-template-columns:minmax(0,1.55fr) minmax(10.9rem,.87fr) minmax(9.8rem,.65fr);
+        column-gap:clamp(1rem,3cqi,2.4rem);
+        padding-block:1.12rem;
+    }
+    .cl-app #view table[data-cl-lease-table="v6"] tr[data-cl-lease] {
+        grid-template-columns:minmax(0,1fr) minmax(9.8rem,max-content);
+    }
+    .cl-app #view table[data-cl-lease-table] tr[data-cl-lease] > td[data-cl-lease-field="address"] {
+        grid-area:2/1; overflow-wrap:anywhere;
+    }
+    .cl-app #view table[data-cl-lease-table] tr[data-cl-anonymous] > td[data-cl-lease-field="address"] {
+        grid-area:1/1/3/2; align-self:center; margin:0;
+    }
+    .cl-app #view table[data-cl-lease-table] tr[data-cl-lease] > td[data-cl-lease-field="mac"] {
+        grid-area:1/2/3/3; color:var(--secondary); margin:0; align-self:center; font-size:.91rem;
+    }
+    .cl-app #view table[data-cl-lease-table] tr[data-cl-lease] > td[data-cl-lease-field="time"] {
+        grid-area:1/-2/3/-1; align-self:center; font-size:.92rem; max-width:100%;
+    }
+    .cl-app #view [data-cl-lease] .cl-lease-toggle { top:1.14rem; }
+    .cl-app #view [data-cl-anonymous] .cl-lease-toggle { top:.5rem; }
+}
+@container cl-leases (max-width:39.99rem) {
+    .cl-app #view table[data-cl-lease-table] tr[data-cl-lease]:not([data-cl-anonymous]) > td[data-cl-lease-field="host"] {
+        grid-area:1/1/2/-1;
+    }
+    .cl-app #view table[data-cl-lease-table="v4"] tr[data-cl-lease]:not([data-cl-anonymous]) > td[data-cl-lease-field="address"] {
+        grid-area:2/1;
+    }
+    .cl-app #view table[data-cl-lease-table="v4"] tr[data-cl-lease]:not([data-cl-anonymous]) > td[data-cl-lease-field="time"] {
+        grid-area:2/2; margin-top:.23rem;
+    }
+    .cl-app #view table[data-cl-lease-table="v6"] tr[data-cl-lease]:not([data-cl-anonymous]) > td[data-cl-lease-field="time"] {
+        grid-area:3/1/4/-1; justify-self:start; margin-top:.28rem; max-width:none;
+    }
+    .cl-app #view table[data-cl-lease-table="v6"] tr[data-cl-lease] > td[data-cl-lease-field="address"] {
+        margin-inline-end:calc(-1 * var(--lease-end));
+    }
+    .cl-app #view table[data-cl-lease-table="v6"] tr[data-cl-anonymous] > td[data-cl-lease-field="address"] {
+        grid-area:1/1/2/-1; font-size:.958rem;
+        margin-inline-end:0;
+    }
+    .cl-app #view table[data-cl-lease-table="v6"] tr[data-cl-anonymous] > td[data-cl-lease-field="time"] {
+        grid-area:2/1/3/-1; justify-self:start; margin-top:.24rem;
+    }
+}
+@container cl-leases (max-width:20rem) {
+    .cl-app #view table[data-cl-lease-table="v4"] tr[data-cl-lease] > td[data-cl-lease-field="time"] { margin-inline-end:calc(-1 * var(--lease-end)); }
+    .cl-app #view table[data-cl-lease-table="v4"] tr[data-cl-anonymous] > td[data-cl-lease-field="time"] { grid-area:3/1/4/-1; justify-self:start; margin-top:.22rem; max-width:none; }
+}
+@container cl-leases (max-width:23rem) {
+    .cl-app #view table[data-cl-lease-table] tr[data-cl-lease] {
+        --lease-end:1.65rem; gap:0 .5rem;
+    }
+    .cl-app #view [data-cl-lease] > td[data-cl-lease-field="time"] { font-size:.815rem; }
+    .cl-app #view [data-cl-lease] > td[data-cl-lease-field="host"] { font-size:1.005rem; }
+    .cl-app #view table[data-cl-lease-table="v6"] tr[data-cl-lease] > td[data-cl-lease-field="address"] {
+        font-size:.88rem; letter-spacing:-.014em;
+    }
+    .cl-app #view table[data-cl-lease-table="v6"] tr[data-cl-anonymous] > td[data-cl-lease-field="address"] {
+        font-size:.85rem; letter-spacing:-.018em;
+    }
+    .cl-app #view table[data-cl-lease-table] tr:is([data-cl-lease-open],[data-cl-shutting]) > td[data-cl-lease-field="duid"]:not([data-cl-lease-empty]) {
+        font-size:.805rem;
+    }
+}
+@media (max-width:850px),(pointer:coarse) {
+    .cl-app #view .cl-lease-head .cl-lease-sort { font-size:1rem; }
+    .cl-app #view [data-cl-lease-field="action"] .cbi-button { min-height:44px; }
+}
+@media (hover:hover) {
+    .cl-app #view table[data-cl-lease-table] tr[data-cl-lease]:hover { background:none; }
+    .cl-app #view [data-cl-lease]:hover .cl-lease-toggle { color:var(--accent); }
+    .cl-app #view .cl-lease-head .cl-lease-sort:hover { background-color:var(--fill); }
+}
+@media (prefers-reduced-motion:no-preference) {
+    .cl-app #view .cl-lease-toggle::after { transition:transform .18s var(--ease); }
+}
+@media print {
+    .cl-app #view :is(.cl-lease-toggle,.cl-lease-sort) { display:none; }
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>端口插拔预览 · Clair</title>
+<style>
+/*STYLES*/
+body.cl-overview {display:grid;min-height:100vh;min-height:100svh;align-items:center;justify-items:center;padding:1.15rem;}
+#maincontent {width:min(100%,69rem);min-width:0;}
+#view{padding:.88rem 1.1rem 1.25rem;}
+#view .cbi-title h3 {font-weight:600;}
+#view .cbi-tooltip-container {cursor:default;}
+.demo-buttons{display:flex;gap:.7rem;align-items:center;padding:1.1rem 1.1rem 0;flex-wrap:wrap;border-top:1px solid var(--line);}
+.demo-buttons button {display:flex;justify-content:center;align-items:center;min-height:44px;padding:.65rem 1.2rem;border-radius:30px;background:var(--soft);font-size:.94rem;font-weight:530;}
+.demo-buttons #cable {color:var(--on-primary);background:var(--primary);}
+.demo-buttons .note{color:var(--secondary);font-size:.88rem;margin-inline-end:auto;}
+.demo-buttons button:active{opacity:.8}
+@media(max-width:620px){#view{padding:.8rem 0 1.18rem}.demo-buttons{padding-inline:0;justify-content:center}.demo-buttons .note{flex-basis:100%;text-align:center;margin:0 0 .55rem}}
+</style>
+</head>
+<body class="cl-overview">
+<main id="maincontent">
+ <div id="view"><!--CONNECTED--></div>
+ <template id="down-example"><!--EMPTY--></template>
+ <div class="demo-buttons"><span class="note">本地演示 · 示例数据</span><button id="mode" type="button"></button><button id="numbers" type="button">切换读数</button><button id="cable" type="button">模拟拔出 eth1</button></div>
+</main>
+<script>
+const root = document.documentElement;
+const mode = document.getElementById('mode');
+function viewMode(dark) {root.dataset.darkmode=String(dark);mode.textContent=dark?'浅色':'深色'}
+viewMode(matchMedia('(prefers-color-scheme:dark)').matches);
+mode.onclick=()=>viewMode(root.dataset.darkmode!=='true');
+const cable=document.getElementById('cable');
+const previous=document.querySelectorAll('#view [data-cl-link]')[1];
+const up=previous.cloneNode(true),down=document.getElementById('down-example').content.querySelectorAll('[data-cl-link]')[1];
+let example=0;
+const series=[['1.0','GiB'],['1023.9','MiB'],['57.6','KiB'],['0','B']];
+function displaySample(){
+ for(const [i,cell] of [...document.querySelectorAll('#view .cl-total')].entries()){
+  const [v,u]=series[(i+example)%series.length];
+  cell.lastChild.data=v+' '+u;
+ }
+}
+document.getElementById('numbers').onclick=()=>{example++;displaySample()};
+cable.onclick=()=>{
+ const current=document.querySelectorAll('#view [data-cl-link]')[1];
+ const replacement=(current.dataset.clLink==='up'?down:up).cloneNode(true);
+ replacement.dataset.clChange=replacement.dataset.clLink;
+ current.replaceWith(replacement);
+ if(example)displaySample();
+ cable.textContent=replacement.dataset.clLink==='up'?'模拟拔出 eth1':'模拟插回 eth1';
+};
+</script>
+</body></html>

@@ -1,0 +1,19 @@
+name: Check Clair
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Check scripts
+        run: |
+          for f in htdocs/luci-static/clair/*.js; do node --check "$f"; done
+          for f in root/usr/libexec/luci-theme-clair tools/package/*.sh; do sh -n "$f"; done
+      - name: Build and verify packages
+        run: |
+          python3 -B tools/package/build.py
+          python3 -B tools/package/check.py
+          cd dist
+          sha256sum -c SHA256SUMS

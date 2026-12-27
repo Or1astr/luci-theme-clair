@@ -1,0 +1,13 @@
+.work/
+.DS_Store
+__pycache__/
+*.py[cod]
+node_modules
+dist/
+
+/review/
+/docs/REVIEW-0.1.[567].md
+.env
+.env.*
+*.pem
+*.key

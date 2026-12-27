@@ -1,0 +1,258 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Only the zones and diagnostics views. Keep all LuCI fields bound to their
+ * original widgets. In particular, diagnostics reads the previous sibling
+ * of .diag-action and disables ALL commands while the current one runs.
+ */
+(() => {
+    'use strict';
+    const one = (scope, selector) => scope.querySelector(selector);
+    const many = (scope, selector) => Array.from(scope.querySelectorAll(selector));
+    const node = (tag, cls, text) => {
+        const el = document.createElement(tag);
+        el.className = cls;
+        if (text) el.textContent = text;
+        return el;
+    };
+    const local = (en, zh) => /^zh/i.test(document.documentElement.lang)
+        ? zh : (typeof window._ === 'function' ? window._(en) : en);
+    const seen = new WeakSet();
+    const watch = (target, refresh, subtree = false) => {
+        if (!target || seen.has(target)) return;
+        seen.add(target);
+        new MutationObserver(() => {
+            if (target.isConnected) refresh(target);
+        }).observe(target, { childList: true, subtree });
+    };
+
+    function diagnostics(map) {
+        const table = one(map, ':scope > table:has(.diag-action)');
+        const output = one(map, '#command-output textarea');
+        if (!table || !output) return;
+        const cells = many(table, 'td:has(> .diag-action)');
+        if (!cells.length) return;
+        const actions = cells.map(c => one(c, ':scope > .diag-action > .cbi-button'));
+        if (actions.some(a => !a)) return;
+        let group = one(map, ':scope > .cl-tools-tabs');
+        if (!group) {
+            const names = actions.map(action => {
+                const first = one(action, 'ul > li');
+                const label = (first || action).textContent.trim();
+                return label.replace(/\bIPv[46]\b/ig, '').trim() || label;
+            });
+            group = node('div', 'cl-tools-tabs');
+            group.setAttribute('role', 'tablist');
+            group.setAttribute('aria-label', local('Diagnostics','网络诊断'));
+            group.style.setProperty('--cl-tools-count', String(cells.length));
+            cells.forEach((cell, i) => {
+                const name = names[i];
+                const button = node('button', '', name);
+                button.type = 'button';
+                button.dataset.clToolTab = String(i);
+                button.id = 'cl-command-' + i;
+                button.setAttribute('role', 'tab');
+                button.setAttribute('aria-selected', String(i === 0));
+                button.tabIndex = i === 0 ? 0 : -1;
+                if (!cell.id) cell.id = 'cl-command-panel-' + i;
+                button.setAttribute('aria-controls', cell.id);
+                cell.setAttribute('role','tabpanel');
+                cell.setAttribute('aria-labelledby', button.id);
+                cell.hidden = i !== 0;
+                // LuCI uses the original button for execution (including its
+                // protocol menu). The tab changes visibility only.
+                const field = one(cell, ':scope > input, :scope > select');
+                if (field && !field.hasAttribute('aria-label')) {
+                    field.setAttribute('aria-label', name + ' · ' +
+                        (field.tagName === 'SELECT' ? local('Device','设备') : local('Host','主机')));
+                }
+                if (actions[i].tagName === 'BUTTON') {
+                    const run = local('Run', '运行');
+                    actions[i].dataset.clRun = run;
+                    actions[i].setAttribute('aria-label', run + ' ' + name);
+                }
+                group.append(button);
+            });
+            table.before(group);
+            table.setAttribute('role','presentation');
+            output.setAttribute('aria-label', local('Command output','命令输出'));
+        }
+        map.classList.add('cl-tools-map');
+    }
+
+    function choose(button, focus) {
+        const tabs = button.closest('.cl-tools-tabs');
+        if (!tabs) return;
+        for (const tab of many(tabs, '[data-cl-tool-tab]')) {
+            const selected = tab === button;
+            const panel = document.getElementById(tab.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !selected;
+            tab.tabIndex = selected ? 0 : -1;
+            tab.setAttribute('aria-selected', String(selected));
+        }
+        if (focus) button.focus({preventScroll:true});
+        const edge = button.getBoundingClientRect(), bar = tabs.getBoundingClientRect();
+        if (edge.left < bar.left || edge.right > bar.right)
+            button.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+    document.addEventListener('click', e => {
+        const tab = e.target.closest('.cl-tools-map [data-cl-tool-tab]');
+        if (tab) choose(tab, false);
+    });
+    document.addEventListener('keydown', e => {
+        const tab = e.target.closest('.cl-tools-map [data-cl-tool-tab]');
+        if (!tab || e.altKey || e.metaKey || e.ctrlKey || e.isComposing) return;
+        const group = tab.parentElement;
+        const tabs = many(group, '[data-cl-tool-tab]');
+        let index = tabs.indexOf(tab);
+        const sign = getComputedStyle(group).direction === 'rtl' ? -1 : 1;
+        if (e.key === 'ArrowLeft') index -= sign;
+        else if (e.key === 'ArrowRight') index += sign;
+        else if (e.key === 'Home') index = 0;
+        else if (e.key === 'End') index = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        choose(tabs[(index + tabs.length) % tabs.length], true);
+    });
+
+    function fold(row, title) {
+        const text = one(row, ':scope > output');
+        if (!text || text.querySelector('button,input,select,textarea')) return;
+        const info = node('details', 'cl-zone-explain');
+        text.before(info);
+        info.append(node('summary', '', title), text);
+    }
+
+    function zoneEditor(root) {
+        const map = one(root, '.modal.cbi-modal > #cbi-firewall');
+        if (!map || !one(map, '[data-name="_generalinfo"]')) return;
+        map.classList.add('cl-zone-editor');
+        const title=map.previousElementSibling;
+        const name=one(map,'[data-name=name] input')?.value.trim();
+        if(title?.matches('h4') && name && !title.hasAttribute('data-cl-zone-caption')){
+            title.dataset.clZoneCaption='';
+            title.textContent=local('Zone settings','区域设置')+' · '+name;
+        }
+        policyLabels(map);
+        for (const row of many(map, '[data-name="_generalinfo"]'))
+            fold(row, local('Zone policies','区域策略'));
+        for (const row of many(map, '[data-name="_forwardinfo"]'))
+            fold(row, local('Inter-zone forwarding','区域间转发'));
+        for (const row of many(map, '[data-name="_advancedinfo"]'))
+            fold(row, local('Forwarding policies','转发策略'));
+    }
+
+    // Keep LuCI's original fields, sorting keys, and policy option values.
+    function policyLabels(scope) {
+        if(!/^zh(-cn|-hans)?$/i.test(document.documentElement.lang))return;
+        const names={input:'入站',output:'出站',forward:scope.classList.contains('cl-zone-defaults')?'转发':'区内转发',masq:'IPv4 地址伪装',out:'允许转发到',in:'允许从这些区域转入'};
+        for(const label of many(scope,'.cbi-value[data-name] > label.cbi-value-title')){
+            const caption=names[label.parentElement.dataset.name];
+            if(typeof caption==='string' && caption!==label.textContent.trim() && !one(label,'input,select,a,button'))
+                label.textContent=caption;
+        }
+    }
+
+    function zoneRows(section) {
+        const cn=/^zh(-cn|-hans)?$/i.test(document.documentElement.lang);
+        const columns={input:'入站',output:'出站',forward:'区内转发',masq:'IPv4 地址伪装',_info:'来源与跨区转发'};
+        for (const row of many(section, '.cbi-section-table-row[data-sid]')) {
+            const name = one(row, '.zone-src strong')?.textContent.trim();
+            const dest=one(row,'.zone-dest');
+            if(dest){
+                const named=one(dest,'.zonebadge:not(.zonebadge-empty)');
+                dest.dataset.clDirection=named?local('Forward to','允许转发到'):local('Cross-zone','跨区转发');
+            }
+            if(cn)for(const cell of many(row,':scope > td[data-name]')){
+                const key=columns[cell.dataset.name];
+                if(typeof key!=='string')continue;
+                const th=section.querySelector('.cbi-section-table-titles')?.cells[cell.cellIndex];
+                if (th && !th.children.length && th.textContent!==key)th.textContent=key;
+                cell.dataset.title=key;
+            }
+            if (name) {
+                for (const control of many(row, 'select:not([aria-label]), .cbi-section-actions button:not([aria-label])')) {
+                    const action = control.closest('td')?.dataset.title || control.title || control.textContent.trim();
+                    if (action) control.setAttribute('aria-label', action + ' · ' + name);
+                }
+            }
+            // LuCI emits the fallback policy in uppercase, even on translated
+            // pages. Localize its presentation without changing the table data.
+            for (const label of many(row, '.zone-dest .zonebadge-empty > strong')) {
+                const m = /^(ACCEPT|REJECT|DROP)( all others)?$/.exec(label.textContent.trim());
+                if (!m || !/^zh/i.test(document.documentElement.lang)) continue;
+                const policy = {ACCEPT:'接受', REJECT:'拒绝', DROP:'丢弃'}[m[1]];
+                label.dataset.clPolicy = m[2] ? '其余' + policy : policy;
+                label.title = label.textContent.trim();
+            }
+        }
+    }
+
+    function firewall(map) {
+        const zones = one(map, ':scope > #cbi-firewall-zone');
+        if (!zones) return;
+        map.classList.add('cl-zones-map');
+        const defaults = one(map, ':scope > .cbi-section:has([data-name="synflood_protect"])');
+        if (defaults) {
+            defaults.classList.add('cl-zone-defaults');
+            policyLabels(defaults);
+            const desc = one(map, ':scope > .cbi-map-descr');
+            const h3 = one(defaults, ':scope > h3');
+            const heading = one(map, ':scope > h2');
+            const tab = document.querySelector('#tabmenu .tabmenu-item-zones a');
+            if (h3 && tab && h3.textContent.trim() === tab.textContent.trim()) {
+                h3.textContent = local('Default policies','默认策略');
+            }
+            if (desc && h3 && !one(defaults, '.cl-zone-help')) {
+                const help = node('details','cl-disclosure cl-help cl-zone-help');
+                const button = node('summary','','i');
+                help.dataset.clPopup = '';
+                button.setAttribute('aria-label', heading?.textContent.trim() || local('Help','帮助'));
+                help.append(button,desc);
+                h3.after(help);
+            }
+            if (heading) heading.classList.add('cl-zone-redundant');
+        }
+        const head = one(zones, ':scope > h3');
+        if (head && !one(zones, ':scope > .cl-zone-title')) {
+            const bar = node('div','cl-zone-title');
+            head.before(bar);
+            bar.append(head);
+            const table = one(zones, ':scope > table');
+            if (table && one(table, 'thead [data-sortable-row]')) {
+                // Keep LuCI's own sort targets and any filter row in the table.
+                const sort = node('details','cl-zone-sort');
+                sort.append(node('summary','',local('Sort','排序')));
+                bar.append(sort);
+            }
+            const add = one(zones, ':scope > .cbi-section-create');
+            if (add && !one(add, 'input,select')) bar.append(add);
+        }
+        zoneRows(zones);
+        watch(zones, zoneRows, true);
+    }
+
+    function prepare() {
+        const b = document.body;
+        const route = b?.dataset.route || b?.dataset.page;
+        const view = document.getElementById('view');
+        if (!view) return;
+        const isZone = route === 'admin-network-firewall-zones' || route === 'admin-network-firewall';
+        if (!isZone && route !== 'admin-network-diagnostics') return;
+        watch(view, prepare);
+        const map = one(view, ':scope > .cbi-map');
+        if (!map) return;
+        if (isZone) {
+            const overlay = document.getElementById('modal_overlay');
+            if (overlay) {
+                zoneEditor(overlay);
+                watch(overlay, zoneEditor, true);
+            }
+            firewall(map);
+        } else {
+            diagnostics(map);
+        }
+        watch(map, prepare);
+    }
+    document.addEventListener('clair-preview-ready', prepare);
+    document.addEventListener('luci-loaded', prepare);
+    prepare();
+})();

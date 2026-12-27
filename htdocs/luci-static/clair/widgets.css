@@ -1,0 +1,524 @@
+/*
+ * Clair for LuCI — SPDX-License-Identifier: Apache-2.0
+ * Modified widget rules based on LuCI Bootstrap. Preserve the display,
+ * preview, selected and open states produced by the stock ui.js controls.
+ */
+
+/* Interfaces and network status */
+.ifacebox {
+    display: inline-flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+}
+.ifacebox-head { font-size: .94em; color: var(--secondary); }
+.ifacebox-head.active, .ifacebox-head[style] { color: var(--text); }
+.ifacebox-body { padding-block: .3rem; }
+.ifacebox-body img, .ifacebadge img { vertical-align: middle; width: 1.45rem; height: 1.45rem; object-fit: contain; }
+.ifacebox-body > img { width: 2rem; height: 2rem; }
+.ifacebox-head.cbi-tooltip-container { gap: 2px; padding-block: .25rem; }
+.ifacebox-head > .zonebadge:empty { padding: 0; }
+.ifacebox-body > div.cbi-tooltip-container:only-child {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    color: var(--secondary);
+}
+.ifacebadge {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    vertical-align: middle;
+}
+.ifacebadge.large, .network-status-table .ifacebadge {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    text-align: start;
+}
+.ifacebadge.large > *, .network-status-table .ifacebadge > * { min-width: 0; }
+.ifacebadge.large > img, .network-status-table .ifacebadge > img { flex-shrink: 0; }
+.ifacebadge-active { font-weight: 600; }
+.network-status-table {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1.25rem 2rem;
+    margin-block: .5rem 1rem;
+}
+.network-status-table:empty { display: none; }
+.network-status-table .ifacebox-head { text-align: start !important; font-size: 1em; margin-bottom: .3rem; }
+.network-status-table .ifacebox-body { flex: 1; display: flex; flex-direction: column; gap: .7rem; padding: 0; }
+.network-status-table .ifacebox-body > span { flex: 1; }
+.network-status-table .ifacebox-body > span > .nowrap {
+    display: flex;
+    align-items: baseline;
+    padding-block: .14rem;
+    white-space: normal;
+    text-align: start;
+}
+.network-status-table .ifacebox-body > span > br { display: none; }
+.network-status-table .ifacebox-body > span > .nowrap > strong { flex: 0 0 38%; padding-inline-end: .4rem; }
+:is(.network-status-table,.ifacebadge.large,[data-name="_ifacestat"]) .nowrap > strong {
+    font-weight: 400;
+    color: var(--secondary);
+}
+.network-status-table .ifacebox-body > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.network-status-table .ifacebadge { flex: 1 1 15rem; padding-block-start: .65rem; border-block-start: 1px solid var(--line); }
+[data-name="_ifacebox"] .ifacebox { min-width: min(100%, 6.5rem); }
+[data-name="_ifacebox"] .ifacebox-head, .zonebadge { border-radius: 6px; padding: .16rem .45rem; }
+[data-name="_ifacebox"] .ifacebox-body { padding-bottom: 0; }
+[data-name="_ifacestat"] .nowrap { white-space: normal; overflow-wrap: anywhere; }
+.zonebadge {
+    display: inline-block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    text-align: center;
+    line-height: 1.4;
+}
+.zonebadge[style*="--zone-color-rgb"], .ifacebox-head[style*="--zone-color-rgb"] {
+    color: var(--text);
+    background-color: rgba(var(--zone-color-rgb), .43) !important;
+}
+[data-darkmode="true"] :is(.zonebadge,.ifacebox-head)[style*="--zone-color-rgb"] {
+    background-color: rgba(var(--zone-color-rgb), .2) !important;
+}
+.zonebadge[style*="background-color"]:not([style*="--zone-color-rgb"]) { color: #1c1c1e; }
+.zonebadge .ifacebadge, .zonebadge > em:not(:only-child) { margin-inline-start: .4rem; }
+.zonebadge-empty { background: var(--fill); color: var(--secondary); font-size: .9em; }
+.zonebadge input { max-width: 7rem; }
+.zone-forwards { display: flex; align-items: center; gap: .4rem; }
+.zone-forwards > :is(.zone-src, .zone-dest) { flex: 1; display: flex; flex-direction: column; gap: .25rem; }
+.assoclist .ifacebadge { display: flex; flex-direction: column; align-items: center; gap: .2rem; text-align: center; }
+.assoclist .td:nth-child(3), .assoclist .td:nth-child(5) { min-width: min(10rem, 35vw); }
+.nft-rules .ifacebadge { padding: .1rem .3rem; background: var(--fill); border-radius: 5px; }
+
+/* LuCI positions the body-level tooltip itself. */
+.cbi-tooltip-container { position: relative; cursor: help; }
+.cbi-tooltip {
+    position: absolute;
+    z-index: 1100;
+    width: max-content;
+    max-width: min(24rem, calc(100vw - 2rem));
+    padding: .5rem .7rem;
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--border), 0 5px 20px rgb(0 0 0 / 14%);
+    border-radius: var(--radius);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: .85rem;
+    font-weight: 400;
+    font-style: normal;
+    line-height: 1.45;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s;
+}
+/* showTooltip() measures offsetHeight before assigning top and left. */
+body > .cbi-tooltip:not([style]) { top: 0; left: 0; visibility: hidden; }
+body > .cbi-tooltip[data-cl-inline] { visibility:hidden; }
+.cl-app .cbi-value-field > .cl-validation {
+    display:block; flex:1 0 100%; grid-column:1/-1; width:100%; min-width:0;
+    margin-block-start:.39rem; text-align:start; color:var(--danger);
+    overflow-wrap:anywhere; font-size:.88rem; font-weight:490; line-height:1.48;
+}
+.cl-app .cbi-value-field:has(> .cl-validation) { flex-wrap:wrap; }
+.cl-app .cbi-value-field:has(> .cl-validation) .cbi-input-invalid:focus-visible {
+    outline-width:1.5px; outline-offset:0;
+}
+.cbi-tooltip-container > .cbi-tooltip { display: none; inset-block-start: 100%; inset-inline-start: 0; }
+.cbi-tooltip-container:is([data-cl-peek],:focus-within) > .cbi-tooltip:not(:empty) { display: block; opacity: 1; }
+.cbi-tooltip-container:is([data-cl-peek],:focus-within) > .cbi-tooltip.ifacebadge.large { display: inline-flex; }
+@media (hover:hover) {
+    .cbi-tooltip-container:hover > .cbi-tooltip:not(:empty) { display: block; opacity: 1; }
+    .cbi-tooltip-container:hover > .cbi-tooltip.ifacebadge.large { display: inline-flex; }
+}
+.cbi-tooltip-container[data-cl-peek] > .cbi-tooltip { pointer-events:auto; }
+.cbi-tooltip.error { color: var(--danger); }
+.cbi-tooltip.warning { color: var(--warning); }
+.cbi-tooltip .ifacebadge { margin: .15rem; }
+.cbi-tooltip-container var, .cbi-value var[data-tooltip] { font-style: normal; border-bottom: 1px dotted currentColor; }
+@media (min-width: 42.01rem) {
+    .ifacebox:last-child:not(:only-child) .cbi-tooltip-container > .cbi-tooltip {
+        inset-inline: auto 0;
+    }
+}
+@media (max-width: 42rem) {
+    .cbi-tooltip-container > .cbi-tooltip {
+        position: fixed;
+        inset: auto 1rem calc(env(safe-area-inset-bottom) + 1rem);
+        width: fit-content;
+        margin-inline: auto;
+        padding:.82rem 1rem; border-radius:1.15rem;
+        box-shadow:var(--popup-shade);
+    }
+    #view [data-cl-section="port-status"] .ifacebox .cbi-tooltip-container > .cbi-tooltip {
+        inset-inline:1rem;
+    }
+}
+
+/* Compound input groups */
+.control-group { display: inline-flex; max-width: 100%; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.control-group > :is(input,select) { min-width: 0; flex: 1 1 auto; }
+.control-group:has(> .cbi-input-password) { position: relative; width: var(--field-w); }
+.control-group > input.cbi-input-password { padding-inline-end: calc(var(--control-h) + .4rem); width: 100%; }
+.control-group > .cbi-input-password + button.cbi-button {
+    position: absolute;
+    inset-inline-end: 0;
+    width: var(--control-h);
+    min-width: var(--control-h);
+    padding: 0;
+    border: none;
+    font-size: 0;
+    color: var(--secondary);
+    background: transparent;
+}
+.control-group > .cbi-input-password + button::after {
+    content: "";
+    display: block;
+    margin: auto;
+    width: 18px;
+    height: 18px;
+    background-color: currentColor;
+    --eye: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg' stroke='black' fill='none' stroke-width='1.8'%3E%3Cpath d='M1.5 12Q12 -3 22.5 12Q12 27 1.5 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E");
+    -webkit-mask: var(--eye) center / contain no-repeat;
+    mask: var(--eye) center / contain no-repeat;
+}
+.control-group > .cbi-input-password[type="text"] + button::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20px;
+    height: 1.5px;
+    background: currentColor;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+.cbi-select, .cbi-dropdown {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-width: 0;
+    min-height: var(--control-h);
+    vertical-align: middle;
+    cursor: pointer;
+    text-align: start;
+}
+.cbi-select, .cbi-dropdown:not(.btn):not(.cbi-button) {
+    width: var(--field-w);
+    padding-inline: .65rem .38rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--edge);
+    background: var(--field);
+    color: var(--text);
+    gap: .38rem;
+}
+.cbi-select > select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    padding-inline-end: 1.65rem;
+    color: inherit;
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+.cbi-dropdown[disabled], .cbi-select[disabled] { pointer-events: none; }
+.cbi-select:focus-within, .cbi-dropdown:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.cbi-select > select:focus-visible { outline: none; }
+.cbi-dropdown > ul { flex: 1; list-style: none; min-width: 0; margin: 0; padding: 0; }
+.cbi-dropdown > ul > li { display: none; align-items: center; white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.cbi-dropdown > ul:not(.dropdown) { display: flex; flex-wrap: wrap; gap: .3rem 0; align-items: center; }
+.cbi-dropdown > ul:not(.dropdown) > li[display] { display: flex; gap: .25rem; }
+.cbi-dropdown > ul:not(.dropdown) > li[display]:not([display="0"]) {
+    border-inline-start: 1px solid var(--edge);
+    margin-inline-start: .35rem;
+    padding-inline-start: .35rem;
+}
+.cbi-dropdown > ul:not(.dropdown) :is(.hide-close,form), .cbi-dropdown > ul.dropdown .hide-open,
+.cbi-dropdown > .more { display: none; }
+.cbi-dropdown[multiple]:is([empty],[more]) > .more { display: block; color: var(--secondary); overflow-wrap: anywhere; }
+.cbi-dropdown[empty] > ul:not(.dropdown) { flex: 0; }
+.cbi-dropdown > ul > li[placeholder] { color: var(--secondary); }
+.cbi-dropdown img { width: auto; max-height: 1.33em; vertical-align: middle; }
+.cbi-select::after, .cbi-dropdown > .open {
+    margin-inline-start: auto;
+    flex: none;
+    width: 1.29rem;
+    height: 1.29rem;
+    border-radius: 50%;
+    font-size: 0;
+    background: var(--select-mark) center / contain no-repeat;
+    display: grid;
+    place-content: center;
+}
+.cbi-select::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: .38rem;
+    pointer-events: none;
+}
+.cbi-dropdown:is(.btn,.cbi-button) { display: inline-flex; padding: 0; gap: 0; }
+.cbi-dropdown:is(.btn,.cbi-button) > ul:not(.dropdown) { justify-content: center; padding-inline: .85rem; }
+.cbi-dropdown:is(.btn,.cbi-button) > .open {
+    align-self: stretch;
+    height: auto;
+    min-width: var(--control-h);
+    border-radius: 0;
+    background: none;
+    border-inline-start: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+.cbi-dropdown:is(.btn,.cbi-button) > .open::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid currentColor;
+    border-width: 0 1.7px 1.7px 0;
+    transform: translateY(-1px) rotate(45deg);
+}
+
+/* ui.js sets the list offsets on touch and uses transitionend for keyboard focus. */
+.cbi-dropdown[open] > ul.dropdown {
+    position: absolute;
+    z-index: 1200;
+    inset-inline: 0;
+    width: auto;
+    margin-block: 4px;
+    padding: 4px;
+    border-radius: calc(var(--radius) + 4px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    text-align: start;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--border), 0 6px 22px rgb(0 0 0 / 15%);
+    transition: max-height .12s var(--ease);
+}
+.cbi-dropdown[open] > ul.dropdown[style*="left:"] { margin-inline: .7rem; }
+.cbi-page-actions .cbi-dropdown[open] > ul.dropdown {
+    top: auto !important;
+    bottom: calc(100% + 3px) !important;
+}
+.cbi-dropdown[open] > ul.dropdown > li {
+    display: flex;
+    min-height: var(--control-h);
+    padding: .28rem .48rem;
+    border-radius: var(--radius);
+    gap: .5rem;
+    cursor: pointer;
+}
+.cbi-dropdown[open] > ul.dropdown > li > * { max-width: 100%; min-width: 0; }
+.cbi-dropdown[open] > ul.dropdown > li[unselectable]:not(:has(input.create-item-input)) { opacity: var(--disabled-opacity); }
+.cbi-dropdown[open] > ul.dropdown > li > form { display: none; pointer-events: none; }
+.cbi-dropdown[multiple][open] > ul.dropdown > li > form { flex: none; display: inline-flex; }
+.cbi-dropdown[open] > ul.dropdown > li > label { flex: 1; cursor: pointer; }
+.cbi-dropdown:not([multiple])[open] > ul.dropdown > li:not([unselectable])::before {
+    content: "";
+    flex: none;
+    width: .68rem;
+    height: .37rem;
+    transform: translateY(-.1em) rotate(-45deg);
+    border: solid transparent;
+    border-width: 0 0 2px 2px;
+}
+.cbi-dropdown:not([multiple])[open] > ul.dropdown > li[selected]::before { border-color: var(--accent); }
+.cbi-dropdown[open] > ul.dropdown > li:is(:hover,:focus-visible):not([unselectable]) { color: var(--text); background: var(--hover); }
+.cbi-dropdown[open] > ul.dropdown > li:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.cbi-dropdown ul.dropdown .create-item-input { width: 100%; }
+.cbi-value > .cbi-value-field > .cbi-select,
+.cbi-value > .cbi-value-field > .cbi-dropdown:not(.btn):not(.cbi-button):not([multiple]):not(:has(input.create-item-input)) {
+    border-color: transparent;
+    background: transparent;
+}
+.cbi-value > .cbi-value-field > .cbi-select > select { text-align: end; text-align-last: end; }
+.cbi-value > .cbi-value-field > .cbi-dropdown:not([multiple]):not(:has(input.create-item-input)) > ul:not(.dropdown) { justify-content: flex-end; }
+@media (hover: hover) {
+    .cbi-select:not([disabled]):hover, .cbi-dropdown:not(.btn):not(.cbi-button):not([disabled]):hover { background-color: var(--fill); }
+    .cbi-dropdown:not(.btn):hover > .open { background-color: var(--hover); }
+}
+.cbi-select.cbi-input-invalid, .cbi-value-field .cbi-dropdown.cbi-input-invalid:not(.btn):not(.cbi-button) {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+/* Dynamic input lists. LuCI tests pointer distance from the right edge
+ * against the computed ::after width, even when the page runs RTL. */
+.cbi-dynlist {
+    display: inline-flex;
+    flex-direction: column;
+    width: var(--field-w);
+    max-width: 100%;
+    gap: .38rem;
+    vertical-align: top;
+}
+[data-page="admin-system-admin-sshkeys"] .cbi-dynlist { width: 100%; }
+.cbi-dynlist > .item {
+    display: flex;
+    position: relative;
+    align-items: center;
+    min-height: var(--control-h);
+    padding: .35rem calc(var(--control-h) + .2rem) .35rem .7rem;
+    background-color: var(--fill);
+    border-radius: var(--radius);
+    overflow-wrap: anywhere;
+    text-align: start;
+    cursor: grab;
+}
+.cbi-dynlist > .item > span { pointer-events: none; }
+.cbi-dynlist:not([disabled]) > .item::after {
+    position: absolute;
+    content: "×";
+    display: grid;
+    place-items: center;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: var(--control-h);
+    cursor: pointer;
+    font-size: 1.25rem;
+    color: var(--secondary);
+}
+.cbi-dynlist > .item:hover::after, .cbi-dynlist > .item:focus-visible::after { color: var(--danger); }
+.cbi-dynlist > .item.dragging { opacity: .45; }
+.cbi-dynlist > .placeholder { border-radius: var(--radius); background: var(--tint); color: transparent; }
+.cbi-dynlist .drag-over { box-shadow: 0 -2px var(--focus); }
+.cbi-dynlist > .add-item { width: 100%; flex-wrap: nowrap; }
+.cbi-dynlist > .add-item > :is(.cbi-dropdown,input) { flex: 1; min-width: 0; }
+.cbi-dynlist .cbi-button-add {
+    display: grid;
+    place-items: center;
+    flex: 0 0 var(--control-h);
+    min-height: var(--control-h);
+    padding: 0;
+    font-size: 1.15rem;
+}
+.cbi-dynlist[disabled] { pointer-events: none; }
+.cbi-dynlist[disabled] > .item { opacity: var(--disabled-opacity); }
+
+/* File browser */
+.cbi-filebrowser:not(.open) { display: none; }
+.cbi-filebrowser {
+    display: flex;
+    flex-direction: column;
+    text-align: start;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    gap: .65rem;
+}
+.cbi-filebrowser > p { margin: 0; }
+.cbi-filebrowser > ul { padding: 0; margin: 0; list-style: none; max-height: 48vh; overflow: auto; }
+.cbi-filebrowser > ul > li,
+.cbi-filebrowser > ul > li > div:last-child,
+.cbi-filebrowser > .right,
+.cbi-filebrowser .upload { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; min-width: 0; }
+.cbi-filebrowser > ul > li { padding-block: .4rem; border-block-start: 1px solid var(--line); }
+.cbi-filebrowser > ul > li:last-child { border-block-end: 1px solid var(--line); }
+.cbi-filebrowser > ul > li > div:last-child, .cbi-filebrowser > .right { justify-content: end; }
+.cbi-filebrowser > ul .name { flex: 1 1 10rem; min-width: 0; }
+.cbi-filebrowser > ul .mtime { color: var(--secondary); font-size: .84rem; font-variant-numeric: tabular-nums; }
+.cbi-filebrowser .upload { flex: 1 1 100%; }
+.cbi-filebrowser .upload > div { flex: 1 1 9rem; min-width: 0; }
+.cbi-filebrowser .upload input { width: 100%; }
+
+/* UCI configuration diff. Distinguish sections from options, keep every
+ * character selectable even when a value exceeds the width of the dialog. */
+.uci-change-list {
+    font: .84rem/1.55 var(--font-mono);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    text-align: start;
+}
+.uci-change-list > h5 { font: 600 .82rem/1.5 var(--font-mono); color: var(--secondary); margin-block: .75rem .3rem; }
+.uci-change-list > :is(var,ins,del) { margin-block: 3px; padding: .35rem .55rem; }
+.uci-change-legend { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin-block-start: .4rem; }
+.uci-change-legend-label { display: flex; align-items: center; gap: .3rem; font-size: .86rem; }
+.uci-change-legend-label > :is(var,ins,del) { width: 1rem; height: 1rem; overflow: hidden; }
+:is(.uci-change-list,.uci-change-legend-label) :is(ins,del,var) {
+    display: block;
+    color: var(--text);
+    font-style: normal;
+    text-decoration: none;
+    border-radius: 5px;
+}
+:is(.uci-change-list,.uci-change-legend-label) > ins { background: var(--success-fill); box-shadow: inset 3px 0 var(--success); }
+:is(.uci-change-list,.uci-change-legend-label) > del { background: var(--danger-fill); box-shadow: inset 3px 0 var(--danger); }
+:is(.uci-change-list,.uci-change-legend-label) > var { background: var(--tint); box-shadow: inset 3px 0 var(--accent); }
+:is(.uci-change-list,.uci-change-legend-label) > var:has(del) { background: var(--warning-fill); box-shadow: inset 3px 0 var(--warning); }
+
+/* The only motion belongs to a pending operation. */
+#view > .spinning:first-child { width: fit-content; margin: 15vh auto; color: var(--secondary); }
+.spinning { position: relative; padding-inline-start: 2rem !important; }
+.spinning::before {
+    position: absolute;
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    inset-inline-start: .55rem;
+    top: calc(50% - .5rem);
+    background: currentColor;
+    --spinner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round'%3E%3Cpath d='M8 1V4'/%3E%3Cpath opacity='.17' d='M13 3L11 5'/%3E%3Cpath opacity='.24' d='M15 8H12'/%3E%3Cpath opacity='.32' d='M13 13L11 11'/%3E%3Cpath opacity='.45' d='M8 15V12'/%3E%3Cpath opacity='.57' d='M3 13L5 11'/%3E%3Cpath opacity='.72' d='M1 8H4'/%3E%3Cpath opacity='.86' d='M3 3L5 5'/%3E%3C/svg%3E");
+    -webkit-mask: var(--spinner) center / contain no-repeat;
+    mask: var(--spinner) center / contain no-repeat;
+    pointer-events: none;
+    animation: cl-activity .9s steps(8) infinite;
+}
+@keyframes cl-activity { to { transform: rotate(1turn); } }
+/* Keep accessibility preferences inside a group. OpenClash removes top-level reduced-motion rules. */
+@media all {
+@media (prefers-reduced-motion: reduce) {
+    .spinning::before { animation: none; }
+    .cbi-dropdown[open] > ul.dropdown { transition-duration: 1ms; }
+    .cbi-tooltip { transition: none; }
+}
+}
+@media (forced-colors: active) {
+    .cbi-dropdown > .open, .cbi-dropdown[open] > ul.dropdown, .cbi-tooltip { border: 1px solid ButtonText; }
+    .cbi-dropdown[open] > ul.dropdown > li[selected] { text-decoration: underline; }
+    .spinning::before, .control-group > .cbi-input-password + button::after { background-color: ButtonText; forced-color-adjust: none; }
+}
+/* Replace only existing LuCI radio glyphs; retain their titles,
+ * signal thresholds, and the distinction between missing and zero. */
+@supports (content: url("ethernet.svg")) {
+    :is(#maincontent,#modal_overlay) img[src$="/icons/wifi.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cpath%20d%3D%22M3%2011a20.5%2020.5%200%200%201%2026%200M7.5%2016a13.5%2013.5%200%200%201%2017%200m-12.7%204.9a6.9%206.9%200%200%201%208.4%200M16%2026h.01%22%2F%3E%3C%2Fsvg%3E"); }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/wifi_disabled.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cpath%20d%3D%22M4%204l24%2024M3%2011l2-1m7-3A20%2020%200%200%201%2029%2011M7.5%2016q1.5-1.4%203.1-1.9m7.2-.8q3%20.3%206.7%202.7M12%2021q2-1.4%204-1.4M16%2026h.01%22%20stroke%3D%22%23868993%22%2F%3E%3C%2Fsvg%3E"); }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-000-000.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cg%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M5.5%2026v-7%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M12.5%2026v-12%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M19.5%2026v-17%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M26.5%2026v-22%22%20stroke-opacity%3D%22.24%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-000-025.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cg%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M5.5%2026v-7%22%2F%3E%3Cpath%20d%3D%22M12.5%2026v-12%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M19.5%2026v-17%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M26.5%2026v-22%22%20stroke-opacity%3D%22.24%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-025-050.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cg%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M5.5%2026v-7%22%2F%3E%3Cpath%20d%3D%22M12.5%2026v-12%22%2F%3E%3Cpath%20d%3D%22M19.5%2026v-17%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M26.5%2026v-22%22%20stroke-opacity%3D%22.24%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-050-075.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cg%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M5.5%2026v-7%22%2F%3E%3Cpath%20d%3D%22M12.5%2026v-12%22%2F%3E%3Cpath%20d%3D%22M19.5%2026v-17%22%2F%3E%3Cpath%20d%3D%22M26.5%2026v-22%22%20stroke-opacity%3D%22.24%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-075-100.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cg%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M5.5%2026v-7%22%2F%3E%3Cpath%20d%3D%22M12.5%2026v-12%22%2F%3E%3Cpath%20d%3D%22M19.5%2026v-17%22%2F%3E%3Cpath%20d%3D%22M26.5%2026v-22%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-none.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cpath%20d%3D%22M8%208l16%2016M24%208%208%2024%22%20stroke%3D%22%23858892%22%2F%3E%3C%2Fsvg%3E"); }
+}
+#cbi-network-interface .ifacebox-head[style*="--zone-color-rgb"] {
+    align-self: center; width: fit-content; min-width: 3.65rem;
+    background-color: rgba(var(--zone-color-rgb),.18) !important;
+    padding: .19rem .72rem; border-radius: .72rem; font-size: .965rem;
+}
+#cbi-network-interface .ifacebox-head strong { font-weight: 580; }
+#cbi-network-interface .ifacebox-body { margin-block-start: .16rem; }
+@media (min-width: 671px) {
+    #cbi-network-interface .td.cbi-section-actions > div { gap: .3rem; }
+    #cbi-network-interface .td.cbi-section-actions .cbi-button { --btn-bg: transparent; }
+    #cbi-network-interface .td.cbi-section-actions .cbi-button:not([disabled]):hover { background: var(--fill); }
+    #cbi-network-interface .td.cbi-section-actions .cbi-button-remove:not([disabled]):hover { background: var(--danger-fill); }
+}
+
+/* A selected device should use the available line beside its glyph.
+ * An SVG's intrinsic width can otherwise force the text into a tiny column. */
+.cbi-dropdown:not(.btn):not([multiple]) > ul:not(.dropdown) > li[display] {
+    flex: 1 1 100%;
+    max-width: 100%;
+}
+.cbi-dropdown > ul > li > img { flex: 0 0 auto; width: 1.33em; height: 1.33em; }
+.cbi-dropdown > ul:not(.dropdown) > li[display] > .hide-open { min-width: 0; overflow-wrap: anywhere; }
+
