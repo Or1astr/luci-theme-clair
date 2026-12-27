@@ -52,13 +52,18 @@ async function run(engine) {
     };
     try {
         await p.goto(status + 'overview?field=1');
-        await p.waitForSelector('#maincontent > .cl-rates + #view .cbi-section');
+        await p.waitForSelector('#view > [data-cl-section="port-status"] > .cl-rates');
         await p.waitForFunction(() => document.querySelector('.cl-rate-value b')?.textContent === '1.27');
         assert.deepEqual(await values(), ['1.27 MiB/s', '12.5 MiB/s']);
         assert.deepEqual(await p.locator('.cl-rate-label').allTextContents(), ['上传', '下载']);
         assert.equal(await p.locator('.cl-rates [style]').count(), 0);
-        for (const d of await p.locator('.cl-rate-plot path').evaluateAll(paths => paths.map(s => s.getAttribute('d'))))
-            assert.match(d, /^M0 2\.0(?:L\d+ 2\.0){30}$/);
+        const traces = await p.locator('.cl-rate-plot .cl-rate-line').evaluateAll(paths => paths.map(s => s.getAttribute('d')));
+        assert.equal(traces.length, 2);
+        const txY = (30 - 28 * 1336934 / (12.5 * MiB)).toFixed(2);
+        for (const [i, d] of traces.entries()) {
+            assert.equal(d, Array.from({length: 31}, (_, n) =>
+                (n ? 'L' : 'M') + n * 4 + ' ' + (i ? '2.00' : txY)).join(''), 'same scale, distinct directions');
+        }
         assert.deepEqual(calls, [{mode: 'interface', device: 'pppoe-wan'}], 'shared IPv4/IPv6 device');
 
         // Step just the new task explicitly, so malformed samples and slow replies

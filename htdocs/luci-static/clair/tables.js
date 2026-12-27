@@ -28,13 +28,20 @@
     const clean = s => s.trim().replace(/\s+/g,' ');
     const states = new Map();
     const orders = new WeakMap();
+    // LuCI replaces the startup button, but updates the DNS label in place.
+    // Reserve only the other real translation for these native text controls.
+    const toggles = {
+        'admin-system-startup': ['[data-tab="init"] .cbi-section-actions > div > button:first-child:is(.cbi-button-positive,.cbi-button-negative)', 'Enabled', 'Disabled'],
+        'admin-network-wireless': ['button.enable-disable', 'Enable', 'Disable'],
+        'admin-status-realtime-connections': ['button.toggle-lookups', 'Enable DNS lookups', 'Disable DNS lookups']
+    };
     function clearOrder(table) {
         orders.get(table)?.remove();
         orders.delete(table);
     }
-    function listOrder(table,plan) {
+    function listOrder(table,head) {
         const sortKey='th[data-sortable-row]:not([data-sortable-row="false"])';
-        const headings=plan.columns.filter(c=>c.name && c.header.matches(sortKey));
+        const headings=cells(head).filter(h=>h.matches(sortKey) && h.textContent.trim());
         if (!headings.length) { clearOrder(table); return; }
         let picker=orders.get(table);
         if (!picker) {
@@ -53,9 +60,9 @@
             });
             orders.set(table,picker);
         }
-        headings.forEach(({header,name},i)=>{
+        headings.forEach((header,i)=>{
             const dir=header.getAttribute('data-sort-direction');
-            const label=name+(dir==='desc'?' ↓':dir==='asc'?' ↑':'');
+            const label=clean(header.textContent)+(dir==='desc'?' ↓':dir==='asc'?' ↑':'');
             const option=picker.options[i+1];
             if (!option) picker.append(new Option(label,String(header.cellIndex)));
             else {
@@ -110,11 +117,11 @@
         const header = cells(head || body[0]);
         if (header.length < 2 || header.length > 12 || head && header.some(h =>
             !h.matches('th,.th') || h.querySelector('input,button,a,[role="button"]'))) return {mode:'scroll'};
-        const names = header.map(h => clean(head ? h.textContent : h.dataset.title || ''));
-        const columns = header.map((h,index) => ({
-            header: h, name:names[index], size:Math.max(4.4,units(names[index])+1.6),
-            type:h.classList.contains('cbi-section-actions') ? 'actions' : '',
-        }));
+        const columns = header.map(h => {
+            const name=clean(head ? h.textContent : h.dataset.title || '');
+            return {header:h,name,size:Math.max(4.4,units(name)+1.6),
+                type:h.classList.contains('cbi-section-actions') ? 'actions' : ''};
+        });
         const items = [];
         for (const row of body) {
             const fields = cells(row);
@@ -123,15 +130,16 @@
             for (let i=0;i<columns.length;i++) {
                 const col=columns[i], field=fields[i];
                 if (!field.matches('td,.td') || field.matches('[hidden],.hidden')) return {mode:'scroll'};
-                const checkbox=field.querySelector('input[type="checkbox"]');
-                const action=field.querySelector(buttons);
+                const checks=field.querySelectorAll('input[type="checkbox"]');
+                const controls=field.querySelectorAll(buttons);
+                const action=controls[0];
                 const heading=col.name || field.dataset.title?.trim();
                 const text=clean(field.textContent);
                 if (!head && clean(field.dataset.title||'')!==col.name) return {mode:'scroll'};
                 if (field.querySelector('p + p, div + div:not(.cbi-value-description), .cbi-section')) return {mode:'scroll'};
                 let kind = 'value';
-                if (checkbox) {
-                    if (action || field.querySelectorAll('input[type="checkbox"]').length!==1) return {mode:'scroll'};
+                if (checks.length) {
+                    if (action || checks.length!==1) return {mode:'scroll'};
                     kind='flag';
                 } else if (action || field.matches('.cbi-section-actions')) {
                     if (!field.matches('.cbi-section-actions') && !col.header.matches('.cbi-section-actions') &&
@@ -140,9 +148,13 @@
                 }
                 if ((!heading && kind!=='actions') || (col.type && col.type!==kind)) return {mode:'scroll'};
                 col.type=kind;
-                const length=units(text);
+                // A change of state must not switch a borderline table from
+                // full width to the compact list layout or back.
+                const other=action?.dataset.clTableOther;
+                let length=units(text);
+                if (other) length=Math.max(length,units(text.replace(action.textContent,()=>other)));
                 const width=kind==='flag' ? 4.4 : kind==='actions' ?
-                    Math.max(5, length+field.querySelectorAll(buttons).length*2.1) :
+                    Math.max(5, length+controls.length*2.1) :
                     Math.min(i===0 ? 19 : 15, length + 1.45);
                 col.size=Math.max(col.size,width);
                 line.push({field,heading,length});
@@ -203,8 +215,8 @@
                 }
                 // Limit soft breaks to plain, unadorned IPv6 literals. Keep
                 // every original character for copying and native sorting.
-                const ip=kind==='value' && /^[\da-f:]{12,}(?:\/\d{1,3})?$/i.test(field.textContent) &&
-                    field.textContent.split(':').length>=4;
+                const text=kind==='value' && field.textContent;
+                const ip=text && /^[\da-f:]{12,}(?:\/\d{1,3})?$/i.test(text) && text.split(':').length>=4;
                 set(field,'ipv6',ip?'':null);
                 if(ip && !field.children.length && field.childNodes.length===1){
                     const node=field.firstChild;
@@ -226,13 +238,13 @@
         const registry=owner.classList.contains('cl-registry-editor');
         const scroll=!registry && (mode==='scroll' || mode==='empty-controls' || mode==='wide');
         if (mode==='list') decorate(plan);
+        let head=mode==='list' && plan.sortable && plan.head;
         if ((registry || plan.docker) && width && width<= (plan.docker?53:58)*box.rem) {
-            const head=table.querySelector('thead > tr.cbi-section-table-titles:not(.cbi-section-table-filter)');
-            if (head && !head.querySelector('input,select,button,a')) {
-                set(head,'head','sort');
-                listOrder(table,{columns:cells(head).map(header=>({header,name:clean(header.textContent)}))});
-            } else clearOrder(table);
-        } else if (mode==='list' && plan.sortable) listOrder(table,plan);
+            head=table.querySelector('thead > tr.cbi-section-table-titles:not(.cbi-section-table-filter)');
+            if (head?.querySelector('input,select,button,a')) head=null;
+            if (head) set(head,'head','sort');
+        }
+        if (head) listOrder(table,head);
         else clearOrder(table);
         set(table,'',mode==='native'?null:mode);
         set(table,'shape',mode==='list'?plan.shape:null);
@@ -244,17 +256,25 @@
 
     function monitor(root,emptyOnly) {
         const plans=new Map(),owners=new Map(),dirty=new Set();
-        const sizes=new WeakMap();
+        const pair=toggles[document.body.dataset.route||document.body.dataset.page];
+        function reserveLabel(button){
+            const label=button.textContent.trim(), on=_(pair[1]), off=_(pair[2]);
+            set(button,'other',button.children.length ? null : label===on ? off : label===off ? on : null);
+        }
         let frame=0;
         const schedule=()=>{if (!frame) frame=requestAnimationFrame(draw);};
         const resize=typeof ResizeObserver==='undefined'?null:new ResizeObserver(entries=>{
-            for (const entry of entries) {
-                const width=entry.contentRect.width;
-                if (sizes.get(entry.target)!==width) { sizes.set(entry.target,width); schedule(); }
+            for (const {target,contentRect} of entries) {
+                const box=owners.get(target);
+                if (box && box.observed!==contentRect.width) { box.observed=contentRect.width; schedule(); }
             }
         });
         const find=node=>{
             if (node.nodeType!==Node.ELEMENT_NODE) return;
+            if (pair) {
+                if (node.matches(pair[0])) reserveLabel(node);
+                for (const button of node.querySelectorAll(pair[0])) reserveLabel(button);
+            }
             if (node.matches(candidate)) dirty.add(node);
             for (const table of node.querySelectorAll(candidate)) dirty.add(table);
         };
@@ -264,9 +284,8 @@
                 if (!root.contains(table) || table.parentElement!==info.owner) {
                     clearOrder(table);
                     plans.delete(table);
-                    const count=owners.get(info.owner)-1;
-                    if (count===0) { owners.delete(info.owner); resize?.unobserve(info.owner); }
-                    else owners.set(info.owner,count);
+                    const box=owners.get(info.owner);
+                    if (--box.count===0) { owners.delete(info.owner); resize?.unobserve(info.owner); }
                 }
             }
             for (const table of dirty) {
@@ -274,26 +293,26 @@
                 if (!root.contains(table) || (!docker && table.closest(specialized)) || table.parentElement.closest(candidate)) continue;
                 const owner=table.parentElement;
                 if (!plans.has(table)) {
-                    owners.set(owner,(owners.get(owner)||0)+1);
-                    if (owners.get(owner)===1) resize?.observe(owner);
+                    if (!owners.has(owner)) { owners.set(owner,{count:0}); resize?.observe(owner); }
+                    owners.get(owner).count++;
                 }
                 plans.set(table,{owner,plan:docker ? {mode:'native',docker:true} : inspect(table,emptyOnly)});
             }
             dirty.clear();
             if (!plans.size) return;
             const rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
-            const boxes=new Map();
-            for (const owner of owners.keys()) {
+            for (const [owner,box] of owners) {
                 const style=getComputedStyle(owner);
-                const width=owner.clientWidth-parseFloat(style.paddingLeft||0)-parseFloat(style.paddingRight||0);
-                boxes.set(owner,{width,rem});
+                box.width=owner.clientWidth-parseFloat(style.paddingLeft||0)-parseFloat(style.paddingRight||0);
+                box.rem=rem;
             }
-            for (const [table,info] of plans) apply(table,info.plan,boxes.get(info.owner));
+            for (const [table,info] of plans) apply(table,info.plan,owners.get(info.owner));
         }
         const observer=new MutationObserver(changes=>{
             let removed=false;
             for (const m of changes) {
                 const target=m.target.nodeType===Node.ELEMENT_NODE?m.target:m.target.parentElement;
+                if (pair && target?.matches(pair[0])) reserveLabel(target);
                 const table=target?.closest(candidate);
                 if (table) dirty.add(table);
                 if (m.type==='childList') {

@@ -139,89 +139,109 @@
     margin-block-start:.35rem;
 }
 .cl-app :is(#view,#modal_overlay) [data-cl-table="list"] [data-cl-table-col="actions"] :is(button,.btn,.cbi-button) {
-    min-height:max(2.3rem,var(--control-h)); max-width:100%; border-radius:999px;
+    min-height:max(2.3rem,var(--control-h)); max-width:100%; border-radius:var(--cl-control-radius);
     white-space:normal; overflow-wrap:anywhere;
 }
 .cl-app :is(#view,#modal_overlay) [data-cl-table="list"] [data-cl-table-col="actions"] .cbi-button-remove {
     color:var(--danger);
 }
-/* Dense text-only records keep compatible short values in pairs. A long
- * identifier or address always occupies a separate line. */
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="pairs"] [data-cl-table-row] {
+/* Only list layouts carry a shape. Long values span both columns. */
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="pairs"] [data-cl-table-row] {
     grid-template-columns:repeat(2,minmax(0,1fr)); gap:.78rem 1.1rem;
 }
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="pairs"] [data-cl-table-row] > [data-cl-table-col="value"] {
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="pairs"] [data-cl-table-row] > [data-cl-table-col="value"] {
     display:block; align-self:start; text-align:start !important;
 }
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="pairs"] [data-cl-table-label]::before {
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="pairs"] [data-cl-table-row] [data-cl-table-label]::before {
     display:block; max-width:none; font-size:.8rem; margin-block-end:.09rem;
 }
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="pairs"] [data-cl-table-long] {
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="pairs"] [data-cl-table-long] {
     grid-column:1/-1;
 }
 /* For a short name / switch / status / action GridSection, put controls
  * beside their subject, leaving the descriptive text its full line. */
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="toggle"] [data-cl-table-row] {
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="toggle"] [data-cl-table-row] {
     grid-template-columns:minmax(0,1fr) minmax(min-content,max-content); gap:.28rem .78rem;
     padding-block:.78rem;
 }
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="primary"] {
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="primary"] {
     grid-area:1/1; padding:0;
 }
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="flag"] {
-    grid-area:1/2; justify-self:end; justify-content:end; align-items:center; gap:.56rem;
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="flag"] {
+    grid-area:1/2; justify-self:end; justify-content:end; gap:.56rem;
 }
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="flag"]::before {
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="flag"]::before {
     max-width:min(7.5rem,36vw); text-align:end;
 }
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="value"] {
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="value"] {
     grid-area:2/1; display:block; text-align:start; align-self:start;
     color:var(--secondary); font-size:.91rem;
 }
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="value"]::before {
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="value"]::before {
     display:block; max-width:none; font-size:.806rem; margin-block-end:.14rem;
 }
-.cl-app :is(#view,#modal_overlay) [data-cl-table="list"][data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="actions"] {
+.cl-app :is(#view,#modal_overlay) [data-cl-table-shape="toggle"] [data-cl-table-row] > [data-cl-table-col="actions"] {
     grid-area:2/2; justify-self:end; margin-block-start:0;
 }
 @media (hover:hover) {
     .cl-app :is(#view,#modal_overlay) [data-cl-table="list"] [data-cl-table-head="sort"] > [data-sortable-row]:hover { color:var(--accent); }
 }
 
+/* The wider translated label sets the column width. The hidden second row
+ * contributes no height or extra text to the accessible button name. */
+.cl-app button[data-cl-table-other] {
+    display:inline-grid; grid-template-rows:auto 0; align-content:center; justify-items:center;
+    gap:0; border-radius:var(--cl-control-radius);
+}
+.cl-app button[data-cl-table-other]::after {
+    content:attr(data-cl-table-other); visibility:hidden; height:0; overflow:clip;
+}
+/* LuCI adds padding for its spinner. Show it in place of the label so a
+ * pending command never shifts the neighbouring commands or wraps a row. */
+[data-route="admin-system-startup"] #view [data-tab="init"] .cbi-section-actions button,
+.cl-app .table button[data-cl-table-other] { --cl-action-inset:.75rem; }
+[data-route="admin-system-startup"] #view [data-tab="init"] .cbi-section-actions button.spinning,
+.cl-app button[data-cl-table-other].spinning {
+    padding-inline-start:var(--cl-action-inset,.88rem) !important;
+    -webkit-text-fill-color:transparent;
+}
+[data-route="admin-system-startup"] #view [data-tab="init"] .cbi-section-actions button.spinning::before,
+.cl-app button[data-cl-table-other].spinning::before { inset-inline-start:calc(50% - .5rem); }
+
 /* On the init page priority is metadata. Keep the service name and its
  * current enable button together, with all four native commands below. */
-.cl-app #view [data-cl-table][data-cl-table-shape="startup"] [data-cl-table-row] {
-    grid-template-columns:repeat(4,minmax(0,1fr)); gap:.12rem .24rem;
-    padding-block:1.1rem; align-items:center;
+.cl-app #view [data-cl-table-shape="startup"] [data-cl-table-row] {
+    grid-template-columns:repeat(3,minmax(0,1fr)) minmax(min-content,1fr); gap:.12rem .24rem;
+    padding-block:1.1rem;
 }
-.cl-app #view [data-cl-table][data-cl-table-shape="startup"] [data-cl-table-row] > :first-child {
+.cl-app #view [data-cl-table-shape="startup"] [data-cl-table-row] > :first-child {
     grid-area:2/1/3/4; justify-content:start; gap:.4rem;
     color:var(--secondary); font-variant-numeric:tabular-nums; font-size:.86rem; padding:0;
 }
-.cl-app #view [data-cl-table][data-cl-table-shape="startup"] [data-cl-table-row] > [data-cl-table-col="primary"] {
+.cl-app #view [data-cl-table-shape="startup"] [data-cl-table-row] > [data-cl-table-col="primary"] {
     grid-area:1/1/2/4; font-size:1.08rem; letter-spacing:-.012em;
 }
-.cl-app #view [data-cl-table][data-cl-table-shape="startup"] [data-cl-table-row] > [data-cl-table-col="actions"],
-.cl-app #view [data-cl-table][data-cl-table-shape="startup"] [data-cl-table-col="actions"] > div {
+.cl-app #view [data-cl-table-shape="startup"] [data-cl-table-row] > [data-cl-table-col="actions"],
+.cl-app #view [data-cl-table-shape="startup"] [data-cl-table-col="actions"] > div {
     display:contents;
 }
-.cl-app #view [data-cl-table][data-cl-table-shape="startup"] [data-cl-table-row] [data-cl-table-col="actions"] button {
-    min-width:0; min-height:44px; padding:.35rem .15rem; margin:.6rem 0 0;
+.cl-app #view [data-cl-table-shape="startup"] [data-cl-table-row] [data-cl-table-col="actions"] button {
+    --cl-action-inset:.15rem;
+    min-width:0; min-height:44px; padding:.35rem var(--cl-action-inset); margin:.6rem 0 0;
     color:var(--accent); background:var(--soft); border:0; box-shadow:none;
-    font-size:.9rem; font-weight:480; border-radius:.42rem;
+    font-size:.9rem; font-weight:480;
 }
-.cl-app #view [data-cl-table][data-cl-table-shape="startup"] [data-cl-table-row] [data-cl-table-col="actions"] button:first-child {
-    grid-area:1/4/3/5; margin-top:0; border-radius:2rem;
+.cl-app #view [data-cl-table-shape="startup"] [data-cl-table-row] [data-cl-table-col="actions"] button:first-child {
+    --cl-action-inset:.6rem;
+    grid-area:1/4/3/5; margin-top:0; justify-self:end;
+    min-width:min-content; overflow-wrap:break-word;
     background:var(--tint); color:var(--selection);
 }
-.cl-app #view [data-cl-table][data-cl-table-shape="startup"] [data-cl-table-row] [data-cl-table-col="actions"] button:first-child.cbi-button-negative {
+.cl-app #view [data-cl-table-shape="startup"] [data-cl-table-row] [data-cl-table-col="actions"] button:first-child.cbi-button-negative {
     color:var(--secondary); background:var(--fill);
 }
-.cl-app #view [data-cl-table][data-cl-table-shape="startup"] [data-cl-table-row] [data-cl-table-col="actions"] button:nth-child(2) {
-    border-start-start-radius:1.18rem; border-end-start-radius:1.18rem;
-}
-.cl-app #view [data-cl-table][data-cl-table-shape="startup"] [data-cl-table-row] [data-cl-table-col="actions"] button:last-child {
-    color:var(--danger); border-start-end-radius:1.18rem; border-end-end-radius:1.18rem;
+.cl-app #view [data-cl-table-shape="startup"] [data-cl-table-row] [data-cl-table-col="actions"] button:last-child {
+    color:var(--danger);
 }
 
 /* Keep headings over columns on wide screens. When each row is its own

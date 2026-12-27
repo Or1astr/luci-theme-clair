@@ -47,7 +47,7 @@
 #view .cl-fw-sort[open] > summary::after,#modal_overlay .cl-fw-syntax[open] > summary::after {
     transform:translateY(.12rem) rotate(225deg);
 }
-#view .cl-fw-sort[open] > summary,#view .cl-fw-list th[data-sort-direction] { color:var(--accent); }
+#view .cl-fw-sort[open] > summary { color:var(--accent); }
 
 #view #cbi-firewall .cl-fw-list > .table {
     grid-column:1/-1; width:100%; min-width:0; margin:0; table-layout:fixed;
@@ -186,7 +186,7 @@
     }
     #view #cbi-firewall .cl-fw-list tbody > tr + tr { border-block-start:1px solid var(--line); }
     #view #cbi-firewall .cl-fw-list tbody > tr[data-sid] > td {
-        display:block; grid-column:1/-1; min-width:0; width:auto !important;
+        display:block; grid-column:1/-1; width:auto !important;
         border:0; padding:.17rem 0; text-align:start;
     }
     #view #cbi-firewall .cl-fw-list tbody > tr[data-sid] > td:first-child {
@@ -219,7 +219,6 @@
     #view #cbi-firewall .cl-fw-list tbody > tr[data-sid] > td:is([data-name="_target"],[data-name="_dest"]) {
         grid-row:2; grid-column:2; margin:0;
     }
-    #view #cbi-firewall .cl-fw-list tbody > tr[data-sid] > td.cbi-section-actions { grid-column:1/-1; }
 }
 
 /* In the native sheet use a shared inset and group by field purpose. Keep

@@ -664,10 +664,9 @@
             path.setAttribute('d',d);
             svg.append(path);
         };
-        mark('socket','M9 22H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-3');
-        mark('pins','M9 22v-2h3v-3h8v3h3v2M10 8v3m4-3v3m4-3v3m4-3v3');
-        mark('tip','M8 8h16v8l-4 4v3h-8v-3l-4-4ZM11 8v5m3.33-5v5m3.34-5v5M21 8v5');
-        mark('cable','M16 23v6');
+        mark('socket','M9 7.5 2 16l7 8.5M23 7.5l7 8.5-7 8.5');
+        mark('pins','M18.8 9.75l-5.6 12.5');
+        mark('cable','M10.2 16h.01M16 16h.01M21.8 16h.01');
         return svg;
     }
 
@@ -899,6 +898,11 @@
     }
     const watched = new WeakSet();
     function prepareContent() {
+        // Only the first real render should fade in. Polls replace #view's
+        // descendants, and must never restart the entrance or move the frame.
+        if (view && !view.classList.contains('cl-entered') &&
+            view.querySelector(':scope > :not(.spinning,style,script,[hidden])'))
+            view.classList.add('cl-entered');
         // Keep page-specific titles, descriptions and actions. Suppress only
         // duplicate text-only headings already represented in the toolbar.
         const heads = all(':scope > h2, #view > h2:first-of-type, #view > :first-child > h2:first-of-type, #view .apm-title-line > h2', content);

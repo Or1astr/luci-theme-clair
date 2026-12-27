@@ -53,12 +53,16 @@ body.cl-auth::before, body.cl-app::before, [data-darkmode="true"] body.cl-auth::
     background: var(--cl-art) center center/cover no-repeat;
 }
 body.cl-auth::after { content:none; }
-body.cl-auth { padding-block: max(1.4rem,env(safe-area-inset-top)) max(3.1rem,env(safe-area-inset-bottom)); }
+body.cl-auth {
+    display:grid; place-items:center; grid-template-columns:minmax(0,1fr);
+    min-height:100vh; min-height:100svh; position:relative; overflow-wrap:anywhere;
+    padding:max(1.4rem,env(safe-area-inset-top)) 1.25rem max(3.1rem,env(safe-area-inset-bottom));
+}
 body.cl-auth .cl-login {
     --cl-pad:1.375rem;
     --cl-control-r:1.5rem;
     position:relative; isolation:isolate; color:var(--cl-ink);
-    width:min(100%,22.5rem); min-width:0;
+    width:min(100%,22.5rem); min-width:0; text-align:center;
     padding:calc(var(--cl-pad) + .48rem) var(--cl-pad) var(--cl-pad);
     border-radius:calc(var(--cl-control-r) + var(--cl-pad));
     background:var(--cl-form);
@@ -88,29 +92,35 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
 }
 [data-darkmode="true"] .cl-login .cl-credentials { background:rgb(5 10 20 / 29%); }
 .cl-login .cl-credentials label {
-    min-height:3.125rem; gap:.9rem; position:relative;
+    display:flex; align-items:center; min-height:3.125rem; gap:.9rem; position:relative;
 }
 .cl-login .cl-credentials label + label { border-top:.5px solid rgb(40 52 70 / 21%); }
 [data-darkmode="true"] .cl-login .cl-credentials label + label { border-top-color:rgb(242 248 255 / 21%); }
 .cl-login .cl-credentials label span {
-    text-align:start; width:5.25rem; max-width:37%; font-size:.945rem;
+    text-align:start; width:5.25rem; max-width:37%; overflow-wrap:anywhere; font-size:.945rem;
     color:var(--cl-subdued); font-weight:460;
 }
 .cl-login:lang(zh) .cl-credentials label span { width:3.6rem; }
-.cl-login .cl-credentials label input { font-size:1rem; font-weight:455; color:inherit; }
-.cl-login .cl-submit, .cbi-page-actions > .cbi-button-apply,
-#modal_overlay > .modal .cbi-button-positive.important {
-    position:relative; border-radius:999px;
-    background:var(--primary); color:white; box-shadow:none;
+.cl-login .cl-credentials label input {
+    flex:1; width:0; min-width:0; padding:.65rem 0; border:0; border-radius:.5rem;
+    background:transparent; font-weight:455; color:inherit;
+}
+.cl-login .cl-credentials label input:focus { outline:none; caret-color:var(--focus); }
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+    .cl-login .cl-credentials label input:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 }
 .cl-login .cl-submit {
+    position:relative; border-radius:var(--cl-command-radius); color:white; box-shadow:none;
     margin-top:1rem; min-height:calc(2 * var(--cl-control-r)); font-size:1.03rem; font-weight:560;
-    background:#0265dc; border:none;
+    background:#0265dc; border:none; width:100%; padding:.6rem 1rem;
+    transition:filter .15s, transform .15s var(--ease);
 }
+.cl-submit:hover { filter:brightness(1.035); }
+.cl-submit:active { filter:brightness(.9); transform:scale(.985); }
 .cl-login .cl-submit:focus-visible { outline: 3px solid var(--cl-ink); outline-offset: 3px; }
 .cl-login #cl-login-error {
     display:flex; align-items:flex-start; gap:.52rem;
-    color:var(--cl-ink); background:none; padding:0 .35rem;
+    color:var(--cl-ink); background:none; padding:0 .35rem; margin:.85rem 0 .32rem; text-align:start;
     font-size:.9rem; line-height:1.44; font-weight:480; overflow-wrap:anywhere;
 }
 .cl-login #cl-login-error::before {
@@ -139,7 +149,6 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
     .cl-login .cl-submit { margin-top:.92rem; }
 }
 
-
 /* One material for the panel. Search and selection are quiet fills. */
 #cl-side, [data-darkmode="true"] #cl-side {
     color:var(--cl-ink); background:var(--cl-rail); border-radius:var(--window-radius,2.2rem);
@@ -165,10 +174,6 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
     background:var(--glass-control); box-shadow:0 1px 4px rgb(12 24 40 / 6%);
 }
 #cl-bar .cl-icon:active, #cl-bar #indicators > [data-indicator="poll-status"]:active { transform:scale(.94); }
-#view > .cbi-page-actions, #maincontent > .cbi-page-actions, #maincontent > form > .cbi-page-actions {
-    background:color-mix(in srgb,var(--surface) 78%,transparent);
-    box-shadow:0 2px 12px rgb(23 44 86 / 8%);
-}
 #modal_overlay > .modal.cl-sheet > .button-row > button:first-child {
     color:var(--text); background:var(--glass-control); box-shadow:none;
 }
@@ -225,20 +230,7 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
     body.cl-drawer #cl-dim { background:rgb(9 14 25 / 14%); }
     #cl-bar .cl-bar-inner { padding-block:.65rem; }
     #cl-side .cl-icon { box-shadow:none; background:var(--cl-well); }
-    #view > [data-cl-section="port-status"] .cbi-title h3 { padding-inline-start: .24rem; }
 }
-.cl-overview #view > [data-cl-section="port-status"] > :is(.cbi-title,.cl-legacy-title) + div:has(.ifacebox) {
-    border-radius: 24px;
-    background: linear-gradient(115deg,#e5f1ff,#f1f3fe 68%,#f6f2fa);
-    box-shadow: inset 0 .95px 1px rgb(255 255 255 / 79%),0 0 0 .65px rgb(42 87 139 / 8%);
-}
-[data-darkmode="true"] .cl-overview #view > [data-cl-section="port-status"] > :is(.cbi-title,.cl-legacy-title) + div:has(.ifacebox) {
-    background: linear-gradient(115deg,#1b314f,#232e46 55%,#2a273e);
-    box-shadow: inset 0 .9px 1px rgb(241 246 255 / 12%);
-}
-#view .ifacebox > .cl-jack { color:#0069d4; }
-[data-darkmode="true"] #view .ifacebox > .cl-jack { color:#87c4ff; }
-#view .ifacebox[data-cl-link="down"] > .cl-jack { color:var(--secondary); }
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
     body.cl-auth::before, body.cl-app::before, body.cl-auth::after, body.cl-app::after,
     .cl-optical-edge { display:none; }
@@ -262,14 +254,13 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
     #cl-workspace { box-shadow:none; background:white; margin:0; }
 }
 
-
 /* A pair of cubic arcs per quadrant. Both ends of each quadrant have
  * collinear handles, so the curvature starts and ends at zero. These arcs
  * follow the 2.5-power contour used by light.js. Only the substrate is
  * clipped; field focus, menus and external shadows can extend past it. */
 @supports (clip-path:shape(from 0 0, line to 100% 0, line to 0 100%, close)) {
     :is(#cl-workspace,#modal_overlay > .modal,.cl-rounded-surface)::before,
-    .cl-login .cl-credentials, .cl-soft-shape {
+    .cl-login .cl-credentials {
         --c:calc(1.235 * var(--cl-contour, 1.35rem));
         --a:calc(.823 * var(--c)); --b:calc(.484284 * var(--c)); --h:calc(.242142 * var(--c));
         --ci:calc(100% - var(--c)); --ai:calc(100% - var(--a)); --bi:calc(100% - var(--b)); --hi:calc(100% - var(--h));
@@ -328,7 +319,7 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
 }
 @supports (corner-shape:superellipse(1.322)) {
     :is(.cl-credentials,.cbi-section-node,.cbi-tblsection,.cbi-dropdown[open] > ul.dropdown,.cbi-tooltip,.apm-card),
-    .cbi-value-field :is(.cbi-input-text,select,textarea), .cl-rounded-surface, .cl-soft-shape {
+    .cbi-value-field :is(.cbi-input-text,select,textarea), .cl-rounded-surface {
         corner-shape:superellipse(1.322);
     }
     #cl-side,body.cl-auth .cl-login { corner-shape:superellipse(1.322); }

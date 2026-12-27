@@ -4,6 +4,8 @@
 (() => {
     'use strict';
     const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+    const capture={capture:true,passive:true};
+    const tabBars='.cbi-tabmenu,.tabs,.cl-tools-tabs';
     const control=[
         'button','summary','.btn','.cbi-button','a[href]','[role="button"]',
         'input[type="button"]','input[type="submit"]','input[type="reset"]',
@@ -37,7 +39,7 @@
         if(!(event.target instanceof Element))return null;
         if(event.target.closest('input:is([type=checkbox],[type=radio]),.cbi-checkbox label:empty'))return null;
         const el=event.target.closest(control);
-        if(!el||el.closest(inactive)||el.closest('a[data-pv-src]')||el.matches('[data-no-motion]'))return null;
+        if(!el||el.closest(inactive)||el.matches('[data-no-motion]'))return null;
         if(el.closest('.cl-login .cl-credentials'))return el.closest('label');
         return el;
     }
@@ -73,14 +75,13 @@
         el.dataset.clDown='';
         const fx=softScale(el,1,amount,95,exitEase,'forwards');
         held={el,fx,amount,id:e.pointerId,x:e.clientX,y:e.clientY};
-    },{capture:true,passive:true});
+    },capture);
     document.addEventListener('pointermove',e=>{
         if(held?.id!==e.pointerId)return;
         if(Math.abs(e.clientY-held.y)>9||Math.abs(e.clientX-held.x)>14)up(true);
-    },{capture:true,passive:true});
-    document.addEventListener('pointerup',e=>{if(held?.id===e.pointerId)up();},{capture:true,passive:true});
+    },capture);
+    document.addEventListener('pointerup',e=>{if(held?.id===e.pointerId)up();},capture);
     for(const name of ['pointercancel','blur','pagehide']) window.addEventListener(name,()=>up(true),{passive:true});
-    document.addEventListener('scroll',()=>{if(held)up(true);},{capture:true,passive:true});
 
     function clearGlide(){
         if(!glide)return;
@@ -89,17 +90,55 @@
         bar.removeAttribute('data-cl-track');
         for(const key of ['x','scale','bg','shadow','w','h','top','left'])bar.style.removeProperty('--cl-move-'+key);
     }
+
+    // WebKit can clamp the document to a temporarily empty tab group while
+    // LuCI replaces its active pane. Keep just enough room below the visible
+    // tabs for this viewport, including when the next pane really is shorter.
+    // No scroll writes: the user can keep scrolling during the switch.
+    let reserved=null;
+    function keepTabs(bar){
+        const panes=bar.nextElementSibling, section=bar.parentElement;
+        if(!panes?.hasAttribute('data-initialized')||bar.matches('.cl-topic-tabs')||scrollY<=0)return;
+        const bounds=bar.getBoundingClientRect();
+        if(bounds.bottom<=0||bounds.top>=innerHeight||!bounds.width)return;
+        if(reserved?.bar===bar){
+            requestAnimationFrame(reserved.check);
+            return;
+        }
+        reserved?.clear();
+        const rect=section.getBoundingClientRect();
+        const rest=document.body.getBoundingClientRect().bottom-innerHeight;
+        const floor=Math.ceil(rect.height-Math.max(0,rest));
+        if(floor<=0||section.style.minHeight)return;
+        const edge=panes.getBoundingClientRect().bottom-rest;
+        const size=floor+'px';
+        section.style.minHeight=size;
+        function clear(){
+            if(reserved?.check!==check)return;
+            reserved=null;
+            if(section.style.minHeight===size)section.style.removeProperty('min-height');
+            window.removeEventListener('scroll',check);
+            window.removeEventListener('resize',clear);
+        }
+        function check(){
+            if(!panes.isConnected||scrollY<=0||panes.getBoundingClientRect().bottom>=edge)clear();
+        }
+        reserved={bar,check,clear};
+        window.addEventListener('scroll',check,{passive:true});
+        window.addEventListener('resize',clear);
+        requestAnimationFrame(check);
+    }
     function prepareSlide(el) {
-        const bar=el.closest('.cbi-tabmenu,.tabs,.cl-tools-tabs');
-        if(!bar||bar.matches('.cl-topic-tabs')||bar.closest('.cl-net-nested'))return;
+        const bar=el.closest(tabBars);
+        if(!bar||bar.matches('.cl-topic-tabs'))return;
         const from=bar.querySelector(':scope > .cbi-tab > a,:scope > li.active > a,:scope > [role=tab][aria-selected=true]');
-        const to=el.closest('li')?.querySelector(':scope > a')||el.closest('[role=tab]');
-        if(!from||!to||from===to||!from.offsetWidth||!to.offsetWidth)return;
-        clearGlide();
+        const item=el.closest('li');
+        const to=item?.querySelector(':scope > a')||el.closest('[role=tab]');
+        if(!from||!to||from===to)return;
         const start=from.getBoundingClientRect(),left=bar.scrollLeft;
-        const pos=[...bar.children].indexOf(to.closest('li')||to);
-        const previous=[...bar.children].indexOf(from.closest('li')||from);
-        if(Math.abs(start.top-to.getBoundingClientRect().top)>start.height*.5)return;
+        const target=to.getBoundingClientRect();
+        if(!start.width||!target.width||Math.abs(start.top-target.top)>start.height*.5)return;
+        clearGlide();
         requestAnimationFrame(()=>{
             if(!to.isConnected||reduced()||!to.matches('[aria-selected=true],.cbi-tab>a,li.active>a'))return;
             clearGlide();
@@ -121,11 +160,11 @@
                 bar.dataset.clTrack='';
                 glide={el:to,bar,timer:setTimeout(clearGlide,320)};
             }
-            const id=to.closest('li')?.dataset.tab;
-            const pane=to.getAttribute('aria-controls')?document.getElementById(to.getAttribute('aria-controls')):
+            const id=item?.dataset.tab, controls=to.getAttribute('aria-controls');
+            const pane=controls?document.getElementById(controls):
                 [...(bar.nextElementSibling?.children||[])].find(n=>n.dataset.tab===id&&n.dataset.tabActive==='true');
             if(pane&&pane.offsetWidth>0){
-                const sign=(pos<previous?-1:1)*(document.dir==='rtl'?-1:1);
+                const sign=target.left<start.left?-1:1;
                 animate(pane,'tab',[{opacity:.54,translate:sign*11+'px 0'},{opacity:1,translate:'0 0'}],{duration:228,easing:exitEase});
             }
         });
@@ -133,12 +172,10 @@
     // Keep one animation per changing box. Interpolate its actual height
     // and clip the extra rows, so neighbouring lines and footer controls
     // move together rather than crossing a temporary overlay.
-    const resizing=new WeakMap();
-    const running=new Set();
+    const resizing=new Map();
     function measure(el) {
-        const old=resizing.get(el);
         const start=el.offsetHeight;
-        if(old)old.finish();
+        resizing.get(el)?.finish();
         return {el,start};
     }
     function resize({el,start},end,menu=false) {
@@ -161,12 +198,12 @@
         const fx=animate(el,'size',[from,to],options);
         const state={finish(){
             if(resizing.get(el)!==state)return;
-            resizing.delete(el); running.delete(state);
+            resizing.delete(el);
             el.removeAttribute('data-cl-sizing');el.removeAttribute('data-cl-shutting');
             if(menu&&closing&&!wasInert)el.removeAttribute('inert');
             fx?.cancel();
         }};
-        resizing.set(el,state);running.add(state);
+        resizing.set(el,state);
         if(fx)fx.finished.then(state.finish,state.finish);
         else state.finish();
     }
@@ -208,19 +245,17 @@
         if(row.matches('details')&&getComputedStyle(row).display==='contents')row=row.closest('.cl-uplink');
         if(!row||row.matches('.cbi-section')&&!control.closest('.cbi-title'))return;
         const before=measure(row);
-        requestAnimationFrame(()=>{
-            if(!row.isConnected||reduced())return;
-            const end=row.offsetHeight;
-            resize(before,end);
-        });
+        requestAnimationFrame(()=>resize(before,row.offsetHeight));
     }
 
     document.addEventListener('click',e=>{
+        const tab=e.target.closest?.('#view .cbi-tabmenu > li.cbi-tab-disabled[data-tab] > a');
+        if(tab)keepTabs(tab.parentElement.parentElement);
         if(reduced())return;
         const el=target(e);if(!el)return;
         if(!e.detail&&performance.now()-lastTap>350)
             animate(el,'press',[{scale:'1'},{scale:String(depth(el)),offset:.32},{scale:'1'}],{duration:245,easing:exitEase});
-        if(el.closest('.cbi-tabmenu,.tabs,.cl-tools-tabs'))prepareSlide(el);
+        prepareSlide(el);
         reveal(el);
     },true);
     // On native LuCI navigations fade only the new view, not the entire
@@ -229,9 +264,11 @@
     function appear(){
         if(reduced())return;
         const view=document.querySelector('.cl-app #maincontent');
-        if(!view||previousView===view)return;
+        // JS views reveal their first rendered content in shell.js. Only
+        // server-rendered pages are ready at the luci-loaded event.
+        if(!view||previousView===view||view.querySelector('#view'))return;
         previousView=view;
-        animate(view,'page',[{opacity:.62,translate:'0 9px'},{opacity:1,translate:'0 0'}],
+        animate(view,'page',[{opacity:.48},{opacity:1}],
              {duration:238,easing:exitEase});
     }
     document.addEventListener('luci-loaded',appear);
@@ -239,7 +276,7 @@
     if(document.body?.dataset.scene)appear();
     // Indicate which edge can reveal more columns or tabs. Observe only
     // native scrolling containers, and remove both fades at full width.
-    const rails='.tabs,.cbi-tabmenu,.cl-tools-tabs,[data-cl-table-pan]';
+    const rails=tabBars+',[data-cl-table-pan]';
     const watching=new WeakSet();
     const pending=new Set();
     let frame=0;
@@ -249,9 +286,9 @@
             if (!el.isConnected) { sizes?.unobserve(el); watching.delete(el);continue; }
             const range=el.scrollWidth-el.clientWidth;
             let side='';
-            if(el.clientWidth>0 && range>2 && /auto|scroll/.test(getComputedStyle(el).overflowX)) {
-                const rtl=getComputedStyle(el).direction==='rtl';
-                const x=rtl?range+el.scrollLeft:el.scrollLeft;
+            const style=range>2&&el.clientWidth>0 ? getComputedStyle(el) : null;
+            if(style && /auto|scroll/.test(style.overflowX)) {
+                const x=style.direction==='rtl'?range+el.scrollLeft:el.scrollLeft;
                 side=x<=1?'right':x>=range-1?'left':'both';
             }
             if(side && el.dataset.clEdges!==side)el.dataset.clEdges=side;
@@ -283,7 +320,10 @@
         if(!document.body?.classList.contains('cl-app'))return;
         scanRails(document.body);
     }
-    document.addEventListener('scroll',e=>{if(watching.has(e.target))queue(e.target);},{capture:true,passive:true});
+    document.addEventListener('scroll',e=>{
+        up(true);
+        if(watching.has(e.target))queue(e.target);
+    },capture);
     document.addEventListener('clair-preview-ready',mountRails);
     if (document.body) {
         mountRails();
@@ -301,6 +341,6 @@
     }
     quiet.addEventListener?.('change',()=>{
         if(!quiet.matches)return;
-        up(true);clearGlide();for(const state of running)state.finish();for(const motion of active)motion.cancel();active.clear();
+        up(true);clearGlide();for(const state of resizing.values())state.finish();for(const motion of active)motion.cancel();active.clear();
     });
 })();

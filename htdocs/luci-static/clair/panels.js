@@ -7,12 +7,26 @@
 
     const one = (el, selector) => el.querySelector(selector);
     const all = (el, selector) => Array.from(el.querySelectorAll(selector));
+    function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text != null) node.textContent = text;
+        return node;
+    }
     const observed = new WeakSet();
     const existing = new Set(['cbi-system', 'cbi-network', 'cbi-dhcp', 'cbi-firewall',
         'cbi-ap_monitor', 'cbi-ap-monitor', 'cbi-netify-stats', 'cbi-betterdpi']);
     // Only these well-known collections have semantic relationships beyond
     // the structure supplied by the plugin. Unknown options stay in order.
     const clusters = {
+        'cbi-argon': {
+            main: [
+                ['', 'online_wallpaper mode', 'wide'],
+                [_('Light mode','Clair'), 'primary transparency blur'],
+                [_('Dark mode','Clair'), 'dark_primary transparency_dark blur_dark'],
+                ['', '_save', 'wide']
+            ]
+        },
         'cbi-adguardhome': {
             general: [
                 [_('Files and directories','Clair'), 'config_file work_dir'],
@@ -109,18 +123,26 @@
     function split(map, host, rows) {
         const key = host.getAttribute('data-tab') || 'main';
         const layout = clusters[map.id]?.[key];
-        if (!layout || one(host, ':scope > .cl-panel-block')) return false;
-        const groups = layout.map(([title,names,size]) => {
-            const nameset = names.split(' ');
-            return {title,size,items:nameset.flatMap(name => rows.filter(r=>r.dataset.name===name))};
-        });
+        if (!layout || one(host, ':scope > .cl-panel-block')) return;
+        const fields = new Map();
+        for (const row of rows) {
+            const name = row.dataset.name;
+            if (!name) continue;
+            if (!row.classList.contains('cl-panel-option')) return;
+            if (!fields.has(name)) fields.set(name, []);
+            fields.get(name).push(row);
+        }
+        const first = rows.find(row => row.dataset.name);
+        if (!first) return;
+        const groups = layout.map(([title,names,size]) => ({
+            title, size, items:names.split(' ').flatMap(name => fields.get(name) || [])
+        }));
         // A LuCI tab is empty when every *direct* child is hidden. Do not
         // introduce a wrapper around a pane that can become entirely hidden.
         if (groups.some(g=>!g.items.some(row=>!row.classList.contains('hidden') &&
-            (!row.dataset.depends || row.dataset.depends==='[]')))) return false;
+            (!row.dataset.depends || row.dataset.depends==='[]')))) return;
         const included = new Set(groups.flatMap(g=>g.items));
-        if (rows.some(row=>row.dataset.name && !included.has(row))) return false;
-        if (groups.some(g=>g.items.some(row=>!row.classList.contains('cl-panel-option')))) return false;
+        if (rows.some(row=>row.dataset.name && !included.has(row))) return;
         if (map.id === 'cbi-tailscale') {
             const note = rows.find(row=>!row.dataset.name && one(row,':scope > .cbi-value-field[style]'));
             if (note) {
@@ -128,26 +150,15 @@
                 groups[groups.length-1].items.push(note);
             }
         }
-        const first = rows.find(row=>included.has(row));
-        if (!first) return false;
-        const fragment = document.createDocumentFragment();
-        for (const group of groups) {
-            const box = document.createElement('section');
-            box.className = 'cl-panel-block cl-rounded-surface';
-            if (group.size) box.dataset.clSpan = group.size;
-            if (group.title) {
-                const caption = document.createElement('h4');
-                caption.className = 'cl-panel-heading';
-                caption.textContent = group.title;
-                box.append(caption);
-            }
-            fragment.append(box);
-        }
-        const boxes = Array.from(fragment.children);
-        first.before(fragment);
+        const boxes = groups.map(({title,size}) => {
+            const box = element('section','cl-panel-block cl-rounded-surface');
+            if (size) box.dataset.clSpan = size;
+            if (title) box.append(element('h4','cl-panel-heading',title));
+            return box;
+        });
+        first.before(...boxes);
         groups.forEach((group,i)=>boxes[i].append(...group.items));
         host.classList.add('cl-panel-split');
-        return true;
     }
 
     function fieldset(map,node) {
@@ -217,6 +228,75 @@
         }
     }
 
+    // Keep the original labels, inputs and validation hints in each mode.
+    // A single disclosure reveals the plugin's full help and default values.
+    function argonAppearance(map) {
+        const form = one(map,':scope > #cbi-argon-global > .cl-panel-split');
+        if (!form || form.classList.contains('cl-argon-form')) return;
+        form.classList.add('cl-argon-form');
+        const title = one(form.parentElement,':scope > h3');
+        const intro = one(map,':scope > .cbi-map-descr');
+        if (title && intro && !one(intro,'a,button,input')) {
+            const help = element('details','cl-argon-help');
+            const summary = element('summary',null,_('Help','Clair'));
+            const ids = all(form,'.cbi-value-description[id]').map(el=>el.id);
+            if (ids.length) summary.setAttribute('aria-controls',ids.join(' '));
+            title.after(help);
+            help.append(summary,intro);
+        }
+        for (const heading of all(form,'.cl-panel-heading')) {
+            const mode = heading.textContent.trim();
+            if (!mode) continue;
+            for (const label of all(heading.parentElement,'.cbi-value-title')) {
+                if (label.childElementCount) continue;
+                const text = label.textContent.trim();
+                const prefix = ['['+mode+'] ',mode].find(part=>text.startsWith(part));
+                if (!prefix || text===prefix) continue;
+                label.replaceChildren(element('span','cl-panel-echo',prefix),text.slice(prefix.length));
+            }
+        }
+        for (const input of all(form,':is([data-name="primary"],[data-name="dark_primary"]) input[type=text]')) {
+            const field = input.parentElement;
+            const update = () => {
+                const valid = /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(input.value);
+                if (valid) field.style.setProperty('--cl-argon-color',input.value);
+                else field.style.removeProperty('--cl-argon-color');
+                field.toggleAttribute('data-cl-swatch',valid);
+            };
+            input.addEventListener('input',update);
+            input.addEventListener('change',update);
+            update();
+        }
+        const upload = one(map,':scope > .cbi-section:has([data-name="_upload_bg"])');
+        if (upload) {
+            const heading = one(upload,':scope > h3');
+            const note = one(upload,':scope > .cbi-section-descr');
+            const field = one(upload,'[data-name="_upload_bg"] > .cbi-value-field');
+            const label = one(upload,'[data-name="_upload_bg"] > .cbi-value-title');
+            const hint = field && one(field,':scope > .cbi-value-description');
+            const path = hint && one(hint,':scope > code:only-child');
+            const name = label?.textContent.trim();
+            const title = heading?.textContent.trim();
+            if (name && title?.startsWith(name) && !heading.childElementCount) {
+                const space = title.slice(name.length).trim();
+                if (/^[（(].+[）)]$/.test(space)) {
+                    heading.replaceChildren(name,element('span',null,space.slice(1,-1)));
+                    label.classList.add('cl-panel-echo');
+                }
+            }
+            // The plugin interpolates the upload directory as a code node.
+            // Keep that exact path, including any local path customization.
+            if (path && hint.textContent.trim()==='Files will be uploaded to '+path.textContent+'.')
+                hint.replaceChildren(path);
+            if (note && hint) field.insertBefore(note,hint);
+            upload.classList.add('cl-argon-upload');
+        }
+        for (const button of all(map,'#cbi-filelist .cbi-button-remove:not([aria-label],[aria-labelledby])')) {
+            const name = button.closest('tr')?.cells[0]?.textContent.trim();
+            if (name) button.setAttribute('aria-label',button.textContent.trim()+' · '+name);
+        }
+    }
+
     function configure(map) {
         if (existing.has(map.id) || map.closest('.ap-root,.ns-root,.apm-page,.cl-overview')) return;
         observe(map,configure);
@@ -228,6 +308,7 @@
         const enhanced = nodes.filter(n => fieldset(map,n));
         if (!enhanced.length) return;
         map.classList.add('cl-panel-map');
+        if (map.id==='cbi-argon') argonAppearance(map);
         // The plugin can supply the same heading in the toolbar, the map
         // title and the tab strip. Keep one visible instance of each title.
         const heading=one(map,':scope > h2');
@@ -249,66 +330,71 @@
         }
     }
 
-    // Only fill untranslated stock labels in these two legacy plugins.
-    // No writes to LuCI's shared dictionary, option values or filenames.
-    function localizePluginLabels(map) {
-        const adguard=map.id==='cbi-adguardhome';
-        const labels=new Map(adguard ? [
-            ['File System Access', _('File System Access','Clair')],
-            ['Configuration file', _('Configuration file','Clair')],
-            ['Working directory', _('Working directory','Clair')],
-            ['Service user', _('Service user','Clair')],
-            ['Service group', _('Service group','Clair')],
-            ['Verbose logging', _('Verbose logging','Clair')],
-            ['Configuration file must be stored in its own directory, and not in \'/etc\'.', _('Configuration file must be stored in its own directory, and not in \'/etc\'.','Clair')],
-            ['Parent directory will be owned by the service user.', _('Parent directory will be owned by the service user.','Clair')],
-            ['If empty, defaults to', _('If empty, defaults to','Clair')],
-            ['Directory where filters, logs, and statistics are stored.', _('Directory where filters, logs, and statistics are stored.','Clair')],
-            ['Will be owned by the service user.', _('Will be owned by the service user.','Clair')],
-            ['User the service runs under.', _('User the service runs under.','Clair')],
-            ['Group the service runs under.', _('Group the service runs under.','Clair')],
-            ['Read-only access', _('Read-only access','Clair')],
-            ['Read-write access', _('Read-write access','Clair')],
-            ['Files and directories that AdGuard Home should have read-only or read-write access to.', _('Files and directories that AdGuard Home should have read-only or read-write access to.','Clair')],
-            ['Go environment variables that tune garbage collector and memory management.', _('Go environment variables that tune garbage collector and memory management.','Clair')],
-            ['Modify at your own risk.', _('Modify at your own risk.','Clair')],
-            ['Tunes the garbage collector\'s aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers.', _('Tunes the garbage collector\'s aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers.','Clair')],
-            ['The maximum number of operating system threads that can execute user-level Go code simultaneously.', _('The maximum number of operating system threads that can execute user-level Go code simultaneously.','Clair')],
-            ['A soft memory cap for the Go runtime, allowing the garbage collector to run more frequently as usage approaches the limit to prevent Out-of-Memory (OOM) kills.', _('A soft memory cap for the Go runtime, allowing the garbage collector to run more frequently as usage approaches the limit to prevent Out-of-Memory (OOM) kills.','Clair')],
-            ['unset and 100', _('unset and 100','Clair')],
-            ['unset and matching the number of CPUs', _('unset and matching the number of CPUs','Clair')],
-            ['unset', _('unset','Clair')],
-            ['unknown version', _('unknown version')]
+    // Keep each stock label in a single, extractable gettext call. The
+    // original is also the lookup key for untranslated plugin text nodes.
+    function pluginLabels(adguard, translate) {
+        const _ = (source, context) => [source, translate(source, context)];
+        return new Map(adguard ? [
+            _('File System Access','Clair'),
+            _('Configuration file','Clair'),
+            _('Working directory','Clair'),
+            _('Service user','Clair'),
+            _('Service group','Clair'),
+            _('Verbose logging','Clair'),
+            _('Configuration file must be stored in its own directory, and not in \'/etc\'.','Clair'),
+            _('Parent directory will be owned by the service user.','Clair'),
+            _('If empty, defaults to','Clair'),
+            _('Directory where filters, logs, and statistics are stored.','Clair'),
+            _('Will be owned by the service user.','Clair'),
+            _('User the service runs under.','Clair'),
+            _('Group the service runs under.','Clair'),
+            _('Read-only access','Clair'),
+            _('Read-write access','Clair'),
+            _('Files and directories that AdGuard Home should have read-only or read-write access to.','Clair'),
+            _('Go environment variables that tune garbage collector and memory management.','Clair'),
+            _('Modify at your own risk.','Clair'),
+            _('Tunes the garbage collector\'s aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers.','Clair'),
+            _('The maximum number of operating system threads that can execute user-level Go code simultaneously.','Clair'),
+            _('A soft memory cap for the Go runtime, allowing the garbage collector to run more frequently as usage approaches the limit to prevent Out-of-Memory (OOM) kills.','Clair'),
+            _('unset and 100','Clair'),
+            _('unset and matching the number of CPUs','Clair'),
+            _('unset','Clair'),
+            _('unknown version')
         ] : [
-            ['Argon theme configuration', _('Argon theme configuration','Clair')],
-            ['Theme configuration', _('Theme configuration','Clair')],
-            ['Here you can set the blur and transparency of the login page of argon theme, and manage the background pictures and videos. Chrome is recommended.', _('Here you can set the blur and transparency of the login page of argon theme, and manage the background pictures and videos. Chrome is recommended.','Clair')],
-            ['Wallpaper source', _('Wallpaper source','Clair')],
-            ['Built-in', _('Built-in','Clair')],
-            ['Theme mode', _('Theme mode','Clair')],
-            ['Follow system', _('Follow system','Clair')],
-            ['Light mode', _('Light mode','Clair')],
-            ['Dark mode', _('Dark mode','Clair')],
-            ['[Light mode] Primary Color', _('[Light mode] Primary Color','Clair')],
-            ['[Dark mode] Primary Color', _('[Dark mode] Primary Color','Clair')],
-            ['A HEX color (default: #5e72e4).', _('A HEX color (default: #5e72e4).','Clair')],
-            ['A HEX Color (default: #483d8b).', _('A HEX Color (default: #483d8b).','Clair')],
-            ['[Light mode] Transparency', _('[Light mode] Transparency','Clair')],
-            ['[Dark mode] Transparency', _('[Dark mode] Transparency','Clair')],
-            ['0 transparent - 1 opaque (suggest: transparent: 0 or translucent preset: 0.5).', _('0 transparent - 1 opaque (suggest: transparent: 0 or translucent preset: 0.5).','Clair')],
-            ['0 transparent - 1 opaque (suggest: black translucent preset: 0.5).', _('0 transparent - 1 opaque (suggest: black translucent preset: 0.5).','Clair')],
-            ['[Light mode] Frosted Glass Radius', _('[Light mode] Frosted Glass Radius','Clair')],
-            ['[Dark mode] Frosted Glass Radius', _('[Dark mode] Frosted Glass Radius','Clair')],
-            ['Larger value will more blurred (suggest: clear: 1 or blur preset: 10).', _('Larger value will more blurred (suggest: clear: 1 or blur preset: 10).','Clair')],
-            ['Save settings', _('Save settings','Clair')],
-            ['Save current settings', _('Save current settings','Clair')],
-            ['You can upload files such as gif/jpg/mp4/png/webm/webp files, to change the login page background.', _('You can upload files such as gif/jpg/mp4/png/webm/webp files, to change the login page background.','Clair')],
-            ['Upload background', _('Upload background','Clair')],
-            ['Upload...', _('Upload...','Clair')],
-            ['Modified date', _('Modified date','Clair')],
-            ['No files found.', _('No files found.','Clair')],
-            ['Background file list', _('Background file list','Clair')]
+            _('Argon theme configuration','Clair'),
+            _('Theme configuration','Clair'),
+            _('Here you can set the blur and transparency of the login page of argon theme, and manage the background pictures and videos. Chrome is recommended.','Clair'),
+            _('Wallpaper source','Clair'),
+            _('Built-in','Clair'),
+            _('Theme mode','Clair'),
+            _('Follow system','Clair'),
+            _('Light mode','Clair'),
+            _('Dark mode','Clair'),
+            _('[Light mode] Primary Color','Clair'),
+            _('[Dark mode] Primary Color','Clair'),
+            _('A HEX color (default: #5e72e4).','Clair'),
+            _('A HEX Color (default: #483d8b).','Clair'),
+            _('[Light mode] Transparency','Clair'),
+            _('[Dark mode] Transparency','Clair'),
+            _('0 transparent - 1 opaque (suggest: transparent: 0 or translucent preset: 0.5).','Clair'),
+            _('0 transparent - 1 opaque (suggest: black translucent preset: 0.5).','Clair'),
+            _('[Light mode] Frosted Glass Radius','Clair'),
+            _('[Dark mode] Frosted Glass Radius','Clair'),
+            _('Larger value will more blurred (suggest: clear: 1 or blur preset: 10).','Clair'),
+            _('Save settings','Clair'),
+            _('Save current settings','Clair'),
+            _('You can upload files such as gif/jpg/mp4/png/webm/webp files, to change the login page background.','Clair'),
+            _('Upload background','Clair'),
+            _('Upload...','Clair'),
+            _('Modified date','Clair'),
+            _('No files found.','Clair'),
+            _('Background file list','Clair')
         ]);
+    }
+
+    function localizePluginLabels(map) {
+        const adguard = map.id === 'cbi-adguardhome';
+        const labels = pluginLabels(adguard, _);
         if (adguard) {
             const output=one(map,'[data-name="_status"] output');
             if (output) {
@@ -385,9 +471,8 @@
         if (!bar || one(bar,'.cl-docker-more')) return;
         const buttons=all(bar,':scope > button[title]');
         if (buttons.length<5 || !buttons[0].matches('.view') || !buttons[1].matches('.edit')) return;
-        const more=document.createElement('button');
+        const more=element('button','cl-docker-more');
         more.type='button';
-        more.className='cl-docker-more';
         const id=one(cell.parentElement,'td[data-name=cid] a[href*="container/"]')?.getAttribute('href');
         const expand=open=>{
             more.setAttribute('aria-expanded',String(open));
@@ -452,12 +537,13 @@
                 dockerButton(button,label);
             }
             if (type==='container') containerActions(actions);
-            for (const cell of Array.from(row.cells).slice(0,-1)) {
-                const output=one(cell,'output');
+            for (const cell of row.cells) {
                 if (cell.dataset.name==='RepoTags') cell.dataset.title=nameOfTag;
-                if (cell.dataset.name==='Labels') cell.dataset.title=cell.dataset.title?.replace(/\s*🏷️?$/u,'') || nameOfTag;
-                if (cell.dataset.name==='Labels' && output)
-                    output.classList.toggle('cl-no-labels',!output.children.length && output.textContent.trim()==='null');
+                if (cell.dataset.name==='Labels') {
+                    cell.dataset.title=cell.dataset.title?.replace(/\s*🏷️?$/u,'') || nameOfTag;
+                    const output=one(cell,'output');
+                    output?.classList.toggle('cl-no-labels',!output.children.length && output.textContent.trim()==='null');
+                }
                 if (cell.dataset.name==='_selected') {
                     const input=one(cell,'input[type=checkbox]');
                     if (input && !input.hasAttribute('aria-label')) input.setAttribute('aria-label',selectImage);

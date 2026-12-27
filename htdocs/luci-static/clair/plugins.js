@@ -9,10 +9,10 @@
     const listen = (target, render, subtree = false) => {
         if (!target || watched.has(target)) return;
         watched.add(target);
+        render(target);
         new MutationObserver(() => {
             if (target.isConnected) render(target);
         }).observe(target, {childList:true, subtree});
-        render(target);
     };
 
     // An optional break after a complete IPv6 group keeps the copied address
@@ -31,25 +31,19 @@
                 // hextet, including when the compact address ends in "::".
                 const ipv6 = line.match(/^(.*?\[)([a-f\d:]+)(\]:\d{1,5})$/i);
                 const parts = (ipv6 ? ipv6[2] : line).match(/[^:]*:+|[^:]+$/g);
-                const endpoint = line.match(/^(.*?)(\d{1,3}(?:\.\d{1,3}){3}:\d{1,5})$/);
+                const endpoint = line.match(/^(.*?)((?:\d{1,3}\.){2})(\d{1,3}\.\d{1,3}:\d{1,5})$/);
                 if (endpoint) {
                     const addr=document.createElement('span');
                     addr.className='cl-tail-endpoint';
-                    const mid=endpoint[2].indexOf('.',endpoint[2].indexOf('.')+1)+1;
-                    addr.append(endpoint[2].slice(0,mid),document.createElement('wbr'),endpoint[2].slice(mid));
+                    addr.append(endpoint[2],document.createElement('wbr'),endpoint[3]);
                     span.append(endpoint[1],addr);
-                } else if (ipv6 && parts) {
-                    span.append(ipv6[1]);
+                } else if (parts && (ipv6 || parts.length>1 && parts.join('')===line)) {
+                    if (ipv6) span.append(ipv6[1]);
                     parts.forEach((part,j) => {
                         if (j) span.append(document.createElement('wbr'));
                         span.append(part);
                     });
-                    span.append(ipv6[3]);
-                } else if (parts && parts.length>1 && parts.join('')===line) {
-                    parts.forEach((part,j) => {
-                        if (j) span.append(document.createElement('wbr'));
-                        span.append(part);
-                    });
+                    if (ipv6) span.append(ipv6[3]);
                 } else span.textContent = line;
                 text.append(span);
             });
@@ -57,13 +51,7 @@
         }
     }
 
-    function captions(headers, row) {
-        Array.from(row.cells).forEach((cell,index) => {
-            const name = headers[index]?.textContent.trim();
-            if (name) cell.dataset.clColumn = name;
-        });
-    }
-
+    let relativeTime;
     function lastSeen(cell) {
         if (cell.childElementCount) return;
         const value = cell.textContent.trim();
@@ -78,8 +66,8 @@
             if (!match) return;
             const unit=/^(?:日|天|day)/i.test(match[2]) ? 'day' : /^(?:小|hour)/i.test(match[2]) ? 'hour' : 'minute';
             try {
-                const fmt=new Intl.RelativeTimeFormat(document.documentElement.lang.replace(/_/g,'-'),{numeric:'always'});
-                display=fmt.format(-Number(match[1]),unit).replace(/(\d)(?=[\u3400-\u9fff])/u,'$1 ');
+                relativeTime ||= new Intl.RelativeTimeFormat(document.documentElement.lang.replace(/_/g,'-'),{numeric:'always'});
+                display=relativeTime.format(-Number(match[1]),unit).replace(/(\d)(?=[\u3400-\u9fff])/u,'$1 ');
             } catch (_) { return; }
         }
         if (cell.textContent !== display) cell.textContent = display;
@@ -100,30 +88,25 @@
 
     // Only patch exact stock text that escaped the localized catalog.
     // The upstream server URL message is interpolated before translation.
-    const accountHints = new Map([
-        ['Optional: Specify a custom control server URL (e.g., a Headscale instance, https://example.com).',
-         _('Optional: Specify a custom control server URL (e.g., a Headscale instance, https://example.com).','Clair')],
-        ['Leave blank for default Tailscale control plane.',
-         _('Leave blank for default Tailscale control plane.','Clair')],
-        ['Optional: Specify an authentication key for the custom control server. Leave blank if not required.',
-         _('Optional: Specify an authentication key for the custom control server. Leave blank if not required.','Clair')],
-        ['If you are using custom login server but not providing an Auth Key, will redirect to the login page without pre-filling the key.',
-         _('If you are using custom login server but not providing an Auth Key, will redirect to the login page without pre-filling the key.','Clair')],
-        ['Click to get a login URL for this device.',
-         _('Click to get a login URL for this device.','Clair')],
-        ['If the timeout is displayed, you can refresh the page and click Login again.',
-         _('If the timeout is displayed, you can refresh the page and click Login again.','Clair')],
-        ['Click to Log out account on this device.',
-         _('Click to Log out account on this device.','Clair')],
-        ['Disconnect from Tailscale and expire current node key.',
-         _('Disconnect from Tailscale and expire current node key.','Clair')]
-    ]);
+    // Keep the literal calls visible to LuCI's catalog scanner. Build the
+    // source-to-translation map only when the account form is present.
+    const accountHints = _ => [
+        _('Optional: Specify a custom control server URL (e.g., a Headscale instance, https://example.com).','Clair'),
+        _('Leave blank for default Tailscale control plane.','Clair'),
+        _('Optional: Specify an authentication key for the custom control server. Leave blank if not required.','Clair'),
+        _('If you are using custom login server but not providing an Auth Key, will redirect to the login page without pre-filling the key.','Clair'),
+        _('Click to get a login URL for this device.','Clair'),
+        _('If the timeout is displayed, you can refresh the page and click Login again.','Clair'),
+        _('Click to Log out account on this device.','Clair'),
+        _('Disconnect from Tailscale and expire current node key.','Clair')
+    ];
     function localizeAccount(settings) {
+        const translations = new Map(accountHints((source,context) => [source,_(source,context)]));
         for (const hint of settings.querySelectorAll('[data-tab="account"] .cbi-value-description')) {
             for (const node of hint.childNodes) {
                 if (node.nodeType !== Node.TEXT_NODE) continue;
-                const copy = accountHints.get(node.data.trim());
-                if (copy && copy!==node.data.trim()) node.data = copy;
+                const text = node.data.trim(), copy = translations.get(text);
+                if (copy && copy!==text) node.data = copy;
             }
         }
     }
@@ -166,7 +149,17 @@
                 event.stopPropagation();
                 target.click();
                 target.focus({preventScroll:true});
-                tabs.scrollIntoView({block:'start',inline:'nearest'});
+                // These are jump links above the device list. If the selected
+                // setting is already readable, leave the viewport alone.
+                const first = settings.querySelector('[data-tab-active="true"] .cbi-value:not(.hidden,[hidden])');
+                const top = document.getElementById('cl-bar')?.getBoundingClientRect().bottom || 0;
+                const bottom = document.querySelector('#view > .cbi-page-actions')?.getBoundingClientRect().top || innerHeight;
+                const bounds = tabs.getBoundingClientRect();
+                const end = Math.max(bounds.bottom, first?.getBoundingClientRect().bottom || 0);
+                if (bounds.top < top || end > Math.min(innerHeight,bottom)) {
+                    const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+                    tabs.scrollIntoView({block:'start',inline:'nearest',behavior});
+                }
             });
             shortcuts.addEventListener('focusin',e => { nav.focused = e.target; });
             shortcuts.addEventListener('focusout',e => queueMicrotask(() => {
@@ -199,8 +192,11 @@
                 state.rows[1].cells.length === 6) {
             state.classList.add('cl-tail-summary');
             const [names, values] = state.rows;
-            for (const cell of names.cells) cell.setAttribute('role','columnheader');
-            captions(names.cells, values);
+            for (const cell of names.cells) {
+                cell.setAttribute('role','columnheader');
+                const label = cell.textContent.trim();
+                if (label) values.cells[cell.cellIndex].dataset.clColumn = label;
+            }
             separateAddresses(values.cells[3]);
             separateAddresses(values.cells[4]);
         }
@@ -211,7 +207,6 @@
         for (const row of devices.rows) {
             if (row === labels || row.cells.length !== 8) continue;
             row.classList.add('cl-tail-peer');
-            captions(labels.cells, row);
             const state = row.cells[0].querySelector('span[title]');
             if (state?.title && /^[●○]$/.test(state.textContent.trim())) {
                 state.classList.add('cl-tail-state');
@@ -286,7 +281,6 @@
         }
         for (const row of table.rows) {
             if (row === header || row.cells.length !== 5) continue;
-            captions(header.cells,row);
             row.classList.add('cl-package');
         }
     }
@@ -314,14 +308,16 @@
         const target=e.target;
         if(!target.matches('select.cl-pkg-order')||target.value==='')return;
         const table=target.parentElement.querySelector('#packages');
-        const th=table?.querySelector('tr.cbi-section-table-titles')?.cells[Number(target.value)];
+        const headings=()=>table?.querySelector('tr.cbi-section-table-titles')?.cells;
+        const th=headings()?.[target.value];
         if(!th?.matches('th[data-sortable-row]'))return;
         target.selectedIndex=0;
         th.click();
         requestAnimationFrame(()=>{
-            for(const h of table.querySelectorAll('th[data-sortable-row]')){
-                const opt=Array.from(target.options).find(o=>o.value===String(h.cellIndex));
-                if(!opt)continue;
+            const cells=headings();
+            for(const opt of target.options){
+                const h=cells?.[opt.value];
+                if(!h?.matches('th[data-sortable-row]'))continue;
                 const order=h.getAttribute('data-sort-direction');
                 opt.textContent=h.textContent.trim()+(order==='desc'?' ↓':order==='asc'?' ↑':'');
             }

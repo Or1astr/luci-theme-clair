@@ -216,7 +216,7 @@
 }
 @media(max-width:540px){
     #maincontent .oc .select-popup-tab {padding:.86rem}
-    #maincontent .oc .select-popup-status-bar {flex-direction:column;align-items:stretch;gap:.45rem}
+    #maincontent .oc .select-popup-status-bar {flex-direction:column;align-items:stretch;gap:.3rem}
     #maincontent .oc :is(.select-popup-status,.select-popup-tip) {text-align:start;max-width:100%;width:100%;margin:0}
     #maincontent .oc #tab-header ul.oc-tabmenu svg {display:none}
     #maincontent .oc .select-popup-footer#select-popup-footer > :is(.form-select-wrapper,[onclick*="backup_file"]) {grid-column:1/-1}
@@ -269,7 +269,6 @@
 #maincontent .oc #logo_btn .mihomo-link {font-size:.86rem}
 #maincontent .oc .core-main-controls:has(#restart_core) {row-gap:.68rem}
 @media(max-width:540px){
-    #maincontent .oc .select-popup-status-bar {gap:.3rem}
     #maincontent .oc .select-popup-status-bar > :is(.select-popup-tip,.select-popup-status) {
         display:block; flex:auto; width:100%; max-width:none; text-align:start; white-space:normal;
     }

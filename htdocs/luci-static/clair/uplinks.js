@@ -51,32 +51,19 @@
         value.replaceChildren(nodes);
     }
 
-    function glyph(chart) {
+    function chartSymbol() {
         const ns = 'http://www.w3.org/2000/svg';
         const icon = document.createElementNS(ns, 'svg');
         icon.setAttribute('viewBox', '0 0 32 32');
-        icon.setAttribute('class', chart ? 'cl-up-chart' : 'cl-up-tunnel');
+        icon.setAttribute('class', 'cl-up-chart');
         icon.setAttribute('aria-hidden', 'true');
         icon.setAttribute('focusable', 'false');
-        const draw = (d, width, opacity = 1) => {
-            const path = document.createElementNS(ns, 'path');
-            for (const [name, value] of Object.entries({
-                d, stroke: width ? 'currentColor' : 'none', 'stroke-width': width,
-                'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-                fill: width ? 'none' : 'currentColor', opacity
-            })) path.setAttribute(name, value);
-            icon.append(path);
-        };
-        if (chart) {
-            draw('M6 25V15M16 25V6M26 25V11', 4);
-        } else {
-            // A tunnel in profile. The route travels through two aligned
-            // openings, leaving the long edge legible at small sizes.
-            draw('M8.5 5.3h13.3c-7.9 1.6-7.9 19.8 0 21.4H8.5c-7.9 0-7.9-21.4 0-21.4Z', 0, .16);
-            draw('M3 11.9c.8-4.3 2.9-6.6 5.5-6.6h13M3 20.1c.8 4.3 2.9 6.6 5.5 6.6h13', 2);
-            draw('M27.5 10.2C25 2 16.2 3.5 16.2 16s8.8 14 11.3 5.8', 2.15);
-            draw('M2 16h27m-4.4-4.3 4.4 4.3-4.4 4.3', 2.45);
-        }
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', 'M6 25V15M16 25V6M26 25V11');
+        path.setAttribute('stroke', 'currentColor');
+        path.setAttribute('stroke-width', '4');
+        path.setAttribute('stroke-linecap', 'round');
+        icon.append(path);
         return icon;
     }
 
@@ -141,7 +128,7 @@
         const details = part('details', 'cl-up-stat');
         const summary = document.createElement('summary');
         label.textContent = label.textContent.trim().replace(/[:：]$/, '');
-        summary.append(glyph(true), label);
+        summary.append(chartSymbol(), label);
         // Reuse the actual packet list instead of copying its last values.
         tip.classList.remove('cbi-tooltip');
         tip.classList.add('cl-up-packets');
@@ -159,6 +146,7 @@
         const type = part('span', 'cl-up-kind');
         type.textContent = match[1];
         const name = part('span', 'cl-up-interface');
+        name.dir = 'ltr';
         name.textContent = match[2] || match[3];
         value.replaceChildren(type, ' ', name);
     }
@@ -181,10 +169,7 @@
             [...main.children].some(child => !child.matches('span.nowrap,br')) ||
             [...badge.children].some(child => !child.matches('img,span'))) return;
         const picture = badge.querySelector(':scope > img');
-        const source = picture?.dataset.pvSrc || picture?.getAttribute('src') || '';
-        if (picture && /\/tunnel(?:_disabled)?\.svg(?:[?#].*)?$/.test(source)) {
-            heading.prepend(glyph(false));
-        } else if (picture) {
+        if (picture) {
             picture.alt = '';
             heading.prepend(picture);
         }
@@ -204,6 +189,9 @@
         if (protocol) heading.append(protocol);
         if (device) {
             deviceName(device);
+            const id = device.querySelector('.cl-up-interface')?.textContent || '';
+            if (picture && (/^pppoe[-._0-9]/i.test(id) || /pppoe/i.test(protocol?.textContent)))
+                picture.dataset.clDevice = 'pppoe';
             heading.append(device);
         }
         if (address) address.classList.add('cl-up-primary');
@@ -226,13 +214,15 @@
             }
             block.append(servers);
         }
+        const footer = part('div', 'cl-up-footer');
         if (time.length) {
             const times = part('div', 'cl-up-times');
             times.append(...time);
-            block.append(times);
+            footer.append(times);
         }
-        if (stats) block.append(statistics(stats, key));
+        if (stats) footer.append(statistics(stats, key));
         body.replaceChildren(block);
+        if (footer.childElementCount) box.append(footer);
         box.classList.add('cl-uplink');
     }
 

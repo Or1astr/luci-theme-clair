@@ -167,8 +167,7 @@ body[data-route="admin-services-tailscale"] #cbi-tailscale {
     }
     #cbi-tailscale .cl-tail-devices .cl-tail-peer {
         display:grid; min-width:0; align-items:start; align-content:start; padding:1.02rem 0;
-        grid-template-columns:repeat(2,minmax(0,1fr)) minmax(3.8rem,max-content);
-        gap:.3rem .53rem; border-top:1px solid var(--line);
+        row-gap:.3rem; border-top:1px solid var(--line);
     }
     #cbi-tailscale .cl-tail-devices .cl-tail-peer:first-of-type,
     #cbi-tailscale .cl-tail-devices .cbi-table-header + .cl-tail-peer { border-top:0; }
@@ -176,10 +175,12 @@ body[data-route="admin-services-tailscale"] #cbi-tailscale {
         display:block; padding:0 !important; border:none; text-align:start !important; font-size:.9rem;
     }
     #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer td:first-child {
-        grid-area:1/3; text-align:end !important; align-self:start;
+        grid-area:1/3; text-align:end !important;
     }
     #cbi-tailscale .cl-tail-peer td:nth-child(2) { grid-area:1/1/2/3; }
-    #cbi-tailscale .cl-tail-peer td:nth-child(2) strong { font-size:1.075rem; letter-spacing:-.016em; font-weight:615; }
+    #cbi-tailscale #service_status_display .cl-tail-peer td:nth-child(2) strong {
+        font-size:1.075rem; letter-spacing:-.016em; font-weight:615; overflow-wrap:anywhere; text-wrap:balance;
+    }
     #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer td:nth-child(3) {
         grid-area:2/1/3/-1; font-size:.885rem; line-height:1.55;
     }
@@ -188,14 +189,13 @@ body[data-route="admin-services-tailscale"] #cbi-tailscale {
         grid-area:3/2/4/-1; color:var(--tail-ink); text-align:end !important;
     }
     #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer td:nth-child(n+6) {
-        grid-row:4; padding-top:.6rem !important; font-size:.836rem; line-height:1.5;
+        grid-row:4; padding-top:.6rem !important; line-height:1.5;
     }
     #cbi-tailscale .cl-tail-peer td:is(:nth-child(6),:nth-child(7))::before {
-        color:var(--accent); margin-inline-end:.26rem; font-weight:580; font-size:.974rem;
+        color:var(--accent); font-weight:580; font-size:.974rem;
     }
     #cbi-tailscale .cl-tail-peer td:nth-child(6)::before { content:"↓"; }
     #cbi-tailscale .cl-tail-peer td:nth-child(7)::before { content:"↑"; }
-    #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer td:last-child { text-align:end !important; max-width:7.1rem; }
     /* A bracketed direct endpoint should get as much room as a Tailnet
      * address and keep its port on the last line. Short routes stay compact. */
     #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-v6 td:nth-child(4) {
@@ -206,9 +206,6 @@ body[data-route="admin-services-tailscale"] #cbi-tailscale {
     }
     #cbi-tailscale #service_status_display .cl-tail-devices .cl-tail-peer.cl-tail-v6 td:nth-child(n+6) {
         grid-row:5;
-    }
-    #cbi-tailscale #service_status_display .cl-tail-peer td:nth-child(2) strong {
-        overflow-wrap:anywhere; text-wrap:balance;
     }
 }
 @container tailnet (max-width:48rem) {

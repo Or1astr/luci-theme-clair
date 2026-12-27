@@ -10,6 +10,7 @@
     const label = el => el?.textContent.trim() || '';
     const normalized = s => s.replace(/[\s·\-–—:：]/g,'').toLowerCase();
     const seen = new WeakSet();
+    const tableRoles = {THEAD:'rowgroup',TBODY:'rowgroup',TR:'row',TH:'columnheader',TD:'cell'};
     function observe(root, update, attributes) {
         if (!root || seen.has(root)) return;
         seen.add(root);
@@ -37,6 +38,15 @@
         titles(title,null,'custom');
         field.parentElement.classList.add('cl-fw-code');
         if (!field.hasAttribute('aria-label')) field.setAttribute('aria-label',label(title));
+    }
+
+    function disclosure(className, title) {
+        const details = document.createElement('details');
+        details.className = className;
+        const summary = document.createElement('summary');
+        summary.textContent = title;
+        details.append(summary);
+        return details;
     }
 
     function softBreaks(node,pattern) {
@@ -126,7 +136,7 @@
         // Restore table roles for accessibility engines which infer semantics
         // from CSS display. Sorting still dispatches on the native th elements.
         for (const el of all(table,'thead:not([role]),tbody:not([role]),tr:not([role]),th:not([role]),td:not([role])')) {
-            el.setAttribute('role',({THEAD:'rowgroup',TBODY:'rowgroup',TR:'row',TH:'columnheader',TD:'cell'})[el.tagName]);
+            el.setAttribute('role',tableRoles[el.tagName]);
         }
         const headings = one(table,'thead tr.cbi-section-table-titles:not(.cbi-section-table-filter)');
         for (const input of all(table,'thead input.cbi-section-filter:not([aria-label])')) {
@@ -139,26 +149,19 @@
         }
         const description = one(map,':scope > .cbi-map-descr');
         if (description && label(description) && !one(section,':scope > .cl-fw-info')) {
-            const help = document.createElement('details');
-            help.className = 'cl-disclosure cl-help cl-fw-info';
+            const help = disclosure('cl-disclosure cl-help cl-fw-info','i');
             help.dataset.clPopup = '';
-            const button = document.createElement('summary');
-            button.textContent = 'i';
-            button.setAttribute('aria-label',label(h2) + ' · ' + _('Help', 'Clair'));
-            help.append(button,description);
+            help.firstElementChild.setAttribute('aria-label',label(h2) + ' · ' + _('Help', 'Clair'));
+            help.append(description);
             table.before(help);
         }
         if (one(table,'thead th[data-sortable-row]') && !one(section,':scope > .cl-fw-sort')) {
             // Reveal the real headings rather than reimplementing sort.
-            const sort = document.createElement('details');
-            sort.className = 'cl-fw-sort';
-            const button = document.createElement('summary');
-            button.textContent = _('Sort', 'Clair');
+            const sort = disclosure('cl-fw-sort',_('Sort', 'Clair'));
             if (headings) {
                 if (!headings.id) headings.id = section.id + '-sort';
-                button.setAttribute('aria-controls',headings.id);
+                sort.firstElementChild.setAttribute('aria-controls',headings.id);
             }
-            sort.append(button);
             table.before(sort);
         }
         for (const row of rows) decorateRow(row);
@@ -209,12 +212,9 @@
             groups(fields,type);
             const match = one(fields,'[data-name="match"] .cbi-value-field > .cbi-value-description');
             if (match && one(match,'code') && !one(match,'input,button,select,textarea')) {
-                const syntax = document.createElement('details');
-                syntax.className = 'cl-fw-syntax';
-                const heading = document.createElement('summary');
-                heading.textContent = _('Syntax', 'Clair');
+                const syntax = disclosure('cl-fw-syntax',_('Syntax', 'Clair'));
                 match.before(syntax);
-                syntax.append(heading,match);
+                syntax.append(match);
             }
         }
     }

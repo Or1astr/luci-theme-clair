@@ -98,3 +98,16 @@
     font-size:clamp(.82rem,12.45cqi,1.03rem);
     line-height:1.44; min-height:1.44em; white-space:normal; overflow-wrap:normal;
 }
+
+/* The AP runtime and the two transfer directions should never chase the
+ * preceding counter. The digits and suffix inside each column stay together. */
+#view .apm-page .apm-metrics {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:.75rem;
+}
+#view .apm-page .apm-system {flex-wrap:wrap;row-gap:.3em}
+#view .apm-page .apm-system > span:last-child {margin-inline-start:auto}
+#view .ns-root .ns-values {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.72rem;min-width:0;
+}
+#view .ns-root .ns-values > :is(.ns-down,.ns-up) {min-width:0;align-items:start}
+#view .ns-root .ns-values strong {white-space:nowrap}

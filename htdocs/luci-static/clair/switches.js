@@ -14,10 +14,8 @@
     function controlFor(target) {
         // A multiselect owns each option. Its checkbox is only an indicator.
         if (!(target instanceof Element) || target.closest('.cbi-dropdown li > form')) return null;
-        if (target.matches(selector)) return target;
-        if (target.matches('.cbi-checkbox label:empty') && target.control?.matches(selector))
-            return target.control;
-        return null;
+        const input = target.matches('.cbi-checkbox label:empty') ? target.control : target;
+        return input?.matches(selector) ? input : null;
     }
 
     function clear(cancelClick) {
@@ -36,10 +34,7 @@
 
     document.addEventListener('pointerdown', e => {
         consumed = null;
-        if (gesture) {
-            clear(true);
-            return;
-        }
+        if (gesture) return clear(true);
         if (forced.matches || !e.isPrimary || e.button !== 0 || e.defaultPrevented) return;
         const input = controlFor(e.target);
         if (!input || input.matches(locked)) return;
@@ -64,9 +59,7 @@
             // Give a diagonal or vertical pan to the scroll container.
             if (Math.abs(dx) <= dy * 1.15) return clear(true);
             g.sliding = true;
-            if (g.input.setPointerCapture) {
-                try { g.input.setPointerCapture(g.id); } catch (_) { /* pointer already ended */ }
-            }
+            try { g.input.setPointerCapture?.(g.id); } catch (_) { /* pointer already ended */ }
             g.input.setAttribute('data-cl-sliding', '');
         }
         // The thumb has roughly 36% of the track width to travel in each size.

@@ -121,7 +121,10 @@ async function verify(engine){
      await visit('firewall');
      for(const zone of ['cfg001','cfg002']){
        await click('#cbi-firewall-'+zone+' button.cbi-button-edit');
-       await q('#modal_overlay .modal .cbi-value').waitFor();
+       // LuCI leaves the previous zone in the overlay during its fade-out.
+       // Wait for this zone before sending Escape to the native dialog.
+       await q('body.modal-overlay-active #modal_overlay .modal [data-section-id="'+zone+'"] .cbi-value').waitFor();
+       if(!files)assert(await q('#modal_overlay').evaluate(el=>el.contains(document.activeElement)),zone+' dialog lost focus');
        await p.keyboard.press('Escape');await p.waitForSelector('body.modal-overlay-active',{state:'detached'});
      }
      assert.deepEqual(errors,[]);console.log('PASS',prefix);

@@ -74,6 +74,18 @@
         for(const row of rows)block.append(row);
         section.append(block);
     }
+    const compactSystem=matchMedia('(max-width: 430px)');
+    function placeSystemHelp(){
+        const section=one('#cbi-system-system'), bar=one('#cl-bar #indicators');
+        const tabs=section && one(':scope > .cbi-tabmenu',section);
+        const local=section && one(':scope > .cl-help',section);
+        const moved=bar && one(':scope > .cl-help',bar);
+        if(!tabs||local)moved?.remove();
+        if(!tabs||!bar)return;
+        if(compactSystem.matches && local)bar.append(local);
+        else if(!compactSystem.matches && !local && moved)tabs.before(moved);
+    }
+    compactSystem.addEventListener?.('change',placeSystemHelp);
     function refineSystem(map){
         const section=one('#cbi-system-system',map);
         if(!section)return;
@@ -84,6 +96,7 @@
         if(description && !one(':scope > .cl-help',section)){
             const info=disclosure(heading?.textContent||_('Help', 'Clair'),'cl-help',description,'i');
             tabs.before(info);
+            placeSystemHelp();
         }
         const rules={
             general:[
@@ -241,6 +254,7 @@
     function prepare(){
         const view=one('#view');
         if(!view)return;
+        if(!one('#cbi-system-system',view))one('#cl-bar #indicators > .cl-help')?.remove();
         for(const map of many(':scope > .cbi-map',view))setupForm(map);
         if(!observed.has(view)){
             observed.add(view);

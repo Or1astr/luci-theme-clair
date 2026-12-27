@@ -21,15 +21,38 @@ body.cl-app:has(#view > #cbi-system) { --content:60rem; }
 body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
 #view > .cbi-page-actions,#maincontent > .cbi-page-actions,#maincontent > form > .cbi-page-actions {
     display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center;
-    width:100%; position:relative; inset:auto; z-index:10;
+    width:100%; max-width:100%; position:relative; z-index:10;
     margin: .3rem auto 0; padding:.6rem 0 max(.65rem,env(safe-area-inset-bottom)); gap:.56rem;
     border-radius:0; box-shadow:none; background:transparent;
-    -webkit-backdrop-filter:none; backdrop-filter:none;
 }
 #maincontent .cbi-page-actions:empty { display:none; }
 #maincontent .cbi-page-actions:has([open]) { z-index:850; }
 #maincontent .cbi-page-actions > .cbi-button {
-    min-height:2.65rem; border-radius:100px; padding-inline:1.25rem; font-weight:530; font-size:.945rem;
+    min-height:44px; border-radius:var(--cl-command-radius); padding-inline:1.25rem; font-weight:530; font-size:.945rem;
+}
+/* Form commands have a single contour, including the optional menu hit area.
+ * Do not clip the menu itself or change the native ComboButton handlers. */
+#maincontent .cbi-page-actions > .cbi-button-apply,
+#maincontent .cbi-page-actions > .cbi-button-save:only-child,
+#modal_overlay .modal .button-row > :is(.cbi-button-apply,.cbi-button-save,.cbi-button-positive.important) {
+    --btn-bg:transparent; --btn-fg:var(--cl-command-ink);
+    color:var(--cl-command-ink); background:var(--cl-command-bg);
+    box-shadow:var(--cl-command-shadow); font-weight:580; border-radius:var(--cl-command-radius);
+}
+#maincontent .cbi-page-actions > .cbi-button-apply:not([disabled]):is(:hover,[open]),
+#modal_overlay .modal .button-row > :is(.cbi-button-apply,.cbi-button-save):not([disabled]):hover {
+    background-color:color-mix(in srgb,var(--accent) 7%,transparent);
+}
+:is(#maincontent,#modal_overlay) :is(.cbi-page-actions,.button-row) > .cbi-dropdown.cbi-button > .open {
+    min-width:44px; border:0; position:relative;
+    border-start-end-radius:inherit; border-end-end-radius:inherit;
+}
+:is(#maincontent,#modal_overlay) :is(.cbi-page-actions,.button-row) > .cbi-dropdown.cbi-button > .open::before {
+    content:""; position:absolute; inset-block:25%; inset-inline-start:0; width:1px;
+    background:currentColor; opacity:.24;
+}
+:is(#maincontent,#modal_overlay) :is(.cbi-page-actions,.button-row) > .cbi-dropdown.cbi-button > .open:hover {
+    background:color-mix(in srgb,currentColor 7%,transparent);
 }
 #maincontent .cbi-page-actions > .cbi-dropdown { padding-inline:0; }
 #maincontent .cbi-page-actions > .cbi-button-save:not(:only-child) {
@@ -40,7 +63,6 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
     background:transparent; box-shadow:inset 0 0 0 1px var(--line);
 }
 #maincontent .cbi-page-actions > .cbi-button-reset:hover { background:var(--fill); }
-#maincontent .cbi-page-actions > .cbi-dropdown .open { min-width:2.65rem; }
 #maincontent .cbi-page-actions > .cbi-dropdown > ul:not(.dropdown) { padding-inline:1.12rem; }
 #maincontent .cbi-page-actions > .cbi-dropdown > ul.dropdown { min-width:12.5rem; }
 #maincontent .cbi-page-actions > .cbi-dropdown > ul.dropdown[style*="left:"] { min-width:0; }
@@ -78,7 +100,6 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
 @media (max-width:850px),(pointer:coarse) {
     #maincontent .cbi-page-actions > .cbi-button, #maincontent .cbi-page-actions > .cbi-dropdown .open,
     #modal_overlay > .modal.uci-dialog .button-row > .btn { min-height:44px; }
-    #maincontent .cbi-page-actions > .cbi-dropdown .open { min-width:44px; }
     #maincontent .cbi-page-actions > .cbi-button:not(.cbi-dropdown) { padding-inline:1.08rem; }
     #modal_overlay > .modal.uci-dialog .button-row:has(.cbi-button-reset):has(.cbi-dropdown) > button:first-child:not(.cbi-button-reset) { width:44px; height:44px; top:var(--alert-inset); }
     #maincontent .cbi-page-actions > .cbi-dropdown > ul:not(.dropdown) { padding-inline:.97rem; }
@@ -101,10 +122,11 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
 /* Settings. The data remains inside its native tab. */
 #view #cbi-system-system.cl-system-layout {
     position:relative; container:system-form / inline-size; margin-block:0 .85rem;
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1.24rem .5rem;
 }
 .cl-system-layout > h3 { display:none; }
 #view #cbi-system-system.cl-system-layout > .cbi-tabmenu {
-    margin:0 0 1.35rem; max-width:calc(100% - 3.3rem); background:var(--cl-tab-well);
+    grid-area:1/1; position:relative; max-width:100%; margin:0; background:var(--cl-tab-well);
 }
 #view #cbi-system-system.cl-system-layout > .cbi-section-node {
     border:0; background:transparent; box-shadow:none; padding:0; margin:0;
@@ -128,7 +150,6 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
     border-radius:1.45rem; background:var(--cover); box-shadow:var(--popup-shade);
     -webkit-backdrop-filter:blur(27px) saturate(140%); backdrop-filter:blur(27px) saturate(140%);
 }
-#cbi-system-system .cl-help { position:absolute; inset-inline-end:0; top:0; }
 .cl-help > summary { width:2.55rem; font:620 1.16rem/1.2 ui-rounded,system-ui; color:var(--cl-section-ink); }
 .cl-help > .cbi-map-descr { padding:1rem 1.2rem; color:var(--text); }
 .cl-sync > summary { gap:.66rem; padding:.4rem 1.2rem; }
@@ -206,10 +227,10 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
 }
 #view .cl-system-layout .cl-form-group :is(input.cbi-input-text,textarea,select,.cbi-dynlist) {
     width:100%; --field-w:100%; max-width:none; background-color:var(--cl-new-field); font-size:.96rem;
-    border-radius:.88rem; min-height:2.62rem; padding-inline:.85rem;
+    border-radius:var(--cl-control-radius); min-height:2.62rem; padding-inline:.85rem;
 }
 #view .cl-system-layout .cl-form-group :is(select:not([multiple])) {
-    border:1px solid var(--line); border-radius:.88rem; appearance:none;
+    border:1px solid var(--line); border-radius:var(--cl-control-radius); appearance:none;
     background:var(--cl-new-field) var(--select-mark) no-repeat right .78rem center/1.16rem;
     padding-inline-end:2.2rem; text-align:start; text-align-last:start; line-height:1.24;
 }
@@ -276,7 +297,6 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
 #cl-workspace:has(#view > #cbi-dhcp) { --content:68rem; }
 #cl-workspace #maincontent.container:has(#view > #cbi-system),
 #cl-workspace #maincontent.container:has(#view > #cbi-dhcp) { max-width:var(--content); }
-#view #cbi-system-system.cl-system-layout > .cbi-tabmenu { position:relative; }
 #view .cl-system-layout .cl-servers .cbi-value-field > .cbi-dynlist[data-idref] {
     display:flex; flex-flow:column nowrap; row-gap:.5rem; padding:0; background:transparent;
 }
@@ -286,14 +306,20 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
 #view .cl-system-layout .cl-time-band .cl-clock-face { min-width:0; }
 #view .cl-system-layout .cl-sync > summary { background:color-mix(in srgb,var(--surface) 84%,transparent); }
 #view .cl-system-layout .cl-form-group .cbi-value-field > div[data-idref].cbi-dropdown { display:inline-flex; }
-#view #cbi-system-system.cl-system-layout {
-    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:1.24rem .5rem;
-}
-#view #cbi-system-system.cl-system-layout > .cbi-tabmenu { grid-area:1/1; max-width:100%; margin:0; }
-#view #cbi-system-system.cl-system-layout > .cl-help { grid-area:1/2; position:relative; inset:auto; margin:0; float:none; }
+#view #cbi-system-system.cl-system-layout > .cl-help { grid-area:1/2; margin:0; }
 #view #cbi-system-system.cl-system-layout > .cbi-section-node { grid-area:2/1/3/-1; }
+@media (max-width:430px) {
+    #cl-bar #indicators > .cl-help { order:2; flex:none; }
+    #cl-bar #indicators > .cl-help > summary { color:var(--text); box-shadow:0 1px 4px rgb(12 24 40 / 6%); }
+    #cl-bar .cl-help > .cbi-map-descr { text-align:start; max-height:60dvh; overflow:auto; }
+    #view #cbi-system-system.cl-system-layout:not(:has(> .cl-help)) > .cbi-tabmenu {
+        grid-column:1/-1; width:100%;
+    }
+    .cl-system-layout .cbi-tabmenu > li { flex:1 0 auto; }
+    .cl-system-layout .cbi-tabmenu > li > a { width:100%; justify-content:center; min-width:44px; }
+}
 @container system-form (max-width:21.5rem) {
-    .cl-system-layout:lang(zh) .cbi-tabmenu > li > a { padding-inline:.245rem; font-size:.835rem; }
+    .cl-system-layout:lang(zh) .cbi-tabmenu > li > a { padding-inline:.35rem; font-size:.85rem; }
 }
 @container system-form (max-width:25rem) {
     #view .cl-system-layout .cl-servers > .cbi-value { padding-block:.7rem; }
@@ -358,7 +384,6 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
 .cl-topic-results button:is(:hover,:focus-visible) { background:var(--tint); outline-offset:-2px; }
 #view .cl-topic-layout .cl-located { background:var(--tint); border-radius:.8rem; }
 #view .cl-field-help { margin:.45rem 0; font-size:.875rem; text-align:start; color:var(--secondary); }
-#view .cl-field-help > summary { display:list-item; width:fit-content; cursor:pointer; color:var(--accent); font-weight:500; padding:.25rem 0; }
 #view .cl-field-help > :is(.cbi-value-description,.cbi-section-descr) { display:block; margin:.38rem 0 .6rem; line-height:1.65; font-size:.88rem; }
 @media (min-width:761px) and (max-width:1100px) {
     #view .cl-topic-layout { grid-template-columns:10.4rem minmax(0,1fr); gap:.84rem; }
@@ -430,7 +455,7 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
     background:var(--cl-time-cast); padding:1rem var(--inset);
 }
 #view #cbi-ap_monitor .cbi-section-table-row .cbi-section-actions > div { display:flex; justify-content:flex-end; gap:1rem; }
-#view #cbi-ap_monitor .cbi-section-table-row .cbi-section-actions .btn { border-radius:999px; min-width:3.98rem; background:var(--surface); }
+#view #cbi-ap_monitor .cbi-section-table-row .cbi-section-actions .btn { border-radius:var(--cl-control-radius); min-width:3.98rem; background:var(--surface); }
 #view #cbi-ap_monitor .cbi-section-table-row .cbi-section-actions .cbi-button-remove { background:transparent; }
 #view #cbi-ap_monitor .cbi-section-table-row .cbi-section-actions .cbi-button-remove:hover { background:var(--danger-fill); }
 @media (max-width:850px),(pointer:coarse) {
@@ -467,10 +492,12 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
     #view .cl-form-group { outline:1px solid ButtonText; }
 }
 
-
 #view #cbi-dhcp [data-name="__status__"] { max-width:100%; }
 #view #cbi-dhcp #cbi-dhcp-host > .cl-section-actions { position:sticky; inset-inline-start:0; }
-#view .cl-field-help > summary { display:inline-flex; align-items:center; gap:.55rem; min-height:2.1rem; list-style:none; }
+#view .cl-field-help > summary {
+    display:inline-flex; align-items:center; gap:.55rem; min-height:2.1rem; list-style:none;
+    width:fit-content; cursor:pointer; color:var(--accent); font-weight:500; padding:.25rem 0;
+}
 #view .cl-field-help > summary::-webkit-details-marker { display:none; }
 #view .cl-field-help > summary::before { content:""; width:.38rem; height:.38rem; border:solid currentColor; border-width:0 1.65px 1.65px 0; transform:rotate(-45deg); }
 #view .cl-field-help[open] > summary::before { transform:rotate(45deg); }
@@ -482,4 +509,31 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
     #view #cbi-ap_monitor-roaming .cbi-value { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.45rem .6rem; }
     #view #cbi-ap_monitor-roaming .cbi-value-field { display:contents; }
     #view #cbi-ap_monitor-roaming .cbi-value-description { grid-column:1/-1; color:var(--cl-section-ink); }
+}
+
+/* Reboot stays a single LuCI command. Keep the unsaved-changes warning
+ * before the command in reading order and visible on every screen size. */
+body[data-route="admin-system-reboot"] #view:has(> .cbi-button-action.important) {
+    display:flex; align-items:center; flex-wrap:wrap; gap:1rem;
+    padding:clamp(1rem,2vw,1.35rem); max-width:44rem;
+    background:var(--soft); border-radius:var(--cl-panel-radius);
+}
+body[data-route="admin-system-reboot"] #view > p:not(.alert-message) {
+    display:flex; align-items:center; gap:.82rem; flex:1 1 12rem; margin:0;
+    font-size:1rem; line-height:1.45; font-weight:510;
+}
+body[data-route="admin-system-reboot"] #view > p:not(.alert-message)::before {
+    content:""; background:var(--secondary); width:1.75rem; height:1.75rem; flex:none;
+    --mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.8 8a8.75 8.75 0 1 1-8.1-4.75H14M11 1l3 2.25-2.6 3.25'/%3E%3C/svg%3E");
+    -webkit-mask:var(--mark) center/contain no-repeat; mask:var(--mark) center/contain no-repeat;
+}
+body[data-route="admin-system-reboot"] #view > .alert-message { flex-basis:100%; margin:0; }
+body[data-route="admin-system-reboot"] #view > hr:has(+ .cbi-button-action.important) { display:none; }
+body[data-route="admin-system-reboot"] #view > .cbi-button-action.important {
+    --btn-bg:var(--danger-fill); --btn-fg:var(--danger);
+    flex:none; min-height:44px; margin-inline-start:auto; padding-inline:1.26rem;
+    border-radius:var(--cl-command-radius); font-size:.95rem; font-weight:550; box-shadow:none;
+}
+@media (max-width:480px) {
+    body[data-route="admin-system-reboot"] #view > .cbi-button-action.important { width:100%; }
 }

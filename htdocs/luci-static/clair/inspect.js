@@ -58,16 +58,10 @@
             const input = one(box, '#' + id);
             if (!input) return;
             const row = el('div','ci-field');
-            const label = input.previousElementSibling;
-            if (label?.tagName === 'LABEL') {
-                label.htmlFor = id;
-                row.append(label);
-            } else {
-                const caption = el('label', '', name);
-                caption.htmlFor = id;
-                row.append(caption);
-            }
-            row.append(input);
+            const previous = input.previousElementSibling;
+            const label = previous?.tagName === 'LABEL' ? previous : el('label', '', name);
+            label.htmlFor = id;
+            row.append(label,input);
             if (id === 'logFromTime') {
                 const end = one(box, '#logToTime');
                 if (end) {
@@ -217,12 +211,13 @@
         }
     }
 
-    function sortControl(table) {
+    function sortControl(table, subject) {
         const columns = all(table, '.table-titles th');
         if (!columns.some(th => th.hasAttribute('data-sortable-row'))) return null;
         const sort = el('select','ci-sort');
-        sort.setAttribute('aria-label',_('Sort', 'Clair'));
-        const first = el('option','',_('Sort', 'Clair'));
+        const title = _('Sort', 'Clair');
+        sort.setAttribute('aria-label',subject ? subject + ' · ' + title : title);
+        const first = el('option','',title);
         first.disabled = true;
         first.selected = true;
         sort.append(first);
@@ -246,19 +241,15 @@
         h.append(toggle);
         h.before(section);
         section.append(h);
-        const sort = sortControl(table);
-        if (sort) {
-            sort.setAttribute('aria-label',name + ' · ' + _('Sort', 'Clair'));
-            section.append(sort);
-        }
+        const sort = sortControl(table,name);
+        if (sort) section.append(sort);
     }
     function prepareTable(table, kind) {
-        let list = table.parentElement;
-        if (list.classList.contains('ci-list')) return;
+        if (table.parentElement.classList.contains('ci-list')) return;
         const headers = all(table, '.table-titles th');
         const columns = headers.length;
         if (kind === 'routes') heading(table);
-        list = el('div','ci-list');
+        const list = el('div','ci-list');
         table.before(list);
         list.append(table);
         const empty = el('p','ci-empty',_('No matching entries', 'Clair'));
@@ -283,22 +274,21 @@
     function paintRows(table) {
         const type = table.dataset.ciType;
         if (!type) return;
+        const command = type === 'process';
+        const columns = {process:6, neighbor:4, route:7, rule:11}[type];
+        const label = command ? _('Process actions', 'Clair') : _('Details', 'Clair');
         for (const row of table.rows) {
-            if (row.classList.contains('table-titles') || row.classList.contains('placeholder') ||
+            if (row.cells.length !== columns || row.classList.contains('table-titles') || row.classList.contains('placeholder') ||
                 one(row,'.ci-more')) continue;
-            const cells = Array.from(row.cells);
-            const command = type === 'process';
-            const columns = {process:6, neighbor:4, route:7, rule:11};
-            if (cells.length !== columns[type]) continue;
+            const cells = row.cells;
             const target = command ? cells[5] : cells[1];
+            if (command && !target.classList.contains('cbi-section-actions')) continue;
             const key = command ? 'PID ' + cells[0].textContent.trim() : cells[1].textContent.trim();
-            const label = command ? _('Process actions', 'Clair') : _('Details', 'Clair');
             const more = button('row',label + ' · ' + key,'ci-more');
             more.setAttribute('aria-expanded','false');
             if (command) {
                 // Leave LuCI's button group untouched. Only its disclosure
                 // button is new, so signal callbacks keep their real PID.
-                if (!target.classList.contains('cbi-section-actions')) continue;
                 for (const node of all(target,'button')) node.setAttribute('aria-label',node.textContent + ' · ' + key);
                 cells[2].title = cells[2].textContent.trim();
                 for (const td of [cells[3],cells[4]]) {
@@ -551,18 +541,17 @@
     function nftHeading(entry) {
         const {head,table,control} = entry;
         const title = head.textContent.trim();
+        const label = el('span','ci-chain-title');
         for (const pattern of [_('Traffic filter chain "%h"'),_('Route action chain "%h"'),
             _('NAT action chain "%h"'),_('Rule container chain "%h"')]) {
             const name = substitution(title,pattern,'%h');
             if (!name) continue;
             entry.name = name;
             const kind = pattern.replace(/["“«「]?%h["”»」]?/,'').trim();
-            control.append(el('b','',name),el('span','ci-kind',kind));
+            label.append(el('b','',name),el('span','ci-kind',kind));
             break;
         }
-        if (!control.children.length) control.append(title);
-        const label = el('span','ci-chain-title');
-        label.append(...control.childNodes);
+        if (!label.children.length) label.append(title);
         control.append(label);
         control.setAttribute('aria-label',title);
         if (entry.empty) {
@@ -582,9 +571,8 @@
         const {chain,table,control,owner} = entry;
         control.setAttribute('aria-label',_('Chain')+' '+entry.name);
         if (entry.empty || one(owner,':scope > .ci-sort')) return;
-        const sort = sortControl(table);
+        const sort = sortControl(table,chain.dataset.chain);
         if (!sort) return;
-        sort.setAttribute('aria-label',chain.dataset.chain + ' · ' + _('Sort', 'Clair'));
         sort.addEventListener('change', () => {
             const th = table.rows[0]?.cells[Number(sort.value)];
             if (th?.hasAttribute('data-sortable-row')) th.click();

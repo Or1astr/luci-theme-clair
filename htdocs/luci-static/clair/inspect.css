@@ -23,7 +23,7 @@
 :is(#view[data-cl-inspect],.ci-rule-tools) .ci-find input[type="search"] {
     display:block; appearance:none; -webkit-appearance:none;
     font:inherit; line-height:1.3; color:var(--text);
-    background-color:var(--field); padding:.45rem .8rem .45rem;
+    background-color:var(--field); padding:.45rem .8rem;
     padding-inline-start:2.45rem; width:100%; min-width:0; max-width:none; min-height:var(--ci-action);
     border:1px solid var(--border); border-radius:999px; box-shadow:inset 0 .6px 1.2px rgb(8 25 56 / 4%);
 }
@@ -78,10 +78,11 @@
 }
 #view[data-cl-inspect="logs"] .ci-field,
 #view[data-cl-inspect="logs"] .ci-invert {
-    display:flex; gap:.55rem; align-items:center; justify-content:space-between;
-    min-width:0; min-height:2.88rem; padding:.18rem 0;
+    display:flex; align-items:center; justify-content:space-between; min-width:0;
 }
-#view[data-cl-inspect="logs"] .ci-field:nth-child(n+3) { border-block-start:1px solid var(--line); }
+#view[data-cl-inspect="logs"] .ci-field { gap:.55rem; min-height:2.88rem; padding:.18rem 0; }
+#view[data-cl-inspect="logs"] .ci-field:nth-child(n+3),
+#view[data-cl-inspect="logs"] .ci-time + .ci-field { border-block-start:1px solid var(--line); }
 #view[data-cl-inspect="logs"] .ci-invert { min-height:0; padding:0; margin-inline-start:auto; flex:none; gap:.35rem; }
 #view[data-cl-inspect="logs"] .ci-field label { margin:0 !important; max-width:none; font-size:.91rem; }
 #view[data-cl-inspect="logs"] .ci-invert label { color:var(--secondary); }
@@ -91,7 +92,6 @@
 }
 #view[data-cl-inspect="logs"] .ci-field.ci-time { grid-column:1/-1; }
 #view[data-cl-inspect="logs"] .ci-field.ci-time > input { flex:1; }
-#view[data-cl-inspect="logs"] .ci-time + .ci-field { border-block-start:1px solid var(--line); }
 #view[data-cl-inspect="logs"] :is(#syslog,.ci-records) {
     width:100%; margin:0; max-width:100%; min-width:0;
     height:auto; max-height:clamp(17rem,calc(100svh - var(--bar-height) - 14rem),60rem);
@@ -103,8 +103,8 @@
 }
 #view[data-cl-inspect="logs"] :is(#syslog,.ci-records):focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 #view[data-cl-inspect="logs"] pre.ci-records {
-    overflow:auto; text-align:start; unicode-bidi:plaintext; tab-size:4;
-    user-select:text; -webkit-user-select:text; cursor:text; white-space:pre-wrap;
+    overflow:auto; text-align:start; unicode-bidi:plaintext;
+    user-select:text; -webkit-user-select:text; cursor:text;
 }
 #view .ci-record { display:inline-block; width:100%; vertical-align:top; padding-block:.62rem; line-height:1.56; }
 #view .ci-record + .ci-record { border-block-start:1px solid var(--line); }
@@ -238,9 +238,10 @@
     #view[data-cl-inspect="processes"] .ci-list table[data-ci-type] tr > th:is(:nth-child(4),:nth-child(5)) { font-size:0; }
     #view[data-cl-inspect] table[data-ci-type="process"] th:nth-child(4)::before { content:"CPU"; font-size:.82rem; }
     #view[data-cl-inspect] table[data-ci-type="process"] th:nth-child(5)::before { content:attr(data-ci-memory); font-size:.82rem; }
-    #view[data-cl-inspect] table[data-ci-type="process"] tr > td:nth-child(1) { grid-area:2/1; font-size:.8rem; color:var(--secondary); }
+    #view[data-cl-inspect] table[data-ci-type="process"] tr > td:nth-child(-n+2) { font-size:.8rem; color:var(--secondary); }
+    #view[data-cl-inspect] table[data-ci-type="process"] tr > td:nth-child(1) { grid-area:2/1; }
     #view[data-cl-inspect] table[data-ci-type="process"] tr > td:nth-child(1)::before { content:"PID "; }
-    #view[data-cl-inspect] table[data-ci-type="process"] tr > td:nth-child(2) { grid-area:2/2; font-size:.8rem; color:var(--secondary); }
+    #view[data-cl-inspect] table[data-ci-type="process"] tr > td:nth-child(2) { grid-area:2/2; }
     #view[data-cl-inspect] table[data-ci-type="process"] tr > :nth-child(3) { grid-area:1/1/2/3; }
     #view[data-cl-inspect] table[data-ci-type="process"] tr > :nth-child(4) { grid-area:1/3/3/4; }
     #view[data-cl-inspect] table[data-ci-type="process"] tr > :nth-child(5) { grid-area:1/4/3/5; }
@@ -307,9 +308,10 @@
 }
 @container cl-inspect (max-width:27rem) {
     #view[data-cl-inspect="processes"] .ci-list .table[data-ci-type] tr:not(.placeholder) {
-        grid-template-columns:max-content minmax(0,1fr) 2.9rem 2.9rem var(--ci-action);
+        grid-template-columns:max-content minmax(0,1fr) 3.42rem 3.42rem var(--ci-action);
         column-gap:.25rem; padding-inline:.56rem 0; font-size:.88rem;
     }
+    #view[data-cl-inspect="processes"] .ci-list .table[data-ci-type] tr > td[data-ci-percent] { font-size:.8125rem; }
     #view[data-cl-inspect="logs"] .ci-field { gap:.33rem; }
 }
 @container cl-inspect (max-width:20rem) {
@@ -460,7 +462,6 @@
 #cl-bar .ci-rule-tools { flex:0 1 29rem; margin-inline-start:auto; font-size:.91rem; }
 #cl-bar .ci-rule-tools + #indicators { margin-inline-start:0; }
 #cl-bar .ci-rule-tools + #indicators:empty { display:none; }
-#cl-bar .ci-rule-tools .ci-find input { background-color:var(--fill); border-color:transparent; box-shadow:none; }
 #view[data-ci-firewall] .ci-rule-tools { margin:.12rem 0 1.14rem; }
 .ci-rule-tools .ci-jump {
     height:var(--ci-action); flex:none; max-width:42%; min-width:0; width:9.1rem;
@@ -576,7 +577,8 @@
 #view[data-ci-firewall] table[data-ci-rules] tr {
     display:grid; grid-template-columns:var(--ci-rule-cols); column-gap:var(--ci-rule-gap); align-items:start;
 }
-#view[data-ci-firewall] table[data-ci-rules] tr.table-titles {
+#view[data-ci-firewall] table[data-ci-rules] tr.table-titles,
+#view[data-ci-firewall=legacy] > h2 {
     position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;
 }
 #view[data-ci-firewall] table[data-ci-rules] tr + tr { border-top:1px solid var(--line); }
@@ -620,8 +622,7 @@
 }
 #view[data-ci-firewall] table[data-ci-rules] :is(.nft-set,.nft-list) { max-width:100%; }
 #view[data-ci-firewall] table[data-ci-rules] :is(.nft-set-items,.nft-list-items) { max-width:min(12.5rem,90%); }
-#view[data-ci-firewall] table[data-ci-rules] :is(.nft-set,.nft-list):not(:has(.nft-set-item:nth-child(9))),
-#view[data-ci-firewall] table[data-ci-rules] :is(.nft-set-items,.nft-list-items):not(:has(.nft-set-item:nth-child(9))) {
+#view[data-ci-firewall] table[data-ci-rules] :is(.nft-set,.nft-list,.nft-set-items,.nft-list-items):not(:has(.nft-set-item:nth-child(9))) {
     display:inline; vertical-align:baseline; overflow:visible;
 }
 @media (min-width:42.01rem) {
@@ -629,7 +630,7 @@
 }
 @container ci-firewall (max-width:42rem) {
     #view[data-ci-firewall] :is(.nft-chain,[data-chain]) table.table { margin-inline-start:0; width:100%; }
-    #view[data-ci-firewall] .ci-rule-tools .ci-jump { width:7.1rem; font-size:.91rem; }
+    #view[data-ci-firewall] .ci-rule-tools .ci-jump { width:7.1rem; }
     #view[data-ci-firewall] .ci-rule-tools .ci-find input { font-size:1rem; }
     #view[data-ci-firewall] .nft-chain .ci-chain-toggle { grid-template-columns:minmax(0,1fr) auto; gap:.6rem; }
     #view[data-ci-firewall] .ci-match-label,
@@ -663,9 +664,6 @@
 
 /* Legacy iptables. Separate the passive display toggles visually from the
  * two native maintenance actions. Do not change their listeners or state. */
-#view[data-ci-firewall=legacy] > h2 {
-    position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;
-}
 #view[data-ci-firewall=legacy] .ci-chain-wrap .ci-chain-toggle {
     display:block; position:absolute; left:auto; inset-block-start:0; inset-inline-start:calc(var(--inset) - .65rem);
     width:2.75rem; height:3.15rem; padding:0;
@@ -736,12 +734,10 @@
         #view[data-ci-firewall=legacy] [data-chain] tr > :is(td,th) {
             min-width:0; font-size:.87rem; border:none; line-height:1.45; padding:0; padding-inline-end:.88rem;
         }
-        #view[data-ci-firewall=legacy] [data-chain] tr.table-titles > th:nth-child(n+3) {
-            padding-inline-end:.36rem; font-weight:460; font-size:.808rem; grid-row:1;
-        }
-        #view[data-ci-firewall=legacy] [data-chain] tr.table-titles > th:nth-child(-n+2) {
+        #view[data-ci-firewall=legacy] [data-chain] tr.table-titles > th {
             font-weight:460; font-size:.808rem; grid-row:1;
         }
+        #view[data-ci-firewall=legacy] [data-chain] tr.table-titles > th:nth-child(n+3) { padding-inline-end:.36rem; }
         #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(10) { grid-column:1; }
         #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(9)  { grid-column:2; }
         #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(7)  { grid-column:3; }
@@ -767,12 +763,11 @@
             grid-row:2; color:var(--secondary); font-size:.83rem;
         }
         #view[data-ci-firewall=legacy] [data-chain] td > [data-format] {
-            white-space:normal; font-variant-numeric:tabular-nums; font-size:.85rem !important;
+            white-space:normal; font-size:.85rem !important;
         }
     }
 }
 @container ci-firewall (max-width:56rem) {
-    #view[data-ci-firewall=legacy] .ci-chain-wrap { position:relative; }
     #view[data-ci-firewall=legacy] .ci-chain-wrap > [data-empty=false] > h4 {
         padding-inline-end:5.78rem; min-height:calc(var(--control-h) + 1.6rem);
     }

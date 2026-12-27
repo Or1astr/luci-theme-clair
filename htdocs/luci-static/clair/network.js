@@ -3,18 +3,20 @@
  * form state, edit actions, permission checks and polling. */
 (() => {
     'use strict';
-    const listSelector = '#view #cbi-network-interface';
-    const mapSelector = '#modal_overlay .cbi-map[id="cbi-network"]';
+    const listSelector = '#cbi-network-interface';
+    const deviceSelector = '#cbi-network-device';
+    const dhcpSelector = '#cbi-dhcp-dnsmasq';
+    const mapSelector = '.cbi-map[id="cbi-network"]';
+    const mounts = [listSelector, deviceSelector, dhcpSelector, mapSelector].join(',');
     const statusSelector = '[data-name="_ifacestat_modal"]';
     const rowSelector = '.cbi-section-table-row[data-sid]';
-    const labels = {
-        protocol: [_('Protocol'), 'Protocol'], carrier: [_('Carrier'), 'Carrier'],
-        device: [_('Device'), 'Device'], uptime: [_('Uptime'), 'Uptime'],
-        mac: [_('MAC'), 'MAC'], rx: [_('RX'), 'RX'], tx: [_('TX'), 'TX'],
-        address: ['IPv4', 'IPv6', 'IPv6-PD']
-    };
-    const key = str => str.trim().replace(/[：:]$/, '').trim();
-    const watch = new WeakMap();
+    const labels = new Map();
+    for (const name of ['Protocol','Carrier','Device','Uptime','MAC','RX','TX','IPv4','IPv6','IPv6-PD']) {
+        const field = name.startsWith('IP') ? 'address' : name.toLowerCase();
+        for (const text of [_(name), name]) if (!labels.has(text)) labels.set(text, field);
+    }
+    const fieldOf = label => labels.get(label.textContent.trim().replace(/[：:]$/, '').trim());
+    const watched = new WeakSet();
     let sequence = 0;
 
     function id(node) {
@@ -41,6 +43,57 @@
         return button;
     }
 
+    // LuCI uses the tunnel resource for both PPPoE and other tunnels.
+    // Use the actual L3 device, even for a DHCPv6 client sharing that link.
+    function identifyDevice(host, name) {
+        const pppoe = /^pppoe-.+$/i.test(name);
+        for (const icon of host.querySelectorAll('img')) {
+            const src = icon.dataset.pvSrc || icon.getAttribute('src') || '';
+            if (pppoe && /\/icons\/(?:tunnel|ethernet)(?:_disabled)?\.svg(?:[?#].*)?$/.test(src))
+                icon.dataset.clDevice = 'pppoe';
+            else delete icon.dataset.clDevice;
+        }
+    }
+
+    function deviceName(badge) {
+        for (const label of badge.querySelectorAll('.nowrap > strong')) {
+            if (fieldOf(label) === 'device' && label.nextSibling?.nodeType === 3)
+                return label.nextSibling.data.trim();
+        }
+        return '';
+    }
+
+    function prepareIdentity(box) {
+        const body = box.querySelector('.ifacebox-body');
+        if (!body) return;
+        const update = () => {
+            const name = body.querySelector(':scope > small');
+            const primary = body.querySelector(':scope > .cbi-tooltip-container');
+            if (!name || !primary) return;
+            const device = name.textContent.trim();
+            name.toggleAttribute('data-cl-repeat', !name.childElementCount && !!device &&
+                device === box.querySelector('.ifacebox-head > strong')?.textContent.trim());
+            identifyDevice(primary,device);
+            // Only the native member tooltip contains the port's name. Keep
+            // its live counters and expose the name next to its own symbol.
+            for (const port of body.querySelectorAll(':scope > span > .cbi-tooltip-container')) {
+                const member = deviceName(port);
+                if (member) port.dataset.clMember = member;
+                identifyDevice(port,member);
+            }
+        };
+        update();
+        observe(body, update);
+    }
+
+    // Soft breaks between IPv6 groups preserve the text copied from LuCI.
+    function wrapAddress(label) {
+        const node = label.nextSibling;
+        if (node?.nodeType !== 3 || node.nextSibling || !node.data.includes(':')) return;
+        for (const part of [...node.data.matchAll(/:+(?=[a-f\d])/gi)].reverse())
+            node.splitText(part.index + part[0].length).before(document.createElement('wbr'));
+    }
+
     // LuCI replaces the children of the status container on every poll.
     // Tag only recognized fields. Errors, pending changes, plugin fields and
     // unfamiliar translations stay in the visible part of the row.
@@ -50,12 +103,10 @@
         for (const entry of source.querySelectorAll(':scope > span.nowrap')) {
             const label = entry.querySelector(':scope > strong');
             if (!label) continue;
-            const text = key(label.textContent);
-            let field = entry.dataset.clNetField;
-            if (!field) field = Object.keys(labels).find(name =>
-                labels[name].includes(text));
+            let field = entry.dataset.clNetField || fieldOf(label);
             if (!field) continue;
             if (field === 'address') {
+                wrapAddress(label);
                 if (!firstAddress) field = 'additional';
                 firstAddress = false;
             }
@@ -68,11 +119,10 @@
         return extra;
     }
 
-    function observe(node, fn, options) {
-        if (watch.has(node)) return;
-        const observer = new MutationObserver(fn);
-        observer.observe(node, options);
-        watch.set(node, observer);
+    function observe(node, fn, options = {childList:true}) {
+        if (watched.has(node)) return;
+        new MutationObserver(fn).observe(node, options);
+        watched.add(node);
     }
 
     function decorateRow(row) {
@@ -98,8 +148,9 @@
         const button = disclosure(actions, row.dataset.sid + ' · ' + label, [info, controls]);
         if (button.nextElementSibling !== controls) actions.append(controls);
         row.classList.add('cl-net-row');
+        prepareIdentity(port);
         classify(info, false);
-        observe(info, () => classify(info, false), {childList: true});
+        observe(info, () => classify(info, false));
     }
 
     function prepareList(list) {
@@ -112,6 +163,12 @@
         observe(list, changes => {
             if (changes.some(m => !m.target.closest(rowSelector) ||
                 m.target.matches(rowSelector + ',[data-name="_ifacestat"],.cbi-section-actions'))) update();
+            // LuCI redraws interface badges on its five-second poll, but
+            // leaves the device table in place. Use the same cached snapshot.
+            if (changes.some(m => m.target.matches('.ifacebox-body'))) {
+                for (const row of document.querySelectorAll('#view ' + deviceSelector + ' table[data-cl-devices] tbody > tr'))
+                    updateCarrier(row);
+            }
         }, {childList: true, subtree: true});
     }
 
@@ -120,6 +177,7 @@
         if (!badge) return;
         const update = () => {
             const values = badge.querySelector(':scope > span');
+            identifyDevice(badge,deviceName(badge));
             const extra = values && classify(values, true);
             const name = row.querySelector('.cbi-value-title')?.textContent.trim() || _('Status');
             const details = _('Details','Clair');
@@ -128,7 +186,7 @@
             row.classList.add('cl-net-status');
         };
         update();
-        observe(badge, update, {childList: true});
+        observe(badge, update);
     }
 
     // Decorate contiguous native rows instead of moving them into wrappers.
@@ -179,6 +237,32 @@
         }, {childList: true, subtree: true, attributes: true, attributeFilter: ['style','class','hidden','data-tab-active']});
     }
 
+    // isUp() describes administrative state. getCarrier() also returns false
+    // for missing data, so require an explicit carrier bit on a physical port.
+    // instantiateDevice() only reads the LuCI model already loaded by the view.
+    const deviceBadge = '[data-name="name"] > .ifacebadge';
+    const rowName = row => row.querySelector(deviceBadge + ' > span:last-child')?.textContent.trim();
+    function updateCarrier(row, name = rowName(row)) {
+        const cell = row.querySelector(':scope > [data-name="type"]');
+        if (!cell || !name) return;
+        let carrier;
+        try {
+            const device = window.L?.network?.instantiateDevice?.(name);
+            const raw = device?.dev;
+            if (raw?.type === 1 && !raw.wireless && (!device.config?.type || device.config.type === 'ethernet') &&
+                (raw.devtype === 'ethernet' && device.getType() === 'ethernet' ||
+                 raw.devtype === 'dsa' && device.getType() === 'switch'))
+                carrier = raw.link?.carrier;
+        } catch { /* Unknown model or incomplete cache. Keep the native row. */ }
+        const status = cell.querySelector(':scope > .cl-device-down');
+        if (carrier === false && !status) {
+            const text = document.createElement('span');
+            text.className = 'cl-device-down';
+            text.textContent = ' · ' + _('Not connected');
+            cell.append(text);
+        } else if (carrier !== false) status?.remove();
+    }
+
     // Only the standard read-only device summary is rearranged. Keep table
     // filters, custom columns and inline editing in their native layout.
     function prepareDevices(section) {
@@ -194,24 +278,27 @@
                 row.cells.length === 4 + Number(!!row.querySelector(':scope > .cbi-section-actions'))
             );
             table.toggleAttribute('data-cl-devices', Boolean(supported));
+            section.classList.toggle('cl-device-list', Boolean(supported));
             if (!supported) return;
             for (const row of rows) {
-                const name = row.querySelector('[data-name="name"] > .ifacebadge > span:last-child')?.textContent.trim();
+                const name = rowName(row);
                 if (!name) continue;
+                identifyDevice(row.querySelector(deviceBadge),name);
+                updateCarrier(row,name);
                 for (const control of row.querySelectorAll('.cbi-section-actions button:not([aria-label],[aria-labelledby])'))
                     control.setAttribute('aria-label', control.textContent.trim() + ' · ' + name);
             }
         };
         update();
-        observe(section, update, {childList:true, subtree:true});
+        observe(section, update, {childList:true, subtree:true, attributes:true, attributeFilter:['data-tab-active']});
     }
 
     // The untranslated template strings in 25.12 interpolate <code> nodes.
     // Translate only the two known paragraphs. Unknown plugin help, links,
     // widget event bindings and other languages remain untouched.
-    function prepareTags() {
+    function prepareTags(map) {
         for (const kind of ['tag', 'match']) {
-            const section = document.querySelector('#view #cbi-dhcp-dnsmasq #cbi-dhcp-' + kind);
+            const section = map.querySelector('#cbi-dhcp-' + kind);
             const body = section?.querySelector(':scope > .cbi-section-descr');
             if (!body || body.querySelector(':not(code,br,em)')) continue;
             const matches = kind === 'tag';
@@ -264,12 +351,14 @@
     }
 
     function init() {
-        const list = document.querySelector(listSelector);
+        const view = document.getElementById('view');
+        const list = view?.querySelector(listSelector);
         if (list) prepareList(list);
-        const devices = document.querySelector('#view #cbi-network-device');
+        const devices = view?.querySelector(deviceSelector);
         if (devices) prepareDevices(devices);
-        if (document.querySelector('#view #cbi-dhcp-dnsmasq')) prepareTags();
-        const sheet = document.querySelector(mapSelector);
+        const dhcp = view?.querySelector(dhcpSelector);
+        if (dhcp) prepareTags(dhcp);
+        const sheet = document.querySelector('#modal_overlay ' + mapSelector);
         if (sheet) prepareSheet(sheet);
     }
 
@@ -324,9 +413,7 @@
         for (const node of document.querySelectorAll('#view, #modal_overlay')) {
             observe(node, changes => {
                 if (changes.some(m => m.target === node || m.target.matches('.modal') ||
-                    [...m.addedNodes].some(n => n.nodeType === 1 &&
-                        (n.matches('#cbi-network-interface, #cbi-network-device, #cbi-dhcp-dnsmasq, .cbi-map[id="cbi-network"]') ||
-                         n.querySelector('#cbi-network-interface, #cbi-network-device, #cbi-dhcp-dnsmasq, .cbi-map[id="cbi-network"]')))))
+                    [...m.addedNodes].some(n => n.nodeType === 1 && (n.matches(mounts) || n.querySelector(mounts)))))
                     init();
             }, {childList: true, subtree: true});
         }

@@ -1,16 +1,152 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 #view .ifacebox > .cl-jack {
-    shape-rendering:geometricPrecision;
+    display:block; grid-area:1/1/3/2; place-self:center;
+    width:var(--jack); height:var(--jack); min-width:0; pointer-events:none;
+    color:#0069d4; shape-rendering:geometricPrecision;
     stroke:currentColor; stroke-linecap:round; stroke-linejoin:round;
-    fill:none; stroke-width:1.85;
+    fill:none; stroke-width:2.45;
 }
-#view .cl-jack .cl-socket { opacity:.65; }
-#view .cl-jack .cl-tip { stroke:currentColor; fill:currentColor; fill-opacity:.12; stroke-width:1.85; }
-#view .cl-jack .cl-cable { stroke-width:2.5; }
-#view .cl-jack .cl-pins { stroke-width:1.8; }
-#view [data-cl-link=down] .cl-jack .cl-socket { opacity:1; }
+#view .cl-jack .cl-cable {
+    stroke:currentColor; stroke-width:3.5; fill:none;
+    transform-origin:center; transform-box:view-box;
+}
+#view .cl-jack .cl-pins { stroke-width:2.2; }
+[data-darkmode=true] #view .ifacebox > .cl-jack { color:#87c4ff; }
+#view .ifacebox[data-cl-link=down] > .cl-jack { color:var(--secondary); }
 @media (forced-colors:active),(prefers-contrast:more) {
-    #view .cl-jack .cl-socket { opacity:1; }
-    #view [data-cl-link=up] > .cl-jack { color:LinkText; }
-    #view [data-cl-link=down] > .cl-jack { color:CanvasText; }
+    #view .ifacebox[data-cl-link=up] > .cl-jack { color:LinkText; }
+    #view .ifacebox[data-cl-link=down] > .cl-jack { color:CanvasText; }
+}
+
+#view .ifacebox[data-cl-link] > .ifacebox-body > img[src*="/port_"] { display:none; }
+#view [data-cl-link=up] .cl-pins, #view [data-cl-link=down] .cl-cable { opacity:0; }
+#view .ifacebox[data-cl-poe] .ifacebox-head:first-child::after {
+    display: inline-block; content: ""; background: currentColor; margin-inline-start: .4em;
+    height: .95em; width: .68em; clip-path: polygon(53% 0,98% 0,59% 40%,95% 40%,24% 100%,42% 56%,4% 56%);
+}
+@media (prefers-reduced-motion:no-preference) {
+    #view .ifacebox[data-cl-change="up"] .cl-jack .cl-cable { animation: cl-insert .20s cubic-bezier(.16,.7,.26,1) both; }
+    #view .ifacebox[data-cl-change="down"] .cl-jack .cl-cable { animation: cl-insert .16s ease-in reverse both; }
+}
+@keyframes cl-insert {
+    from { transform:scaleX(.25); opacity:0; }
+    to { transform:scaleX(1); opacity:1; }
+}
+
+/* Inline symbols preserve the native port state. Keep the original
+ * image as a fallback for unrecognized icons and third-party views. */
+#view [data-cl-section="port-status"] .ifacebox > .ifacebox-body:nth-child(2) {
+    display: contents; font-size: .92rem; color: var(--secondary);
+}
+#view [data-cl-section="port-status"] .ifacebox > .ifacebox-body:nth-child(2) > br { display: none; }
+#view [data-cl-section="port-status"] .ifacebox > .ifacebox-body:nth-child(2) > img {
+    grid-area: 1 / 1 / 3 / 2; width: var(--jack); height: var(--jack); align-self: center;
+}
+
+#view [data-cl-section="port-status"] .ifacebox > .ifacebox-head.cbi-tooltip-container {
+    grid-area: 1 / 1 / 3 / 2; position: relative; height: 100%; width: 100%; align-items: end;
+    padding: 0 .62rem; margin-block-end: -.2rem; z-index: 2;
+}
+#view [data-cl-section="port-status"] .ifacebox-head.cbi-tooltip-container .zonebadge:empty {
+    height: 2px !important; visibility: hidden;
+}
+#view [data-cl-section="port-status"] .ifacebox-head.cbi-tooltip-container:is(:hover,:focus-within) .zonebadge:empty {
+    visibility: visible;
+}
+#view [data-cl-section="port-status"] .ifacebox-body > .cbi-tooltip-container { display:flex; align-items:center; flex-wrap:wrap;
+    margin:0; text-align:start!important; width:100%; gap:.24rem .75rem; justify-content:space-between;
+    line-height:1.4; color:var(--secondary); font-size:.845rem!important; font-weight:435;
+}
+#view [data-cl-section="port-status"] .ifacebox-body > .cbi-tooltip-container > br { display: none; }
+#view [data-cl-section="port-status"] .ifacebox :is(.cbi-tooltip-container,.ifacebox-body) > .cbi-tooltip {
+    inset-inline-start: auto; inset-inline-end: 0;
+}
+#view [data-cl-section="port-status"] .ifacebox .ifacebox-head > .cbi-tooltip { inset-inline-start: 0; inset-inline-end: auto; }
+#view [data-cl-section="port-status"] .ifacebox:has(img[src$="_down.svg"]),
+#view [data-cl-section="port-status"] .ifacebox:has(img[src$="_down.svg"]) .ifacebox-head:first-child { color: var(--secondary); }
+
+/* The same grid handles inline 24.10 headings and newer disclosure sections. */
+.cl-overview #view > [data-cl-section="port-status"] { border-top:0; padding-block:0; }
+.cl-overview #view > [data-cl-section="port-status"] > .cbi-title { margin:0; }
+@media (max-width:850px) {
+    #view > [data-cl-section="port-status"] .cbi-title h3 { padding-inline-start:.24rem; }
+}
+#view [data-cl-section="port-status"] > div:has(> div > .ifacebox) {
+    padding-inline:.5rem; background:var(--cl-port-surface); border-radius:var(--cl-panel-radius);
+}
+#view [data-cl-section="port-status"]:has(> .cl-rates) > div:has(> div > .ifacebox) {
+    border-end-start-radius:0; border-end-end-radius:0;
+}
+#view [data-cl-section="port-status"] > div > div[style*="grid"] {
+    display:grid; margin:0!important; gap:1rem 0; padding-block:1.04rem;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,13.5rem),1fr))!important;
+}
+#view [data-cl-section="port-status"] div[style*="grid"] > .ifacebox {
+    --jack:2rem; display:grid; position:relative; text-align:start; align-items:center;
+    grid-template-columns:var(--jack) minmax(0,1fr); grid-template-rows:auto auto auto;
+    margin:0!important; min-width:0!important; max-width:none!important;
+    gap:.12rem .68rem; padding:.25rem var(--cl-port-pad);
+}
+#view [data-cl-section="port-status"] .ifacebox > .ifacebox-head:first-child {
+    grid-area:1/2; align-self:end; min-width:0; font-size:1.01rem;
+    font-weight:585!important; line-height:1.36; letter-spacing:-.018em;
+}
+#view [data-cl-section="port-status"] .ifacebox > .ifacebox-body:nth-child(2) > span {
+    grid-area:2/2; align-self:start; min-width:0; white-space:nowrap; text-align:start;
+    font-size:.88rem; font-weight:450; line-height:1.38; color:var(--secondary);
+}
+#view [data-cl-section="port-status"] .ifacebox > .ifacebox-body:nth-child(2) > span.cl-speed { font-weight:430; }
+#view [data-cl-section="port-status"] .ifacebox > .ifacebox-body:last-of-type {
+    grid-area:3/2/4/-1; padding:.32rem 0 0; min-width:0;
+}
+#view .cl-direction { font:500 1em/1 var(--font-sans); }
+#view [data-cl-section="port-status"] .ifacebox-body > .cbi-tooltip-container:has(.cl-total) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    max-width:none;
+    align-items:baseline;
+    gap:.17rem .32rem;
+    font-size:.85rem!important;
+}
+#view [data-cl-section="port-status"] .ifacebox .cl-total {
+    display:inline-flex; align-items:baseline; gap:.18em; justify-self:start;
+    font-weight:450; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+#view [data-cl-section="port-status"] .cl-total .cl-direction {
+    flex:none; color:var(--cl-up); font-size:1.06em;
+}
+#view [data-cl-section="port-status"] .cl-total ~ .cl-total .cl-direction { color:var(--cl-down) }
+
+@container (min-width:39rem) {
+    #view [data-cl-section="port-status"] .ifacebox + .ifacebox { border-inline-start:1px solid var(--line); }
+}
+@container (min-width:55rem) {
+    #view [data-cl-section="port-status"] div[style*="grid"]:has(> .ifacebox:nth-child(5)):not(:has(> .ifacebox:nth-child(7))) {
+        grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    }
+    #view [data-cl-section="port-status"] div:has(> .ifacebox:nth-child(5)):not(:has(> .ifacebox:nth-child(7))) > .ifacebox:nth-child(4),
+    #view [data-cl-section="port-status"] div:has(> .ifacebox:nth-child(7)) > .ifacebox:nth-child(4n+1) { border-inline-start:none; }
+}
+@container (max-width:54.99rem) {
+    #view [data-cl-section="port-status"] > div > div[style*="grid"] { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+    #view [data-cl-section="port-status"] div[style*="grid"]:has(.ifacebox:only-child) { grid-template-columns:minmax(0,1fr)!important; }
+}
+@container (min-width:39rem) and (max-width:54.99rem) {
+    #view [data-cl-section="port-status"] div[style*="grid"]:has(> .ifacebox:nth-child(4):last-child) {
+        grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    }
+    #view [data-cl-section="port-status"] div[style*="grid"]:has(> .ifacebox:nth-child(4):last-child) > .ifacebox {
+        --jack:1.8rem; padding-inline:.62rem; column-gap:.5rem;
+    }
+}
+@container (max-width:37rem) {
+    #view [data-cl-section="port-status"] > div > div[style*="grid"] { gap:0; padding:.23rem .49rem; }
+    #view [data-cl-section="port-status"] div[style*="grid"] > .ifacebox {
+        --jack:2.125rem; gap:.14rem .6rem; padding:1rem .5rem; border:none;
+    }
+    #view [data-cl-section="port-status"] div[style*="grid"] > .ifacebox:nth-child(n+3) { border-top:1px solid var(--line); }
+    #view [data-cl-section="port-status"] .ifacebox > .ifacebox-body:last-of-type { grid-column:1/-1; padding-top:.47rem; }
+}
+@container (max-width:18rem) {
+    #view [data-cl-section="port-status"] > div > div[style*="grid"] { grid-template-columns:minmax(0,1fr)!important; }
 }

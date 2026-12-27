@@ -29,6 +29,16 @@ fallback() {
 	return 1
 }
 
+# Shared with the portable builder. Only literal static file names belong here.
+assets='cascade.css widgets.css optics.css facets.css jacks.css
+	switches.css switches.js light.js shell.js rates.js
+	details.css details.js network.css network.js tools.css tools.js inspect.css inspect.js
+	motion.css motion.js plugins.css plugins.js openclash.css openclash.js leases.css leases.js uplinks.css uplinks.js
+	panels.css panels.js tables.css tables.js
+	live-values.css firewall-lists.css firewall-lists.js readings.css mark.svg port-down.svg bridge.svg ethernet.svg
+	optics.webp optics-dark.webp optics-portrait.webp optics-dark-portrait.webp
+	optics-hd.webp optics-dark-hd.webp optics-portrait-hd.webp optics-dark-portrait-hd.webp'
+
 theme=/luci-static/clair
 action=${1:-}
 case "$action" in
@@ -42,14 +52,7 @@ if [ "$action" != unregister ]; then
 fi
 if [ "$action" = register ] || [ "$action" = activate ]; then
 	installed clair || die 'Incomplete templates.'
-	for asset in cascade.css widgets.css optics.css facets.css jacks.css \
-		switches.css switches.js light.js shell.js \
-		details.css details.js network.css network.js tools.css tools.js inspect.css inspect.js \
-		motion.css motion.js plugins.css plugins.js openclash.css openclash.js leases.css leases.js uplinks.css uplinks.js \
-		panels.css panels.js tables.css tables.js \
-		live-values.css firewall-lists.css firewall-lists.js readings.css mark.svg port-down.svg bridge.svg ethernet.svg \
-		optics.webp optics-dark.webp optics-portrait.webp optics-dark-portrait.webp \
-		optics-hd.webp optics-dark-hd.webp optics-portrait-hd.webp optics-dark-portrait-hd.webp; do
+	for asset in $assets; do
 		[ -s "/www/luci-static/clair/$asset" ] || die "Missing $asset."
 	done
 	[ -s /usr/share/ucode/luci/template/themes/clair/sysauth.ut ] || die 'Missing login template.'

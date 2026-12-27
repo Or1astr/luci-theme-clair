@@ -20,17 +20,13 @@ EPOCH = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
 STATIC = "www/luci-static/clair"
 TEMPLATES = "usr/share/ucode/luci/template/themes/clair"
 HELPER = "usr/libexec/luci-theme-clair"
-ASSETS = ("cascade.css", "widgets.css", "optics.css", "facets.css", "jacks.css",
-          "switches.css", "switches.js", "light.js", "shell.js","rates.js",
-          "details.css", "details.js", "network.css", "network.js",
-          "tools.css", "tools.js", "inspect.css", "inspect.js",
-          "motion.css", "motion.js", "plugins.css", "plugins.js", "openclash.css", "openclash.js",
-          "panels.css", "panels.js", "tables.css", "tables.js",
-          "leases.css", "leases.js", "uplinks.css", "uplinks.js",
-          "live-values.css", "firewall-lists.css", "firewall-lists.js", "readings.css",
-          "mark.svg", "port-down.svg", "bridge.svg", "ethernet.svg",
-          "optics.webp", "optics-dark.webp", "optics-portrait.webp", "optics-dark-portrait.webp",
-          "optics-hd.webp", "optics-dark-hd.webp", "optics-portrait-hd.webp", "optics-dark-portrait-hd.webp")
+# The runtime installation check and the portable packages use one list.
+manifest = re.search(r"^assets='([^']+)'$", (ROOT / "root" / HELPER).read_text(), re.M)
+if not manifest:
+    raise ValueError("Missing static asset list in the Clair helper")
+ASSETS = tuple(manifest.group(1).split())
+if len(ASSETS) != len(set(ASSETS)) or not all(re.fullmatch(r"[a-z0-9-]+\.(?:css|js|svg|webp)", f) for f in ASSETS):
+    raise ValueError("Invalid or repeated static asset name")
 VIEWS = ("header.ut", "footer.ut", "sysauth.ut")
 
 

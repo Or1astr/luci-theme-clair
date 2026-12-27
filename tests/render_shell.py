@@ -52,7 +52,7 @@ def layout(login=False, rejected=False):
             src = re.sub(r'{{ entityencode\(version\.'+k+r'.*? }}',v,src)
     src = (src.replace("{{ replace(lang, '_', '-') }}", "@@LANG@@")
            .replace("{{ rtl ? 'rtl' : 'ltr' }}","ltr").replace("{{ media }}","/luci-static/clair")
-           .replace("{{ ver }}","0.1.14").replace("{{ host }}","OpenWrt")
+           .replace("{{ ver }}","0.1.15").replace("{{ host }}","OpenWrt")
            .replace("{{ label ? label + ' · ' : '' }}","@@TITLE@@ · ")
            .replace("{{ label }}","@@TITLE@@").replace("{{ dispatcher.build_url() }}","/cgi-bin/luci/"))
     src = re.sub(r"{{ _\('([^']+)'\) }}",r'\1',src)

@@ -8,7 +8,7 @@
     margin: .2rem 0 1.05rem;
 }
 .cl-overview #view .cl-uplink {
-    container: uplink / inline-size;
+
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -19,10 +19,14 @@
     border-radius: var(--group);
     font-variant-numeric: tabular-nums;
 }
+/* Inline-size containment on the card would isolate its grid rows. */
+.cl-overview #view .cl-uplink > :is(.ifacebox-head,.ifacebox-body,.cl-up-footer) {
+    container:uplink / inline-size; min-width:0; width:100%;
+}
 .cl-overview #view .cl-uplink .ifacebox-head {
     display: grid;
     grid-template-columns: auto minmax(0,1fr) minmax(0,auto);
-    gap: .08rem .7rem;
+    gap: .08rem clamp(.44rem,1.9vw,.7rem);
     margin: 0;
     align-items: center;
     font-size: 1rem;
@@ -134,13 +138,13 @@
     clip-path: inset(50%);
     white-space: nowrap;
 }
-.cl-overview #view .cl-uplink .ifacebox-body > :is(.cl-up-route,.cl-up-servers,.cl-up-times) {
+.cl-overview #view .cl-uplink :is(.cl-up-route,.cl-up-servers,.cl-up-times) {
     display: grid;
     gap: .46rem 1rem;
     min-width: 0;
     grid-template-columns: minmax(0,1fr);
 }
-.cl-overview #view .cl-uplink .ifacebox-body > :is(.cl-up-servers,.cl-up-times):has(> :nth-child(2)):not(:has(.cl-up-long)) {
+.cl-overview #view .cl-uplink :is(.cl-up-servers,.cl-up-times):has(> :nth-child(2)):not(:has(.cl-up-long)) {
     grid-template-columns: repeat(2, minmax(0,1fr));
 }
 .cl-overview #view .cl-uplink :is(.cl-up-servers,.cl-up-times):has(> :nth-child(2)):not(:has(.cl-up-long)) > .cl-up-field {
@@ -155,6 +159,18 @@
 .cl-overview #view .cl-uplink .cl-up-servers:has(.cl-up-long) .cl-up-address {
     text-align: end;
     margin-inline-start: auto;
+}
+.cl-overview #view .cl-uplink .cl-up-footer {
+    display:grid; align-items:center; gap:.78rem; margin-block-start:.78rem;
+}
+/* Share the heading, addresses and footer tracks of adjacent uplinks.
+ * A second line of IPv6 statistics must not shift the two dividers apart. */
+@supports (grid-template-rows:subgrid) {
+    .cl-overview #view .network-status-table:not(:has(.cl-up-stat[open])) > .cl-uplink {
+        display:grid; grid-template-columns:minmax(0,1fr);
+        grid-row:span 3; grid-template-rows:subgrid; row-gap:0;
+    }
+    .cl-overview #view .cl-uplink > .cl-up-footer { align-self:start; }
 }
 .cl-overview #view .cl-uplink .cl-up-times {
     padding-block-start: .7rem;
@@ -199,25 +215,27 @@
 /* A wide uplink has enough space for the two durations and the statistics
  * control on one baseline. The full counter list expands underneath. */
 @supports selector(details::details-content) {
-    @container uplink (min-width: 25.5rem) {
-        .cl-overview #view .cl-uplink .ifacebox-body:has(> .cl-up-times):has(> .cl-up-stat) {
-            display: grid;
-            grid-template-columns: minmax(0,1fr) minmax(0,auto);
-            align-content: start;
-            align-items: center;
+    .cl-overview #view .cl-uplink .cl-up-footer:has(> .cl-up-times):has(> .cl-up-stat) {
+        grid-template-columns:minmax(0,1fr) minmax(0,auto); align-content:start;
+    }
+    .cl-overview #view .cl-uplink .cl-up-footer > * { grid-column:1/-1; }
+    @container uplink (min-width: 24rem) {
+        .cl-overview #view .cl-uplink .cl-up-footer > .cl-up-times {
+            min-height:calc(44px + .7rem); align-items:center;
         }
-        .cl-overview #view .cl-uplink .ifacebox-body:has(> .cl-up-stat) > :is(.cl-up-primary,.cl-up-route,.cl-up-servers) {
-            grid-column: 1/-1;
+        .cl-overview #view .cl-uplink .cl-up-footer > .cl-up-times > .cl-up-field:only-child {
+            flex-direction:column; align-items:start; gap:.11rem;
         }
-        .cl-overview #view .cl-uplink .ifacebox-body:has(> .cl-up-stat) > .cl-up-times {
+        .cl-overview #view .cl-uplink .cl-up-footer > .cl-up-times > .cl-up-field:only-child > strong {
+            font-size:.82rem;
+        }
+        .cl-overview #view .cl-uplink .cl-up-footer:has(> .cl-up-stat) > .cl-up-times {
             grid-column: 1;
             border: 0;
             position: relative;
             align-self: start;
-            min-height: calc(44px + .7rem);
-            align-items: center;
         }
-        .cl-overview #view .cl-uplink .ifacebox-body:has(> .cl-up-stat) > .cl-up-times::before {
+        .cl-overview #view .cl-uplink .cl-up-footer:has(> .cl-up-stat) > .cl-up-times::before {
             position: absolute;
             inset-block-start: 0;
             inset-inline-start: 0;
@@ -226,7 +244,7 @@
             height: 1px;
             background: var(--line);
         }
-        .cl-overview #view .cl-uplink .ifacebox-body:has(> .cl-up-times) > .cl-up-stat { display: contents; }
+        .cl-overview #view .cl-uplink .cl-up-footer:has(> .cl-up-times) > .cl-up-stat { display: contents; }
         .cl-overview #view .cl-uplink .cl-up-stat summary {
             grid-column: 2;
             margin-top: .7rem;
@@ -239,7 +257,7 @@
     }
 }
 @container uplink (max-width: 17.5rem) {
-    .cl-overview #view .cl-uplink .ifacebox-head { column-gap: .44rem; }
+
     .cl-overview #view .cl-uplink .ifacebox-head > :is(img,svg) { width: 1.78rem; height: 1.78rem; }
     .cl-overview #view .cl-uplink .ifacebox-head > strong { font-size: .94rem; }
     .cl-overview #view .cl-uplink .ifacebox-head [data-up="protocol"] { font-size: .835rem; }

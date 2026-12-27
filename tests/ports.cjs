@@ -23,7 +23,6 @@ async function inspect(page,state,change,reduced){
     return {port:n.querySelector('.ifacebox-head').textContent,link:n.dataset.clLink,change:n.dataset.clChange||null,
       label:svg?.getAttribute('aria-label'),width:svg?.getBoundingClientRect().width,speed:speed?.textContent,
       cable:getComputedStyle(svg.querySelector('.cl-cable')).opacity,
-      tip:getComputedStyle(svg.querySelector('.cl-tip')).opacity,
       pins:getComputedStyle(svg.querySelector('.cl-pins')).opacity,
       motion:getComputedStyle(svg.querySelector('.cl-cable')).animationName,
       counters:n.querySelectorAll('.cl-total').length};
@@ -35,7 +34,6 @@ async function inspect(page,state,change,reduced){
     assert.equal(item.change,item.port==='eth1'?change:null,JSON.stringify(ports));
     assert.equal(item.label,item.port+' '+(live?'已连接':'未连接'));
     assert.equal(item.cable,live?'1':'0');
-    assert.equal(item.tip,live?'1':'0');
     assert.equal(item.pins,live?'0':'1');
     assert.equal(item.counters,2);
     assert(item.width>=26);
@@ -64,7 +62,7 @@ async function simulate(engine,exportBook){
     const read=async()=>page.locator(bank).evaluate(section=>{
       const clean=section.cloneNode(true);
       clean.removeAttribute('style');
-      clean.querySelectorAll('img,.cbi-tooltip,.cbi-title [data-clickable],.zonebadge').forEach(n=>n.remove());
+      clean.querySelectorAll('img,.cbi-tooltip,.cbi-title [data-clickable],.zonebadge,.cl-rates').forEach(n=>n.remove());
       clean.querySelectorAll('[data-cl-change]').forEach(n=>n.removeAttribute('data-cl-change'));
       clean.querySelectorAll('[title]').forEach(n=>n.removeAttribute('title'));
       return clean.outerHTML;
@@ -82,16 +80,19 @@ async function simulate(engine,exportBook){
     await inspect(page,'up','up',!exportBook);
     assert.deepEqual(errors,[]);
     if (exportBook) {
-      const css=['cascade.css','optics.css','widgets.css','jacks.css','readings.css'].map(name=>fs.readFileSync(path.join(source,name),'utf8')).join('\n')
+      const css=['cascade.css','optics.css','widgets.css','jacks.css','details.css','readings.css'].map(name=>fs.readFileSync(path.join(source,name),'utf8')).join('\n')
         .replace(/url\(["']?[^()"']+\.(?:svg|webp)(?:#[\w-]+)?["']?\)/g,'none');
       const demo=fs.readFileSync(path.join(__dirname,'ports.html'),'utf8')
         .replace('/*STYLES*/',()=>css)
+        .replace('/*RATES*/',()=>fs.readFileSync(path.join(source,'rates.js'),'utf8'))
         .replace('<!--CONNECTED-->',()=>before)
         .replace('<!--EMPTY-->',()=>after);
       assert(!demo.includes('<img') && !demo.includes('<form'));
       fs.writeFileSync(file,demo);
       await page.goto(standalone);
       await page.waitForSelector('#cable');
+      await page.waitForSelector('.cl-rate-line[d]');
+      assert.equal(await page.locator('.cl-rate-value small:not(:empty)').count(),2);
       await page.locator('#cable').click();
       await inspect(page,'down','down',false);
       await page.locator('#cable').click();

@@ -110,7 +110,7 @@ async function scenario(browser,engine,width,height,mode,lang,field) {
             const main6=page.locator(up).nth(1).locator('.cl-up-primary .cl-up-value');
             await verifyCopy(main6,ipv6);
             assert.equal(await page.locator(up+' [data-up=prefix]:visible').count(),1);
-            assert.equal(await page.locator(up+' svg.cl-up-tunnel:visible').count(),2);
+            assert.equal(await page.locator(up+' img[data-cl-device="pppoe"]:visible').count(),2);
             assert.equal(await page.locator(up+' .cl-up-chart:visible').count(),1);
             assert(!/📊|📈/.test(await page.locator(net).innerText()));
             const labels=await page.locator(up).first().locator('[data-up=dns] > strong').allTextContents();

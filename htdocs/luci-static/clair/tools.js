@@ -30,19 +30,15 @@
         if (!cells.length) return;
         const actions = cells.map(c => one(c, ':scope > .diag-action > .cbi-button'));
         if (actions.some(a => !a)) return;
-        let group = one(map, ':scope > .cl-tools-tabs');
-        if (!group) {
-            const names = actions.map(action => {
-                const first = one(action, 'ul > li');
-                const label = (first || action).textContent.trim();
-                return label.replace(/\bIPv[46]\b/ig, '').trim() || label;
-            });
-            group = node('div', 'cl-tools-tabs');
+        if (!one(map, ':scope > .cl-tools-tabs')) {
+            const group = node('div', 'cl-tools-tabs');
             group.setAttribute('role', 'tablist');
             group.setAttribute('aria-label', _('Diagnostics'));
-            group.style.setProperty('--cl-tools-count', String(cells.length));
             cells.forEach((cell, i) => {
-                const name = names[i];
+                const action = actions[i];
+                const first = one(action, 'ul > li');
+                const label = (first || action).textContent.trim();
+                const name = label.replace(/\bIPv[46]\b/ig, '').trim() || label;
                 const button = node('button', '', name);
                 button.type = 'button';
                 button.dataset.clToolTab = String(i);
@@ -62,17 +58,18 @@
                     field.setAttribute('aria-label', name + ' · ' +
                         (field.tagName === 'SELECT' ? _('Device') : _('Host')));
                 }
-                if (actions[i].tagName === 'BUTTON') {
+                if (action.tagName === 'BUTTON') {
                     const run = _('Run','Clair');
-                    actions[i].dataset.clRun = run;
-                    actions[i].setAttribute('aria-label', run + ' ' + name);
+                    action.dataset.clRun = run;
+                    action.setAttribute('aria-label', run + ' ' + name);
                 }
                 group.append(button);
             });
             table.before(group);
             table.setAttribute('role','presentation');
-            output.setAttribute('aria-label', _('Command output','Clair'));
-            if (!output.placeholder) output.placeholder = _('Command output','Clair');
+            const caption = _('Command output','Clair');
+            output.setAttribute('aria-label', caption);
+            if (!output.placeholder) output.placeholder = caption;
         }
         map.classList.add('cl-tools-map');
     }
@@ -144,11 +141,21 @@
         if (!source || source===translated) return true;
         return /^zh/i.test(document.documentElement.lang) && !/^[\x00-\x7f]+$/.test(translated);
     }
+    function policyColumns(defaults = false) {
+        // The Simplified Chinese firewall catalog uses different terminology
+        // for Input and Output. LuCI's routing view has a matching pair.
+        const simplified = /^zh(?:$|[-_](?:cn|sg|hans)(?:[-_]|$))/i.test(document.documentElement.lang);
+        return {
+            input: simplified ? _('Ingress') : _('Input'),
+            output: simplified ? _('Egress') : _('Output'),
+            forward: defaults ? _('Forward') : _('Intra-zone forwarding','Clair'),
+            masq: _('IPv4 masquerading','Clair')
+        };
+    }
     function policyLabels(scope) {
         const names={
-            input:_('Input'), output:_('Output'),
-            forward:scope.classList.contains('cl-zone-defaults') ? _('Forward') : _('Intra-zone forwarding','Clair'),
-            masq:_('IPv4 masquerading','Clair'), out:_('Forward to','Clair'), in:_('Allow forwarding from','Clair')
+            ...policyColumns(scope.classList.contains('cl-zone-defaults')),
+            out:_('Forward to','Clair'), in:_('Allow forwarding from','Clair')
         };
         for(const label of many(scope,'.cbi-value[data-name] > label.cbi-value-title')){
             const caption=names[label.parentElement.dataset.name];
@@ -159,18 +166,16 @@
     }
 
     function zoneRows(section) {
-        const columns={input:_('Input'),output:_('Output'),forward:_('Intra-zone forwarding','Clair'),masq:_('IPv4 masquerading','Clair'),_info:_('Source and forwarding','Clair')};
+        const columns={...policyColumns(),_info:_('Source and forwarding','Clair')};
+        const headings = one(section,'.cbi-section-table-titles');
         for (const row of many(section, '.cbi-section-table-row[data-sid]')) {
             const name = one(row, '.zone-src strong')?.textContent.trim();
-            const dest=one(row,'.zone-dest');
-            if(dest){
-                const named=one(dest,'.zonebadge:not(.zonebadge-empty)');
-                dest.dataset.clDirection=named?_('Forward to','Clair'):_('Cross-zone','Clair');
-            }
+            const dest = one(row,'.zone-dest:has(> .zonebadge-empty:only-child)');
+            if (dest) dest.dataset.clDirection = _('Cross-zone','Clair');
             for(const cell of many(row,':scope > td[data-name]')){
                 const key=columns[cell.dataset.name];
                 if(typeof key!=='string')continue;
-                const th=section.querySelector('.cbi-section-table-titles')?.cells[cell.cellIndex];
+                const th=headings?.cells[cell.cellIndex];
                 if (!originalCaption(th?.textContent.trim() || cell.dataset.title,key)) continue;
                 if (th && !th.children.length && th.textContent!==key)th.textContent=key;
                 cell.dataset.title=key;

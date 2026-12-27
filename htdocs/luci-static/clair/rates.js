@@ -7,48 +7,68 @@
     if (!view || window.L?.env?.dispatchpath?.join('/') !== 'admin/status/overview' ||
         !L.Poll || !L.require || document.querySelector('.cl-rates')) return;
 
-    const panel = document.createElement('section');
-    panel.className = 'cl-rates';
-    panel.setAttribute('aria-label', 'WAN');
-    const units = ['B/s', 'KiB/s', 'MiB/s', 'GiB/s'];
-    const number = new Intl.NumberFormat(document.documentElement.lang || undefined,
-        { maximumSignificantDigits: 3, useGrouping: false });
-    const windowSize = 30, maxAge = 8;
-
-    function card(direction, text) {
-        const container = document.createElement('div');
-        container.className = 'cl-rate';
-        container.dataset.direction = direction;
-        const label = document.createElement('span');
-        label.className = 'cl-rate-label';
-        label.textContent = text;
-        const value = document.createElement('span');
-        value.className = 'cl-rate-value';
-        value.dir = 'ltr';
-        const digits = document.createElement('b');
-        const unit = document.createElement('small');
-        digits.textContent = '—';
-        value.append(digits, ' ', unit);
-        const ns = 'http://www.w3.org/2000/svg';
-        const plot = document.createElementNS(ns, 'svg');
-        plot.setAttribute('class', 'cl-rate-plot');
-        plot.setAttribute('viewBox', '0 0 120 32');
-        plot.setAttribute('preserveAspectRatio', 'none');
-        plot.setAttribute('aria-hidden', 'true');
-        const line = document.createElementNS(ns, 'path');
-        line.setAttribute('stroke', 'currentColor');
-        line.setAttribute('stroke-width', '1.8');
-        line.setAttribute('stroke-linejoin', 'round');
-        line.setAttribute('vector-effect', 'non-scaling-stroke');
-        line.setAttribute('fill', 'none');
-        plot.append(line);
-        container.append(label, value, plot);
-        panel.append(container);
-        return { direction, digits, unit, line };
+    function element(tag, cls, text) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text) n.textContent = text;
+        return n;
     }
 
+    const panel = element('section', 'cl-rates');
+    panel.setAttribute('aria-label', 'WAN');
+    const units = ['B/s', 'KiB/s', 'MiB/s', 'GiB/s'];
+    const locale = document.documentElement.lang || undefined;
+    const number = new Intl.NumberFormat(locale,
+        { maximumSignificantDigits: 3, useGrouping: false });
+    const windowSize = 30, maxAge = 8;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function svg(tag, attrs) {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+        return node;
+    }
+
+    function card(direction, text) {
+        const container = element('div', 'cl-rate');
+        container.dataset.direction = direction;
+        const arrow = element('span', 'cl-rate-icon');
+        arrow.setAttribute('aria-hidden', 'true');
+        const label = element('span', 'cl-rate-label', text);
+        const value = element('span', 'cl-rate-value');
+        value.dir = 'ltr';
+        const digits = element('b', null, '—'), unit = element('small');
+        value.append(digits, ' ', unit);
+        const gradient = svg('linearGradient', { id: 'cl-rate-' + direction, 'data-direction': direction, gradientUnits: 'userSpaceOnUse',
+            x1: 0, x2: 0, y1: 2, y2: 31 });
+        gradient.append(svg('stop', { offset: 0, 'stop-color': 'currentColor', 'stop-opacity': .24 }),
+            svg('stop', { offset: 1, 'stop-color': 'currentColor', 'stop-opacity': 0 }));
+        const trace = svg('g', { 'data-direction': direction });
+        const area = svg('path', { fill: 'url(#' + gradient.id + ')' });
+        const line = svg('path', { class: 'cl-rate-line', stroke: 'currentColor',
+            'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round',
+            'vector-effect': 'non-scaling-stroke', fill: 'none' });
+        trace.append(area, line);
+        plot.append(gradient, trace);
+        container.append(arrow, label, value);
+        panel.append(container);
+        return { direction, digits, unit, area, line };
+    }
+
+    const history = element('div', 'cl-rate-history');
+    history.dir = 'ltr';
+    history.setAttribute('aria-hidden', 'true');
+    const plot = svg('svg', { class: 'cl-rate-plot', viewBox: '0 0 120 32',
+        preserveAspectRatio: 'none' });
     const cards = [card('tx', _('Upload')), card('rx', _('Download'))];
-    view.before(panel);
+    const ticks = element('div', 'cl-rate-ticks');
+    const relative = Intl.RelativeTimeFormat && new Intl.RelativeTimeFormat(
+        locale, { numeric: 'auto', style: 'short' });
+    for (const seconds of [-windowSize, -windowSize / 2, 0]) {
+        ticks.append(element('bdi', null, relative ? relative.format(seconds, 'second') : seconds + ' s'));
+    }
+    history.append(plot, ticks);
+    panel.append(history);
 
     // Rows contain [Unix seconds, RX bytes, RX packets, TX bytes, TX packets].
     // Never count a reset, empty history slot or missing WAN as zero traffic.
@@ -99,29 +119,106 @@
         return clock.expires - now;
     }
 
+    // Use monotone Hermite segments: pass through the samples without adding
+    // peaks, dipping below zero or drawing across gaps in the counter history.
+    function paths(points, field, end) {
+        const x = p => 120 - (end - p.time) * 120 / windowSize;
+        const y = p => 30 - 28 * p[field];
+        const slope = (a, b) => (y(b) - y(a)) / (x(b) - x(a));
+        const joins = (a, b) => a && b && a.time === b.time - b.dt;
+        const tangent = i => {
+            const a = points[i - 1], b = points[i], c = points[i + 1];
+            if (!joins(a, b) || !joins(b, c)) return 0;
+            const u = slope(a, b), v = slope(b, c);
+            return u * v > 0 ? 2 * u * v / (u + v) : 0;
+        };
+        let line = '', area = '', run = '', start;
+        points.forEach((p, i) => {
+            const prev = points[i - 1], to = x(p) + ' ' + y(p).toFixed(2);
+            if (!joins(prev, p)) {
+                // The first rate is the mean over the interval ending at p.
+                // Include its start without inventing earlier history.
+                start = Math.max(0, x(p) - p.dt * 120 / windowSize);
+                run = start === x(p) ? 'M' + to : 'M' + start + ' ' + y(p).toFixed(2) + 'L' + to;
+            } else if (prev[field] === p[field]) {
+                run += 'L' + to;
+            } else {
+                const h = (x(p) - x(prev)) / 3;
+                run += 'C' + (x(prev) + h).toFixed(2) + ' ' + (y(prev) + tangent(i - 1) * h).toFixed(2)
+                    + ' ' + (x(p) - h).toFixed(2) + ' ' + (y(p) - tangent(i) * h).toFixed(2) + ' ' + to;
+            }
+            if (!joins(p, points[i + 1])) {
+                line += run;
+                if (start !== x(p)) area += run + 'V30H' + start + 'Z';
+            }
+        });
+        return { line, area };
+    }
+
+    // The two directions share a scale and fixed time slots. During a
+    // refresh only the height of matching slots changes; neither the plot
+    // nor the numbers move sideways. Breaks and resets repaint immediately.
+    function draw(points, time) {
+        for (const { direction, line, area } of cards) {
+            const d = paths(points, direction, time);
+            if (line.getAttribute('d') !== d.line) line.setAttribute('d', d.line);
+            if (area.getAttribute('d') !== d.area) area.setAttribute('d', d.area);
+        }
+    }
+    let previous, frame;
+    function paint(series, devices) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        const last = series[series.length - 1];
+        if (!last) {
+            previous = null;
+            for (const { line, area } of cards) {
+                line.removeAttribute('d');
+                area.removeAttribute('d');
+            }
+            return;
+        }
+        const peak = Math.max(1, ...series.map(row => Math.max(row.tx, row.rx)));
+        const points = series.map(({ time, dt, tx, rx }) => ({ time, dt, tx: tx / peak, rx: rx / peak }));
+        const before = previous;
+        const delta = last.time - (before?.time || 0);
+        const steady = before && before.devices === devices && delta > 0 && delta <= maxAge &&
+            series.some(p => p.time === before.time && p.tx === before.tx && p.rx === before.rx) &&
+            before.points.length === points.length && points.every((p, i) =>
+                p.time - before.points[i].time === delta && p.dt === before.points[i].dt);
+        previous = { ...last, devices, points };
+        // An idle link advances its timestamps with no change in geometry.
+        if (!steady || reduced.matches || document.hidden ||
+            points.every((p, i) => p.tx === before.points[i].tx && p.rx === before.points[i].rx))
+            return draw(points, last.time);
+        const start = performance.now();
+        function update(now) {
+            frame = 0;
+            const progress = Math.min(1, Math.max(0, (now - start) / 440));
+            if (progress === 1 || reduced.matches || document.hidden || !panel.isConnected) return draw(points, last.time);
+            const t = progress * progress * (3 - 2 * progress);
+            draw(points.map((p, i) => ({
+                time: p.time, dt: p.dt,
+                tx: before.points[i].tx * (1 - t) + p.tx * t,
+                rx: before.points[i].rx * (1 - t) + p.rx * t
+            })), last.time);
+            frame = requestAnimationFrame(update);
+        }
+        frame = requestAnimationFrame(update);
+    }
+
     function display(series, devices) {
         clearTimeout(expiry);
         const last = series[series.length - 1];
         const remaining = last ? lifetime(last.time, devices) : 0;
-        for (const { direction, digits, unit, line } of cards) {
-            if (remaining <= 0) {
-                digits.textContent = '—';
-                unit.textContent = '';
-                line.removeAttribute('d');
-                continue;
-            }
-            let n = last[direction], index = 0;
+        paint(remaining > 0 ? series : [], devices);
+        for (const { direction, digits, unit } of cards) {
+            let n = remaining > 0 ? last[direction] : 0, index = 0;
             while (n >= 1024 && index < units.length - 1) { n /= 1024; index++; }
-            digits.textContent = number.format(n);
-            unit.textContent = units[index];
-            const peak = Math.max(1, ...series.map(row => row[direction]));
-            const path = series.map((row, i) => {
-                const draw = series[i - 1]?.time === row.time - row.dt;
-                const x = 120 - 120 * (last.time - row.time) / windowSize;
-                const y = 30 - 28 * row[direction] / peak;
-                return (draw ? 'L' : 'M') + x + ' ' + y.toFixed(1);
-            });
-            line.setAttribute('d', path.join(''));
+            const label = remaining > 0 ? number.format(n) : '—';
+            const suffix = remaining > 0 ? units[index] : '';
+            if (digits.textContent !== label) digits.textContent = label;
+            if (unit.textContent !== suffix) unit.textContent = suffix;
         }
         if (remaining > 0) expiry = setTimeout(() => display([]), remaining * 1000);
     }
@@ -134,10 +231,18 @@
         let busy = false, visible = true, generation = 0, visibility;
         const active = () => visible && !document.hidden && !panel.hidden && panel.isConnected &&
             L.Poll.active() && panel.getClientRects().length;
-        const suspend = () => { generation++; };
+        const suspend = () => {
+            generation++;
+            if (frame && previous) {
+                cancelAnimationFrame(frame);
+                draw(previous.points, previous.time);
+                frame = 0;
+            }
+        };
         const tabChanged = () => document.hidden ? suspend() : poll();
         function disable() {
             clearTimeout(expiry);
+            paint([]);
             visibility?.disconnect();
             document.removeEventListener('poll-stop', suspend);
             document.removeEventListener('visibilitychange', tabChanged);
@@ -196,6 +301,9 @@
     const ready = () => {
         if (!view.querySelector('.cbi-section')) return;
         observer.disconnect();
+        const ports = view.querySelector(':scope > [data-cl-section="port-status"]');
+        if (ports && ports.style.display !== 'none') ports.append(panel);
+        else view.prepend(panel);
         start().catch(() => panel.remove());
     };
     const observer = new MutationObserver(ready);

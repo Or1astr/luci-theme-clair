@@ -53,7 +53,7 @@ body.cl-app #cl-workspace #maincontent.container:has(#view > .cbi-map.cl-panel-m
     container: cl-fields / inline-size;
 }
 #view > .cl-panel-map .cl-panel-block:has(.cbi-dropdown[open], .cbi-filebrowser.open) { z-index:40; }
-#view > .cl-panel-map .cl-panel-block:not(:has(> .cl-panel-option:not(.hidden):not([hidden]), > .cl-panel-guide)) { display:none; }
+#view > .cl-panel-map .cl-panel-block:not(:has(> .cl-panel-option:not(.hidden,[hidden]), > .cl-panel-guide)) { display:none; }
 @supports (clip-path:shape(from 0 0,line to 100% 0,line to 0 100%,close)) {
     #view > .cl-panel-map .cl-panel-block.cl-rounded-surface { background:transparent; }
 }
@@ -95,7 +95,7 @@ body.cl-app #cl-workspace #maincontent.container:has(#view > .cbi-map.cl-panel-m
     display:contents; text-align:start;
 }
 #view > .cl-panel-map[id] .cl-panel-option.cl-panel-direct .cl-panel-control {
-    width:100%; min-width:0; max-width:100%; grid-row:1; grid-column:2;
+    width:100%; min-width:0; max-width:100%; grid-area:1/2;
     margin:0; justify-self:end;
 }
 #view > .cl-panel-map[id] .cl-panel-option.cl-panel-context > .cbi-value-title { align-self:end; }
@@ -109,8 +109,8 @@ body.cl-app #cl-workspace #maincontent.container:has(#view > .cbi-map.cl-panel-m
 #view > .cl-panel-map[id] .cl-panel-option.cl-panel-direct:is([data-cl-kind=switch],[data-cl-kind=choice],[data-cl-kind=action]) {
     padding-block:.64rem;
 }
-#view > .cl-panel-map[id] .cl-panel-option.cl-panel-direct:is([data-cl-kind=switch],[data-cl-kind=action]) .cl-panel-control {
-    width:auto; justify-self:end; margin:0;
+#view > .cl-panel-map[id] .cl-panel-option:is([data-cl-kind=switch],[data-cl-kind=choice],[data-cl-kind=action]) .cl-panel-control {
+    width:auto;
 }
 #view > .cl-panel-map[id] .cl-panel-option[data-cl-kind=number] .cl-panel-control {
     width:clamp(5.8rem,23cqi,9rem); font-variant-numeric:tabular-nums;
@@ -118,7 +118,6 @@ body.cl-app #cl-workspace #maincontent.container:has(#view > .cbi-map.cl-panel-m
 #view > .cl-panel-map[id] .cl-panel-option[data-cl-kind=number] .cl-panel-control input {
     text-align:end; font-variant-numeric:tabular-nums;
 }
-#view > .cl-panel-map[id] .cl-panel-option[data-cl-kind=choice] .cl-panel-control { width:auto; }
 #view > .cl-panel-map[id] .cl-panel-option[data-cl-kind=choice] select:not([multiple]) {
     max-width:100%; min-height:var(--panel-control); padding-inline-start:.55rem; text-align:end;
     text-align-last:end; line-height:1.3;
@@ -188,14 +187,13 @@ body.cl-app #cl-workspace #maincontent.container:has(#view > .cbi-map.cl-panel-m
 #view > .cl-panel-map[id] .cl-panel-option:not(.cl-panel-direct) > .cbi-value-field { min-width:0; }
 
 /* Paired status values remain outputs. Their own poll can replace the text. */
-#view > .cl-panel-map[id] .cl-panel-readouts:not([data-tab]),
-#view > .cl-panel-map[id] .cl-panel-readouts[data-tab-active=true] {
+#view > .cl-panel-map[id] .cl-panel-readouts:is(:not([data-tab]),[data-tab-active=true]) {
     display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
     gap:.84rem 0; padding-block:.88rem; text-align:start;
 }
 #view > .cl-panel-map[id] .cl-panel-readouts > .cl-panel-option[data-cl-kind=read] {
     display:flex; flex-direction:column; align-items:flex-start; gap:.22rem; padding:0 1.2rem;
-    border:0; border-inline-start:1px solid var(--line); min-width:0;
+    border:0; border-inline-start:1px solid var(--line);
 }
 #view > .cl-panel-map[id] .cl-panel-readouts > .cl-panel-option[data-cl-kind=read]:first-child {
     border-inline-start:0; padding-inline-start:0;
@@ -270,9 +268,7 @@ body.cl-app #cl-workspace #maincontent.container:has(#view > .cbi-map.cl-panel-m
         [data-cl-kind=list],[data-cl-kind=file],[data-cl-kind=editor],[data-cl-kind=options]) > .cbi-value-field {
         display:flex; align-items:stretch; flex-direction:column; gap:.42rem;
     }
-    #view > .cl-panel-map[id] .cl-panel-option.cl-panel-direct .cl-panel-control {
-        max-width:100%; min-width:0; align-self:center;
-    }
+    #view > .cl-panel-map[id] .cl-panel-option.cl-panel-direct .cl-panel-control { align-self:center; }
     #view > .cl-panel-map[id] .cl-panel-option.cl-panel-direct:is([data-cl-kind=switch],[data-cl-kind=number],
         [data-cl-kind=choice],[data-cl-kind=action]) {
         min-height:3.33rem; padding-block:.6rem; row-gap:.18rem;
@@ -403,7 +399,7 @@ body.cl-app #cl-workspace #maincontent.container:has(#view > .cbi-map.cl-panel-m
     margin:0; padding:0; font-size:0; border-radius:.87rem;
 }
 #view #cbi-dockerd-auth.cl-registry-editor td .cbi-dropdown[open] > ul.dropdown {
-    inset-inline-start:0 !important; inset-inline-end:0 !important;
+    inset-inline:0 !important;
     width:100%; min-width:0; max-width:100%; margin-inline:0;
 }
 #view #cbi-dockerd-auth.cl-registry-editor td .cbi-dropdown li {
@@ -565,7 +561,6 @@ body[data-route=admin-system-flash] #view .cbi-value[data-name=actions] .cbi-val
     word-break:normal; white-space:normal; overflow-wrap:anywhere; min-width:0;
 }
 #view [data-cl-docker=overview] #containers-table tr > :first-child { width:38%; }
-#view [data-cl-docker=overview] .cbi-section button { min-height:var(--dm-h); border-radius:99px; }
 @container dm (max-width:53rem) {
     #view [data-cl-docker=overview] .cl-docker-summary { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
 }
@@ -596,6 +591,7 @@ body[data-route=admin-system-flash] #view .cbi-value[data-name=actions] .cbi-val
     padding:0; margin:0; border:none; overflow-wrap:anywhere; word-break:normal;
     text-align:start; white-space:normal; line-height:1.42; background:none;
 }
+#view [data-cl-docker=overview] .cbi-section button,
 #view [data-cl-docker] .cbi-button { border-radius:99px; min-height:var(--dm-h); }
 #view [data-cl-docker] button[data-cl-op]:not(.spinning) {
     display:inline-flex; align-items:center; justify-content:center; min-width:0; max-width:100%;
@@ -681,9 +677,8 @@ body[data-route=admin-system-flash] #view .cbi-value[data-name=actions] .cbi-val
 #view [data-cl-docker-list] td:is([data-name=Mountpoint],[data-name=Command]) output {
     font:440 .85rem/1.51 var(--font-mono); white-space:pre-wrap; overflow-wrap:anywhere; user-select:text;
 }
-#view [data-cl-docker-list] td:is([data-name=Mountpoint],[data-name=Command],[data-name=RepoTags]) { grid-column:span 2; }
 #view [data-cl-docker-list=volume] td[data-name=Mountpoint] { grid-column:span 3; }
-#view [data-cl-docker-list=image] td[data-name=RepoTags] { grid-column:span 1; }
+#view [data-cl-docker-list=container] td[data-name=Command],
 #view [data-cl-docker-list=image] td[data-name=Created] { grid-column:span 2; }
 #view [data-cl-docker-list=image] [data-name=_selected] .cbi-checkbox {
     position:relative; display:inline-flex; align-items:center; margin:0; gap:0;
@@ -700,6 +695,7 @@ body[data-route=admin-system-flash] #view .cbi-value[data-name=actions] .cbi-val
 #view [data-cl-docker-list] .cl-docker-actions > div > button[data-cl-op] {
     display:inline-flex; flex:0 1 auto; padding-inline:1.04rem;
 }
+#view [data-cl-docker-list] .cbi-section-create button,
 #view [data-cl-docker-list] .cl-docker-actions > div > button:not(.cbi-button-negative) {
     color:var(--accent); background:var(--dm-control); box-shadow:var(--soft-light);
 }
@@ -714,11 +710,31 @@ body[data-route=admin-system-flash] #view .cbi-value[data-name=actions] .cbi-val
 }
 #view [data-cl-docker-list] > table > tfoot > tr > td br { display:none; }
 #view [data-cl-docker-list] .cbi-section-create { margin:.72rem 0 0; }
-#view [data-cl-docker-list] .cbi-section-create button { background:var(--dm-control); color:var(--accent); box-shadow:var(--soft-light); }
+
+/* Container inspection and editing are the everyday actions. Place the
+ * remaining native controls behind one explicit, reversible expansion. */
+#view [data-cl-docker-list] .cl-docker-more {
+    display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+    padding:.44rem .8rem; border-radius:2rem; min-height:max(44px,var(--dm-h));
+    line-height:1.3; font-size:.925rem;
+}
+#view [data-cl-docker-list] .cl-docker-more[aria-expanded=true]::after {
+    content:""; width:.42rem; height:.42rem; border:solid currentColor;
+    border-width:1.6px 1.6px 0 0; transform:translateY(.12rem) rotate(-45deg);
+}
+#view [data-cl-docker-list] .cl-docker-actions > div > .cl-docker-more[aria-expanded=false] ~ button[data-cl-op] {
+    display:none;
+}
+#view [data-cl-docker-list] > .cl-table-order {
+    margin-block:.2rem; margin-inline-start:auto; margin-inline-end:0;
+    width:fit-content; min-width:5.25rem; max-width:100%; field-sizing:content;
+}
+#view [data-cl-docker-list] > .cl-table-order + table > thead tr[data-cl-table-head=sort] { display:none; }
+#view [data-cl-docker-list] > .cl-table-order + table > tbody > tr:first-child { border-top:0; padding-block-start:.35rem; }
 @container dm (max-width:53rem) {
     #view [data-cl-docker-list] thead tr { gap:.05rem .86rem; }
     #view [data-cl-docker-list] tbody > tr { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.72rem 1rem; }
-    #view [data-cl-docker-list] td:is([data-name=cid],[data-name=Mountpoint],[data-name=Command],[data-name=Ports]) { grid-column:1/-1; }
+    #view [data-cl-docker-list] td:is([data-name=cid],[data-name=Mountpoint],[data-name=Command],[data-name=Ports]),
     #view [data-cl-docker-list=container] td[data-name=Created],
     #view [data-cl-docker-list=volume] td[data-name=CreatedAt] { grid-column:1/-1; }
     #view [data-cl-docker-list=volume] > table > tbody > tr > td[data-name=CreatedAt],
@@ -732,19 +748,24 @@ body[data-route=admin-system-flash] #view .cbi-value[data-name=actions] .cbi-val
     #view [data-cl-docker-list] .cl-docker-actions > div > button[data-cl-op] {
         width:100%; min-height:44px; padding:.46rem .4rem; margin:0;
     }
+    #view [data-cl-docker-list] .cl-docker-more { min-width:0; padding-inline:.36rem; overflow-wrap:anywhere; }
+    #view [data-cl-docker-list] .cl-docker-actions > div > .cl-docker-more[aria-expanded=true] ~ button.export {
+        grid-column:1/-1; grid-row:3; background:none; box-shadow:none;
+    }
+    #view [data-cl-docker-list] .cl-docker-actions > div > .cl-docker-more[aria-expanded=true] ~ button:is(.kill,.remove) {
+        grid-row:4; margin:0;
+    }
 }
 @container dm (max-width:38rem) {
     #view [data-cl-docker-list] thead tr { gap:.02rem .73rem; }
     #view [data-cl-docker-list] > table > thead > tr > th[data-sortable-row] { font-size:.817rem; }
     #view [data-cl-docker-list] .cl-docker-actions > div > button[data-cl-op]::after { font-size:.87rem; }
     #view [data-cl-docker-tool] .td :is(.cbi-input-text,.cbi-dropdown:not(.cbi-button)) { font-size:max(16px,1rem); }
-    #view [data-cl-docker-tool=build] > table > tbody > tr,
-    #view [data-cl-docker-tool=import] > table > tbody > tr {
+    #view :is([data-cl-docker-tool=build],[data-cl-docker-tool=import]) > table > tbody > tr {
         display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.61rem;
     }
     #view [data-cl-docker-tool=build] td[data-name^=_image],
-    #view [data-cl-docker-tool=import] td:has(input.cbi-input-text),
-    #view [data-cl-docker-tool=import] td[data-name=_import] { grid-column:1/-1; }
+    #view [data-cl-docker-tool=import] td:is(:has(input.cbi-input-text),[data-name=_import]) { grid-column:1/-1; }
     #view [data-cl-docker-tool] td button[data-cl-op] { width:100%; }
     #view [data-cl-docker-tool=build] td button[data-cl-op] { padding-inline:.55rem; }
 }
@@ -848,32 +869,165 @@ body[data-route=admin-services-dockerman-events] #cl-workspace #maincontent.cont
     #view p.controls > .nowrap + .nowrap { border-block-start:none; border-inline-start:1px solid var(--line); }
 }
 
-/* Container inspection and editing are the everyday actions. Place the
- * remaining native controls behind one explicit, reversible expansion. */
-#view [data-cl-docker-list] .cl-docker-more {
-    display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
-    padding:.44rem .8rem; border-radius:2rem; min-height:max(44px,var(--dm-h));
-    color:var(--accent); background:var(--fill); line-height:1.3; font-size:.925rem;
+/* Argon uses one global form for two sets of the same three values. */
+#view #cbi-argon.cl-panel-map {
+    --panel-r:var(--cl-panel-radius);
+    --panel-gap:clamp(.9rem,1.45vw,1.125rem);
 }
-#view [data-cl-docker-list] .cl-docker-more[aria-expanded=true]::after {
-    content:""; width:.42rem; height:.42rem; border:solid currentColor;
-    border-width:1.6px 1.6px 0 0; transform:translateY(.12rem) rotate(-45deg);
+#view #cbi-argon .cl-panel-section:has(> .cl-argon-help) { position:relative; }
+#view #cbi-argon .cl-panel-section:has(> .cl-argon-help) > h3 {
+    margin:0 0 .45rem;
+    padding-inline-end:6rem;
+    min-height:var(--panel-control);
+    display:flex; align-items:center;
 }
-#view [data-cl-docker-list] .cl-docker-actions > div > .cl-docker-more[aria-expanded=false] ~ button[data-cl-op] {
-    display:none;
+#view #cbi-argon .cl-argon-help > summary {
+    display:flex; align-items:center; justify-content:end; gap:.5rem;
+    position:absolute; inset-block-start:0; inset-inline-end:0;
+    min-height:var(--panel-control); min-width:2.75rem;
+    color:var(--accent); font-size:.93rem; font-weight:510;
+    list-style:none; cursor:pointer;
 }
-#view [data-cl-docker-list] > .cl-table-order {
-    margin-block:.2rem; margin-inline-start:auto; margin-inline-end:0;
-    width:fit-content; min-width:5.25rem; max-width:100%; field-sizing:content;
+#view #cbi-argon .cl-argon-help > summary::-webkit-details-marker { display:none; }
+#view #cbi-argon .cl-argon-help > summary::after {
+    content:""; width:.51rem; height:.51rem;
+    border:solid currentColor; border-width:0 1.75px 1.75px 0;
+    margin:-.15rem .22rem 0 0; transform:rotate(45deg);
 }
-#view [data-cl-docker-list] > .cl-table-order + table > thead tr[data-cl-table-head=sort] { display:none; }
-#view [data-cl-docker-list] > .cl-table-order + table > tbody > tr:first-child { border-top:0; padding-block-start:.35rem; }
-@container dm (max-width:53rem) {
-    #view [data-cl-docker-list] .cl-docker-more { min-width:0; padding-inline:.36rem; overflow-wrap:anywhere; }
-    #view [data-cl-docker-list] .cl-docker-actions > div > .cl-docker-more[aria-expanded=true] ~ button.export {
-        grid-column:1/-1; grid-row:3; background:none; box-shadow:none;
+#view #cbi-argon .cl-argon-help[open] > summary::after { transform:rotate(225deg); margin-block:.15rem 0; }
+#view #cbi-argon .cl-argon-help > .cbi-map-descr {
+    font-size:.9rem; line-height:1.5; margin:0 0 .8rem; color:var(--panel-ink);
+}
+#view #cbi-argon .cl-argon-help:not([open]) ~ .cl-argon-form .cbi-value-description { display:none; }
+#view #cbi-argon .cl-argon-form { align-items:stretch; }
+#view #cbi-argon .cl-argon-form .cl-panel-heading {
+    font-weight:610; font-size:1.07rem; line-height:1.42;
+    padding:.61rem 0 .13rem;
+}
+#view #cbi-argon .cl-argon-form .cl-panel-option:not([data-cl-kind=action]) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,8.25rem);
+    gap:.25rem .65rem; padding-block:.54rem;
+}
+#view #cbi-argon .cl-argon-form .cl-panel-option > .cbi-value-title {
+    align-self:center; font-weight:450; font-size:.965rem;
+}
+#view #cbi-argon .cl-argon-form .cl-panel-option > .cbi-value-field { display:contents; }
+#view #cbi-argon .cl-argon-form .cl-panel-option .cl-panel-control {
+    grid-area:1/2; width:100%; text-align:end; position:relative;
+}
+#view #cbi-argon .cl-argon-form .cl-panel-option .cbi-value-description {
+    grid-area:2/1/3/-1; padding-block:0 .22rem;
+}
+#view #cbi-argon .cl-argon-form .cl-panel-control :is(input.cbi-input-text,select:not([multiple])) {
+    width:100%; min-width:0; min-height:var(--panel-control);
+    text-align:end; text-align-last:end; font-variant-numeric:tabular-nums;
+    border-radius:var(--cl-control-radius);
+}
+#view #cbi-argon .cl-argon-form .cl-panel-control select:not([multiple]) {
+    background-color:transparent; box-shadow:none;
+}
+#view #cbi-argon .cl-argon-form .cl-panel-control[data-cl-swatch]::before {
+    content:""; position:absolute; top:50%; inset-inline-start:.7rem; transform:translateY(-50%);
+    width:1.1rem; height:1.1rem; border-radius:50%;
+    background:var(--cl-argon-color); box-shadow:inset 0 0 0 1px var(--line); pointer-events:none;
+}
+#view #cbi-argon .cl-argon-form .cl-panel-control[data-cl-swatch] input { padding-inline-start:2rem; }
+#view #cbi-argon .cl-argon-form .cl-panel-block:has([data-name="_save"]) {
+    --cl-fill:transparent;
+    padding:0;
+}
+#view #cbi-argon .cl-argon-form .cl-panel-option[data-name="_save"] {
+    display:flex; align-items:center; justify-content:end; padding:0; min-height:0;
+}
+#view #cbi-argon .cl-argon-form [data-name="_save"] > .cbi-value-title { display:none; }
+#view #cbi-argon .cl-argon-form [data-name="_save"] .cl-panel-control { width:auto; }
+#view #cbi-argon .cl-argon-form [data-name="_save"] button {
+    min-height:44px; color:var(--cl-command-ink);
+    background:var(--cl-command-bg); border-radius:var(--cl-command-radius);
+    box-shadow:var(--cl-command-shadow); padding-inline:1.18rem;
+    font-size:.94rem; font-weight:560;
+}
+@container cl-form (min-width:42rem) {
+    #view #cbi-argon .cl-argon-form { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #view #cbi-argon .cl-argon-form .cl-panel-block:has([data-name="online_wallpaper"]) {
+        display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+        column-gap:calc(2 * var(--panel-x) + var(--panel-gap));
     }
-    #view [data-cl-docker-list] .cl-docker-actions > div > .cl-docker-more[aria-expanded=true] ~ button:is(.kill,.remove) {
-        grid-row:4; margin:0;
+    #view #cbi-argon .cl-argon-form .cl-panel-option[data-name="mode"] { border-block-start:0; }
+}
+#view #cbi-argon .cl-argon-upload > h3, #view #cbi-argon #cbi-filelist > h3 {
+    margin:.4rem 0 .75rem; font-size:1.105rem; line-height:1.42; font-weight:610;
+}
+#view #cbi-argon #cbi-filelist > h3:has(+ select.cl-table-order) { margin-block:0 .4rem; }
+#view #cbi-argon .cl-argon-upload > h3 {
+    display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap;
+    gap:.25rem .75rem;
+}
+#view #cbi-argon .cl-argon-upload > h3 > span {
+    font-size:.895rem; color:var(--secondary); font-weight:420; font-variant-numeric:tabular-nums;
+}
+#view #cbi-argon .cl-argon-upload .cl-panel-option[data-name="_upload_bg"] {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.36rem 1rem;
+    padding-block:.72rem;
+}
+#view #cbi-argon .cl-argon-upload .cbi-section-descr {
+    grid-column:1; margin:0; color:var(--text); font-size:.92rem; line-height:1.48;
+}
+#view #cbi-argon .cl-argon-upload .cl-panel-option[data-name="_upload_bg"] .cbi-value-description {
+    grid-column:1; grid-row:auto; margin:0; font-size:.89rem;
+}
+#view #cbi-argon .cl-argon-upload .cbi-value-description code { padding:0; background:none; font-size:clamp(.76rem,4.4cqi,.84rem); }
+#view #cbi-argon .cl-argon-upload [data-name="_upload_bg"] .cl-panel-control {
+    grid-area:1/2/3/3; align-self:center;
+}
+#view #cbi-argon .cl-argon-upload [data-name="_upload_bg"] button,
+#view #cbi-argon #cbi-filelist table .cbi-button-remove {
+    font-size:.91rem; font-weight:520; padding-inline:1rem;
+    min-height:var(--panel-control); min-width:2.75rem;
+    border-radius:var(--cl-control-radius);
+}
+#view #cbi-argon .cl-argon-upload [data-name="_upload_bg"] button { color:var(--accent); background:var(--panel-field); }
+#view #cbi-argon #cbi-filelist table[data-cl-table] {
+    width:100%; margin:0; background:var(--soft);
+    padding:.36rem var(--panel-x); border-radius:var(--panel-r);
+}
+#view #cbi-argon #cbi-filelist table[data-cl-table=wide] {
+    display:table; table-layout:fixed;
+}
+#view #cbi-argon #cbi-filelist table[data-cl-table=wide] :is(td,th) {
+    line-height:1.4; white-space:normal; overflow-wrap:anywhere;
+}
+#view #cbi-argon #cbi-filelist table[data-cl-table=wide] th:nth-child(2) { width:24%; }
+#view #cbi-argon #cbi-filelist table[data-cl-table=wide] th:nth-child(3) { width:15%; }
+#view #cbi-argon #cbi-filelist table[data-cl-table=wide] :is(th,td):last-child { width:7rem; text-align:end; }
+#view #cbi-argon #cbi-filelist table[data-cl-table=list] [data-cl-table-row] {
+    display:grid; align-items:center;
+    grid-template-columns:minmax(0,1fr) auto auto; gap:.22rem .65rem; padding-block:.8rem;
+}
+#view #cbi-argon #cbi-filelist table[data-cl-table=list] [data-cl-table-col=primary] {
+    grid-area:1/1/2/3; font-weight:540; font-size:.95rem; padding:0;
+}
+#view #cbi-argon #cbi-filelist table[data-cl-table=list] [data-cl-table-col=value] {
+    grid-row:2; display:block; text-align:start;
+    font-size:.825rem; line-height:1.46; color:var(--secondary);
+}
+#view #cbi-argon #cbi-filelist table[data-cl-table=list] [data-cl-table-col=value]::before { content:none; }
+#view #cbi-argon #cbi-filelist table[data-cl-table=list] [data-cl-table-col=actions] {
+    grid-area:1/3/3/4; margin:0; align-self:center;
+}
+@container cl-form (max-width:25rem) {
+    #view #cbi-argon .cl-argon-upload [data-name="_upload_bg"] .cl-panel-control {
+        grid-area:3/1/4/-1; justify-self:end; margin-block-start:.4rem;
     }
+    #view #cbi-argon .cl-argon-upload .cl-panel-option[data-name="_upload_bg"] > .cbi-value-field > :is(.cbi-section-descr,.cbi-value-description) {
+        grid-column:1/-1;
+    }
+}
+@container cl-form (max-width:21rem) {
+    #view #cbi-argon #cbi-filelist table[data-cl-table=list] [data-cl-table-row] {
+        grid-template-columns:minmax(0,1fr) auto;
+    }
+    #view #cbi-argon #cbi-filelist table[data-cl-table=list] [data-cl-table-col=primary] { grid-column:1; }
+    #view #cbi-argon #cbi-filelist table[data-cl-table=list] [data-cl-table-col=value] { grid-column:1; grid-row:auto; }
+    #view #cbi-argon #cbi-filelist table[data-cl-table=list] [data-cl-table-col=actions] { grid-area:1/2/4/3; }
 }

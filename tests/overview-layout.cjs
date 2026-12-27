@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: Apache-2.0
+// Real LuCI includes, simulated byte counters. Never send commands to a router.
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.resolve(__dirname, '../.work/browsers');
+const pw = require('playwright');
+const origin = 'http://127.0.0.1:8743', url = origin + '/cgi-bin/luci/admin/';
+const routes = { overview: 'status/overview?field=1', system: 'system/system', reboot: 'system/reboot' };
+const close = (a, b, name, tolerance = 1.1) => assert(Math.abs(a-b) <= tolerance, name + ': ' + a + ' / ' + b);
+function sample(zero, step) {
+    let tx = 0, rx = 0;
+    const readings = [];
+    for (let i = 0; i <= 32 + step; i++) {
+        tx += i % 7 === 0 ? 1440010 : 9810;
+        rx += i % 5 === 0 ? 12153112 : (i % 3 + 2) * 113600;
+        readings.push([zero + i - 32, rx, i, tx, i]);
+    }
+    return readings.slice(-33);
+}
+async function check(engine) {
+    const browser = await pw[engine].launch(engine === 'chromium' ? { channel:'chrome' } : {});
+    const p = await browser.newPage({ viewport:{width:1440,height:900}, locale:'zh-CN' });
+    p.setDefaultTimeout(8000);
+    const errors = [];
+    p.on('pageerror', error => errors.push(error.message));
+    let step = 0, bare = false, zero = 0, warning = false;
+    await p.route('**/*', async r => {
+        const req = r.request();
+        if (new URL(req.url()).origin !== origin) { errors.push('external request'); return r.abort(); }
+        if (!req.postData() || !req.url().includes('ubus')) return r.continue();
+        const batch = [].concat(req.postDataJSON());
+        if (batch.some(q => ['set','delete','apply','save','commit','reboot'].includes(q.params?.[2]))) {
+            errors.push('unexpected write'); return r.abort();
+        }
+        if (!batch.some(q => ['list','changes','getRealtimeStats'].includes(q.params?.[2]))) return r.continue();
+        const response = await r.fetch(), json = await response.json();
+        for (const {id, params} of batch) {
+            const item = [].concat(json).find(e => e.id === id);
+            if (params?.[2] === 'getRealtimeStats') {
+                if (!zero) zero = Math.floor(Date.now()/1000);
+                item.result = [0, {result:sample(zero, step)}];
+            }
+            if (bare && params?.[2] === 'list' && params?.[3]?.path?.endsWith('/status/include'))
+                item.result[1].entries = item.result[1].entries.filter(e => e.name !== '29_ports.js');
+            if (warning && params?.[2] === 'changes' && params?.[1] === 'uci')
+                item.result = [0, {changes: {system:[['set','lab','description','test']]}}];
+        }
+        return r.fulfill({response, json});
+    });
+    const viewport = async width => {
+        await p.setViewportSize({width, height:900});
+        await p.emulateMedia({colorScheme:width === 393 ? 'dark' : 'light'});
+        await p.waitForTimeout(170);
+    };
+    const goto = async key => {
+        await p.goto(url + routes[key]);
+        await p.waitForSelector('#view.cl-entered');
+        assert.equal(await p.evaluate(() => L.env.sessionid), 'offline');
+    };
+    try {
+        await goto('overview');
+        await p.waitForSelector('.cl-rate-line[d]');
+        await p.evaluate(() => {
+            clearInterval(L.Poll.timer);
+            window.fetchRate = L.Poll.queue.find(t => t.i === 2).fn;
+        });
+        await p.waitForTimeout(300);
+        assert.equal(await p.locator('.cl-rate-ticks > *').count(), 3);
+        step = 2;
+        const frames = await p.evaluate(async () => {
+            const result = [];
+            const n = document.querySelector('.cl-rate-plot'), line = n.querySelector('.cl-rate-line');
+            const record = () => {
+                const box=n.getBoundingClientRect(), data=line.getAttribute('d');
+                result.push([box.x,box.width,data,getComputedStyle(line.parentNode).transform,
+                    [...document.querySelectorAll('.cl-rate-value')].map(e=>e.getBoundingClientRect().x)]);
+            };
+            record(); await window.fetchRate();
+            const start=performance.now();
+            while (performance.now()-start<580) {
+                await new Promise(r=>requestAnimationFrame(r)); record();
+            }
+            return result;
+        });
+        assert(new Set(frames.map(row=>row[2])).size > 3, 'no intermediate frames');
+        for (const row of frames) {
+            close(row[0],frames[0][0],'window edge');
+            close(row[1],frames[0][1],'window width');
+            assert.equal(row[3], 'none');
+            assert.deepEqual(row[4],frames[0][4]);
+            assert.match(row[2],/^M0 /);
+            assert(!/NaN|Infinity/.test(row[2]));
+        }
+        await p.emulateMedia({reducedMotion:'reduce'});
+        step = 4;
+        await p.evaluate(()=>window.fetchRate());
+        const after = await p.locator('.cl-rate-line').first().getAttribute('d');
+        assert.notEqual(after, frames.at(-1)[2], 'motion setting must not suppress fresh data');
+        await p.waitForTimeout(220);
+        assert.equal(await p.locator('.cl-rate-line').first().getAttribute('d'),after);
+        for (const width of [1440,1366,1280,1152,1024,851,768,640,430,393,375,320]) {
+            await viewport(width);
+            const dims = await p.evaluate(()=>{
+                const q=s=>document.querySelector(s), box=n=>n.getBoundingClientRect();
+                const ports = box(q('[data-cl-section="port-status"] .ifacebox').parentElement);
+                const rates = box(q('.cl-rates')), sys = box(q('[data-cl-section="system"]'));
+                const meters=[...document.querySelectorAll('#view .cbi-progressbar')].map(n=>{
+                    const row=n.closest('.tr'), b=box(row), first=box(row.firstElementChild), last=box(row.lastElementChild);
+                    const track=getComputedStyle(row,'::after');
+                    return {section:row.closest('[data-cl-section]').dataset.clSection,
+                        start:box(n.firstElementChild).left-b.left, end:b.width-parseFloat(track.width),
+                        y:last.top-first.top, combined:first.right<=last.left+1, height:parseFloat(track.height)};
+                });
+                const foot=[...document.querySelectorAll('.cl-up-times')].map(box);
+                return {x:document.documentElement.scrollWidth-innerWidth, gap:rates.top-ports.bottom,
+                    ends:rates.bottom<=sys.top, meters,
+                    split:foot[0].x!==foot[1].x, lines:foot.map(f=>f.top),
+                    narrow:[...document.querySelectorAll('.cl-rate-value, .cl-rate-ticks, .cl-rate')].some(n=>n.scrollWidth>n.clientWidth+1)};
+            });
+            assert(dims.x<=1 && !dims.narrow && dims.ends, width+' '+JSON.stringify(dims));
+            assert(dims.gap>=-1 && dims.gap<26,'ports and rates '+width+' '+dims.gap);
+            assert(dims.meters.some(m=>m.section==='network'));
+            for (const m of dims.meters) {
+                close(m.start,0,'left edge '+width); close(m.end,0,'right edge '+width);
+                close(m.height,5,'meter height');
+                if(m.combined && m.section==='network')close(m.y,0,'active connections baseline '+width,3);
+            }
+            if (dims.split) close(dims.lines[0],dims.lines[1],'upstream footer '+width);
+        }
+        await viewport(1440);
+        const toggle = p.locator('[data-cl-section="port-status"] .cbi-title [data-clickable]');
+        await toggle.click();
+        await p.waitForSelector('.cl-rates',{state:'hidden'});
+        await toggle.click();
+        await p.waitForSelector('.cl-rates',{state:'visible'});
+        assert.equal(await p.locator('.cl-rates').count(),1);
+        bare=true; zero=0; step=0;
+        await goto('overview');
+        await p.waitForSelector('#view > .cl-rates .cl-rate-line[d]');
+        assert.equal(await p.locator('[data-cl-section="port-status"]').count(),0);
+        assert(await p.evaluate(()=>document.querySelector('.cl-rates').getBoundingClientRect().bottom <
+            document.querySelector('[data-cl-section="system"]').getBoundingClientRect().top));
+        await goto('system');
+        await p.waitForSelector('#cbi-system-system.cl-system-layout');
+        for(const width of [1440,430,393,320,851,320]) {
+            await viewport(width);
+            const layout=await p.evaluate(()=>{
+                const tabs=document.querySelector('#cbi-system-system > .cbi-tabmenu');
+                const commands=[...document.querySelectorAll('#view > .cbi-page-actions > .cbi-button')];
+                return {count:commands.length,overflow:tabs.scrollWidth-tabs.clientWidth,fade:tabs.dataset.clEdges,
+                    height:commands.map(n=>n.getBoundingClientRect().height),
+                    curve:commands.map(n=>parseFloat(getComputedStyle(n).borderTopLeftRadius)),
+                    shade:getComputedStyle(document.querySelector('.cbi-page-actions .cbi-button-apply')).backgroundImage};
+            });
+            assert.equal(layout.count,3);assert(layout.overflow<=1 && !layout.fade,JSON.stringify({width,layout}));
+            assert(layout.height.every(v=>v>=44) && layout.curve.every(v=>v>=22), JSON.stringify({width,layout}));
+            assert(layout.shade.includes('gradient'));
+            const help=p.locator('.cl-help > summary');
+            assert.equal(await help.count(),1);await help.click();
+            const info=await p.locator('.cl-help .cbi-map-descr').boundingBox();
+            assert(info && info.x>=-1 && info.x+info.width<=width+1);
+            await p.keyboard.press('Escape');
+        }
+        for (warning of [false,true]) {
+            await goto('reboot');
+            const cmd=p.locator('#view > button.cbi-button-action.important');
+            await cmd.waitFor();
+            assert.equal(await p.locator('#view > .alert-message.warning:visible').count(),warning ? 1 : 0);
+            for(const width of [320,1440]) {
+                await viewport(width);
+                const b=await cmd.boundingBox();
+                assert(b.height>=44 && b.x>=0 && b.x+b.width<=width);
+                if(warning) {
+                    const notice=await p.locator('#view > .alert-message.warning').boundingBox();
+                    assert(notice.y+notice.height<=b.y);
+                }
+            }
+        }
+        assert.deepEqual(errors,[]);
+        console.log('PASS',engine,'12 widths, stable plot, no ports, meters, upstream footers, help, command geometry, reboot warning');
+    } finally { await browser.close(); }
+}
+(async()=>{for(const engine of ['webkit','chromium'])await check(engine)})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -180,7 +180,7 @@ async function run(browser,engine,port) {
         const series=await p.evaluate(async()=>{
             const frames=[],start=performance.now();
             while(performance.now()-start<4300){
-                const nodes=[...document.querySelectorAll('.cl-rate-value,.cl-total')];
+                const nodes=[...document.querySelectorAll('.cl-rate-value'),...document.querySelectorAll('.cl-total')];
                 const pos=nodes.map(n=>{
                     const box=n.getBoundingClientRect();
                     return [Math.round(box.x),Math.round(box.y)];

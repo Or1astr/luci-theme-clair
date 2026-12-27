@@ -94,6 +94,13 @@ config internal 'themes'
     run("install.sh")
     run("install.sh", ok=False)
     invoke("check")
+    # Missing overview assets must fail before changing the active theme.
+    rates = root / build.STATIC / "rates.js"
+    saved_rates = rates.read_bytes()
+    rates.unlink()
+    invoke("activate", ok=False)
+    assert uci("get", media) == "/luci-static/argon"
+    rates.write_bytes(saved_rates)
     invoke("register")
     assert uci("get", media) == "/luci-static/argon"
     assert uci("get", entry) == "/luci-static/clair"

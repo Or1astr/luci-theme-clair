@@ -81,7 +81,7 @@
     text-align: center;
     line-height: 1.4;
 }
-.zonebadge[style*="--zone-color-rgb"], .ifacebox-head[style*="--zone-color-rgb"] {
+:is(.zonebadge,.ifacebox-head)[style*="--zone-color-rgb"] {
     color: var(--text);
     background-color: rgba(var(--zone-color-rgb), .43) !important;
 }
@@ -120,9 +120,10 @@
     pointer-events: none;
     transition: opacity .12s;
 }
-/* showTooltip() measures offsetHeight before assigning top and left. */
-body > .cbi-tooltip:not([style]) { top: 0; left: 0; visibility: hidden; }
-body > .cbi-tooltip[data-cl-inline] { visibility:hidden; }
+/* LuCI measures before positioning, then writes only opacity on mouseout.
+ * Keep an unpositioned tooltip from extending the bottom of the page. */
+body > .cbi-tooltip { top: 0; left: 0; }
+body > .cbi-tooltip:is(:not([style]),[data-cl-inline]) { visibility:hidden; }
 .cl-app .cbi-value-field > .cl-validation {
     display:block; flex:1 0 100%; grid-column:1/-1; width:100%; min-width:0;
     margin-block-start:.39rem; text-align:start; color:var(--danger);
@@ -232,7 +233,7 @@ body > .cbi-tooltip[data-cl-inline] { visibility:hidden; }
     border: 0;
     box-shadow: none;
 }
-.cbi-dropdown[disabled], .cbi-select[disabled] { pointer-events: none; }
+:is(.cbi-dropdown,.cbi-select,.cbi-dynlist)[disabled] { pointer-events: none; }
 .cbi-select:focus-within, .cbi-dropdown:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 .cbi-select > select:focus-visible { outline: none; }
 .cbi-dropdown > ul { flex: 1; list-style: none; min-width: 0; margin: 0; padding: 0; }
@@ -250,6 +251,14 @@ body > .cbi-tooltip[data-cl-inline] { visibility:hidden; }
 .cbi-dropdown[empty] > ul:not(.dropdown) { flex: 0; }
 .cbi-dropdown > ul > li[placeholder] { color: var(--secondary); }
 .cbi-dropdown img { width: auto; max-height: 1.33em; vertical-align: middle; }
+/* A selected device should use the available line beside its glyph.
+ * An SVG's intrinsic width can otherwise force the text into a tiny column. */
+.cbi-dropdown:not(.btn):not([multiple]) > ul:not(.dropdown) > li[display] {
+    flex: 1 1 100%;
+    max-width: 100%;
+}
+.cbi-dropdown > ul > li > img { flex: 0 0 auto; width: 1.33em; height: 1.33em; }
+.cbi-dropdown > ul:not(.dropdown) > li[display] > .hide-open { min-width: 0; overflow-wrap: anywhere; }
 .cbi-select::after, .cbi-dropdown > .open {
     margin-inline-start: auto;
     flex: none;
@@ -388,7 +397,7 @@ body > .cbi-tooltip[data-cl-inline] { visibility:hidden; }
     font-size: 1.25rem;
     color: var(--secondary);
 }
-.cbi-dynlist > .item:hover::after, .cbi-dynlist > .item:focus-visible::after { color: var(--danger); }
+.cbi-dynlist > .item:is(:hover,:focus-visible)::after { color: var(--danger); }
 .cbi-dynlist > .item.dragging { opacity: .45; }
 .cbi-dynlist > .placeholder { border-radius: var(--radius); background: var(--tint); color: transparent; }
 .cbi-dynlist .drag-over { box-shadow: 0 -2px var(--focus); }
@@ -402,7 +411,6 @@ body > .cbi-tooltip[data-cl-inline] { visibility:hidden; }
     padding: 0;
     font-size: 1.15rem;
 }
-.cbi-dynlist[disabled] { pointer-events: none; }
 .cbi-dynlist[disabled] > .item { opacity: var(--disabled-opacity); }
 
 /* File browser */
@@ -487,17 +495,86 @@ body > .cbi-tooltip[data-cl-inline] { visibility:hidden; }
     .cbi-dropdown[open] > ul.dropdown > li[selected] { text-decoration: underline; }
     .spinning::before, .control-group > .cbi-input-password + button::after { background-color: ButtonText; forced-color-adjust: none; }
 }
-/* Replace only existing LuCI radio glyphs; retain their titles,
- * signal thresholds, and the distinction between missing and zero. */
+/* One symbol per device type across interfaces, device rows, selectors,
+ * tooltips and upstream cards. Keep LuCI's img, title and src for updates.
+ * The mask lets both appearance modes use the same stroke geometry. */
+@supports ((mask: url("ethernet.svg")) or (-webkit-mask: url("ethernet.svg"))) {
+    img[src$="/icons/ethernet.svg"] { --cl-device-glyph:url("ethernet.svg"); }
+    img[src$="/icons/ethernet_disabled.svg"] { --cl-device-glyph:url("port-down.svg"); }
+    img:is([src$="/icons/bridge.svg"],[src$="/icons/bridge_disabled.svg"]) {
+        --cl-device-glyph:url("bridge.svg");
+    }
+    img:is([src$="/icons/switch.svg"],[src$="/icons/switch_disabled.svg"]) {
+        --cl-device-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.25' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='2.5' y='10' width='27' height='15' rx='3.5'/%3E%3Cpath d='M8 16v3m5.3-3v3m5.4-3v3m5.3-3v3M8 6h16'/%3E%3C/svg%3E");
+    }
+    img:is([src$="/icons/vlan.svg"],[src$="/icons/vlan_disabled.svg"]) {
+        --cl-device-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.25' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='m16 3 13.5 6.6L16 16.2 2.5 9.6 16 3Zm-13.5 13L16 22.6 29.5 16m-27 6.4L16 29l13.5-6.6'/%3E%3C/svg%3E");
+    }
+    img:is([src$="/icons/tunnel.svg"],[src$="/icons/tunnel_disabled.svg"]) {
+        --cl-device-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.25' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 11C4 7 6 5 9 5h13M3 21c1 4 3 6 6 6h13m5-17c-3-9-11-5-11 6s8 15 11 6M2 16h27m-4.5-4.5L29 16l-4.5 4.5'/%3E%3C/svg%3E");
+    }
+    img:is([src$="/icons/wireguard.svg"],[src$="/icons/wireguard_disabled.svg"]) {
+        --cl-device-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.25' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M16 2.5 27 7v7q0 10-11 15.5Q5 24 5 14V7Z'/%3E%3Ccircle cx='16' cy='13.5' r='2.75'/%3E%3Cpath d='M16 16.5V21'/%3E%3C/svg%3E");
+    }
+    img:is([src$="/icons/vrf.svg"],[src$="/icons/vrf_disabled.svg"]) {
+        --cl-device-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.25' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 23h3c9 0 9-14 18-14h3m-4.5-4.5L28 9l-4.5 4.5M4 9h3c2.5 0 4.5.8 6 2.5M19 20.5q2.5 2.5 6 2.5h3m-4.5-4.5L28 23l-4.5 4.5'/%3E%3C/svg%3E");
+    }
+    img:is([src$="/icons/alias.svg"],[src$="/icons/alias_disabled.svg"]) {
+        --cl-device-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.25' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 26v-5c0-7 4-10 11-10h11m-7-7 7 7-7 7'/%3E%3C/svg%3E");
+    }
+    img[src$="/icons/wifi.svg"] {
+        --cl-device-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 11a20.5 20.5 0 0 1 26 0M7.5 16a13.5 13.5 0 0 1 17 0m-12.7 4.9a6.9 6.9 0 0 1 8.4 0M16 26h.01'/%3E%3C/svg%3E");
+    }
+    img[src$="/icons/wifi_disabled.svg"] {
+        --cl-device-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 4l24 24M3 11l2-1m7-3A20 20 0 0 1 29 11M7.5 16q1.5-1.4 3.1-1.9m7.2-.8q3 .3 6.7 2.7M12 21q2-1.4 4-1.4M16 26h.01'/%3E%3C/svg%3E");
+    }
+    img[data-cl-device="pppoe"], .cbi-dropdown li[data-value^="pppoe-"] > img,
+    img[src*="/icons/tunnel"][title*="pppoe-"] {
+        --cl-device-glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='black' stroke-width='2.45' stroke-linecap='round'%3E%3Cpath d='M14.4 18.5a5.8 5.8 0 0 0 8.2 0l4.7-4.7a5.8 5.8 0 0 0-8.2-8.2l-3.6 3.6M17.6 13.5a5.8 5.8 0 0 0-8.2 0l-4.7 4.7a5.8 5.8 0 0 0 8.2 8.2l3.6-3.6'/%3E%3C/svg%3E");
+    }
+    :is(#maincontent,#modal_overlay,body > .cbi-tooltip) img:is(
+        [src$="/icons/ethernet.svg"],[src$="/icons/ethernet_disabled.svg"],
+        [src$="/icons/bridge.svg"],[src$="/icons/bridge_disabled.svg"],
+        [src$="/icons/switch.svg"],[src$="/icons/switch_disabled.svg"],
+        [src$="/icons/vlan.svg"],[src$="/icons/vlan_disabled.svg"],
+        [src$="/icons/tunnel.svg"],[src$="/icons/tunnel_disabled.svg"],
+        [src$="/icons/wireguard.svg"],[src$="/icons/wireguard_disabled.svg"],
+        [src$="/icons/vrf.svg"],[src$="/icons/vrf_disabled.svg"],
+        [src$="/icons/alias.svg"],[src$="/icons/alias_disabled.svg"],
+        [src$="/icons/wifi.svg"],[src$="/icons/wifi_disabled.svg"]) {
+        content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'/%3E");
+        background-color:var(--cl-device-color, var(--accent));
+        -webkit-mask:var(--cl-device-glyph) center / contain no-repeat;
+        mask:var(--cl-device-glyph) center / contain no-repeat;
+        forced-color-adjust:none;
+    }
+    img[src$="_disabled.svg"] { --cl-device-color:var(--secondary); }
+    @media (forced-colors:active) {
+        img[src*="/icons/"] { --cl-device-color:CanvasText; }
+        img[src$="_disabled.svg"] { --cl-device-color:GrayText; }
+    }
+}
+/* Separate strokes keep round caps identical at fractional icon sizes.
+ * Preserve LuCI's thresholds and the distinct no-signal symbol. */
 @supports (content: url("ethernet.svg")) {
-    :is(#maincontent,#modal_overlay) img[src$="/icons/wifi.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cpath%20d%3D%22M3%2011a20.5%2020.5%200%200%201%2026%200M7.5%2016a13.5%2013.5%200%200%201%2017%200m-12.7%204.9a6.9%206.9%200%200%201%208.4%200M16%2026h.01%22%2F%3E%3C%2Fsvg%3E"); }
-    :is(#maincontent,#modal_overlay) img[src$="/icons/wifi_disabled.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cpath%20d%3D%22M4%204l24%2024M3%2011l2-1m7-3A20%2020%200%200%201%2029%2011M7.5%2016q1.5-1.4%203.1-1.9m7.2-.8q3%20.3%206.7%202.7M12%2021q2-1.4%204-1.4M16%2026h.01%22%20stroke%3D%22%23868993%22%2F%3E%3C%2Fsvg%3E"); }
-    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-000-000.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cg%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M5.5%2026v-7%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M12.5%2026v-12%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M19.5%2026v-17%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M26.5%2026v-22%22%20stroke-opacity%3D%22.24%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
-    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-000-025.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cg%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M5.5%2026v-7%22%2F%3E%3Cpath%20d%3D%22M12.5%2026v-12%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M19.5%2026v-17%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M26.5%2026v-22%22%20stroke-opacity%3D%22.24%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
-    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-025-050.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cg%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M5.5%2026v-7%22%2F%3E%3Cpath%20d%3D%22M12.5%2026v-12%22%2F%3E%3Cpath%20d%3D%22M19.5%2026v-17%22%20stroke-opacity%3D%22.24%22%2F%3E%3Cpath%20d%3D%22M26.5%2026v-22%22%20stroke-opacity%3D%22.24%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
-    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-050-075.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cg%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M5.5%2026v-7%22%2F%3E%3Cpath%20d%3D%22M12.5%2026v-12%22%2F%3E%3Cpath%20d%3D%22M19.5%2026v-17%22%2F%3E%3Cpath%20d%3D%22M26.5%2026v-22%22%20stroke-opacity%3D%22.24%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
-    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-075-100.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cg%20stroke-width%3D%224%22%3E%3Cpath%20d%3D%22M5.5%2026v-7%22%2F%3E%3Cpath%20d%3D%22M12.5%2026v-12%22%2F%3E%3Cpath%20d%3D%22M19.5%2026v-17%22%2F%3E%3Cpath%20d%3D%22M26.5%2026v-22%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
-    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-none.svg"] { content: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20stroke%3D%22%233871b1%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22%3E%3Cstyle%3E%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bstroke%3A%238fc5ff%7D%7D%3C%2Fstyle%3E%3Cpath%20d%3D%22M8%208l16%2016M24%208%208%2024%22%20stroke%3D%22%23858892%22%2F%3E%3C%2Fsvg%3E"); }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-000-000.svg"] {
+        content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke='%233871b1' stroke-width='4' stroke-linecap='round'%3E%3Cstyle%3E@media(prefers-color-scheme:dark){svg{stroke:%238fc5ff}}%3C/style%3E%3Cpath d='M5.5 26v-7' stroke-opacity='.24'/%3E%3Cpath d='M12.5 26v-12' stroke-opacity='.24'/%3E%3Cpath d='M19.5 26v-17' stroke-opacity='.24'/%3E%3Cpath d='M26.5 26v-22' stroke-opacity='.24'/%3E%3C/svg%3E");
+    }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-000-025.svg"] {
+        content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke='%233871b1' stroke-width='4' stroke-linecap='round'%3E%3Cstyle%3E@media(prefers-color-scheme:dark){svg{stroke:%238fc5ff}}%3C/style%3E%3Cpath d='M5.5 26v-7'/%3E%3Cpath d='M12.5 26v-12' stroke-opacity='.24'/%3E%3Cpath d='M19.5 26v-17' stroke-opacity='.24'/%3E%3Cpath d='M26.5 26v-22' stroke-opacity='.24'/%3E%3C/svg%3E");
+    }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-025-050.svg"] {
+        content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke='%233871b1' stroke-width='4' stroke-linecap='round'%3E%3Cstyle%3E@media(prefers-color-scheme:dark){svg{stroke:%238fc5ff}}%3C/style%3E%3Cpath d='M5.5 26v-7'/%3E%3Cpath d='M12.5 26v-12'/%3E%3Cpath d='M19.5 26v-17' stroke-opacity='.24'/%3E%3Cpath d='M26.5 26v-22' stroke-opacity='.24'/%3E%3C/svg%3E");
+    }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-050-075.svg"] {
+        content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke='%233871b1' stroke-width='4' stroke-linecap='round'%3E%3Cstyle%3E@media(prefers-color-scheme:dark){svg{stroke:%238fc5ff}}%3C/style%3E%3Cpath d='M5.5 26v-7'/%3E%3Cpath d='M12.5 26v-12'/%3E%3Cpath d='M19.5 26v-17'/%3E%3Cpath d='M26.5 26v-22' stroke-opacity='.24'/%3E%3C/svg%3E");
+    }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-075-100.svg"] {
+        content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke='%233871b1' stroke-width='4' stroke-linecap='round'%3E%3Cstyle%3E@media(prefers-color-scheme:dark){svg{stroke:%238fc5ff}}%3C/style%3E%3Cpath d='M5.5 26v-7'/%3E%3Cpath d='M12.5 26v-12'/%3E%3Cpath d='M19.5 26v-17'/%3E%3Cpath d='M26.5 26v-22'/%3E%3C/svg%3E");
+    }
+    :is(#maincontent,#modal_overlay) img[src$="/icons/signal-none.svg"] {
+        content:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' fill='none' stroke='%23858892' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M8 8l16 16M24 8 8 24'/%3E%3C/svg%3E");
+    }
 }
 #cbi-network-interface .ifacebox-head[style*="--zone-color-rgb"] {
     align-self: center; width: fit-content; min-width: 3.65rem;
@@ -512,13 +589,3 @@ body > .cbi-tooltip[data-cl-inline] { visibility:hidden; }
     #cbi-network-interface .td.cbi-section-actions .cbi-button:not([disabled]):hover { background: var(--fill); }
     #cbi-network-interface .td.cbi-section-actions .cbi-button-remove:not([disabled]):hover { background: var(--danger-fill); }
 }
-
-/* A selected device should use the available line beside its glyph.
- * An SVG's intrinsic width can otherwise force the text into a tiny column. */
-.cbi-dropdown:not(.btn):not([multiple]) > ul:not(.dropdown) > li[display] {
-    flex: 1 1 100%;
-    max-width: 100%;
-}
-.cbi-dropdown > ul > li > img { flex: 0 0 auto; width: 1.33em; height: 1.33em; }
-.cbi-dropdown > ul:not(.dropdown) > li[display] > .hide-open { min-width: 0; overflow-wrap: anywhere; }
-

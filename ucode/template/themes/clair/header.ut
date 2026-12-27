@@ -12,7 +12,7 @@
     const label = entityencode(striptags(dispatched?.title ? _(dispatched.title) : ''), true);
     const lang = dispatcher.lang;
     const rtl = match(lang, /^(ar|fa|he|ur)([-_]|$)/);
-    const ver = '0.1.14';
+    const ver = '0.1.15';
     http.prepare_content('text/html; charset=UTF-8');
 -%}
 <!doctype html>
@@ -45,7 +45,6 @@
     {% if (!clair_login): %}
     <link rel="stylesheet" href="{{ media }}/widgets.css?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/facets.css?v={{ ver }}">
-    <link rel="stylesheet" href="{{ media }}/jacks.css?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/switches.css?v={{ ver }}">
     <script defer src="{{ media }}/switches.js?v={{ ver }}"></script>
     <link rel="stylesheet" href="{{ media }}/panels.css?v={{ ver }}">
@@ -80,6 +79,8 @@
     <link rel="stylesheet" href="{{ media }}/inspect.css?v={{ ver }}">
     <script defer src="{{ media }}/inspect.js?v={{ ver }}"></script>
     {% if (ctx.path[2] == 'overview'): %}
+    <link rel="stylesheet" href="{{ media }}/jacks.css?v={{ ver }}">
+    <link rel="stylesheet" href="{{ media }}/readings.css?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/uplinks.css?v={{ ver }}">
     <script defer src="{{ media }}/rates.js?v={{ ver }}"></script>
     <script defer src="{{ media }}/uplinks.js?v={{ ver }}"></script>
@@ -95,9 +96,6 @@
     {% endif %}
     {% if (ctx.path[1] == 'services' || ctx.path[1] == 'status'): %}
     <link rel="stylesheet" href="{{ media }}/live-values.css?v={{ ver }}">
-    {% endif %}
-    {% if (ctx.path[1] == 'network' || ctx.path[1] == 'status'): %}
-    <link rel="stylesheet" href="{{ media }}/readings.css?v={{ ver }}">
     {% endif %}
     {% endif %}
     {% endif %}
