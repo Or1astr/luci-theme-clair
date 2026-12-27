@@ -503,14 +503,85 @@
         return true;
     }
 
-    // LuCI rewrites the chain's first child (heading), returns its last
-    // child (table) and follows heading.nextElementSibling to jump to rows.
-    // Keep both in place, with the compact sort control outside the chain.
-    function legacyChain(chain) {
-        if (!chain.isConnected || chain.dataset.empty !== 'false' ||
-            chain.parentElement.classList.contains('ci-chain-wrap')) return;
-        const table = one(chain,':scope > h4 + table.table');
-        if (!table || table.rows[0]?.cells.length !== 10) return;
+    // Extract only substitutions whose surrounding text matches the very
+    // translation used by the native renderer. Unknown templates stay intact.
+    function substitution(text, template, token) {
+        const parts = template.split(token);
+        if (parts.length !== 2 || !text.startsWith(parts[0]) || !text.endsWith(parts[1])) return;
+        return text.slice(parts[0].length,text.length - parts[1].length);
+    }
+    function ruleLabels(table) {
+        const headings = table.rows[0]?.cells;
+        if (headings?.length !== 2 || !headings[1].matches('th')) return;
+        const rows = Array.from(table.rows).slice(1);
+        if (rows.some(row => !row.matches('tr') ||
+            !(row.cells.length === 2 || row.cells[0]?.hasAttribute('colspan')))) return;
+        const format = _('Rule comment: %s', 'nft comment');
+        table.dataset.ciRules = '';
+        const counted = one(table,'td > .nft-counter');
+        // nftables renders static, unsorted rows. Give the *original* counter
+        // a real right-hand column. No parsing or recalculation of values.
+        if (counted) table.rows[0].append(el('th','th ci-traffic',_('Traffic')));
+        for (const row of rows) {
+            if (row.cells.length !== 2) continue;
+            const [match,action] = row.cells;
+            action.dataset.ciLabel = headings[1].textContent.trim();
+            if (counted) {
+                const cell = el('td','td ci-traffic');
+                cell.append(...all(match,':scope > .nft-counter'));
+                row.append(cell);
+            }
+            const conditions = el('span','ci-matches');
+            for (const field of Array.from(match.childNodes))
+                if (!field.matches?.('.nft-comment')) conditions.append(field);
+            match.append(conditions);
+            const note = one(match,'.nft-comment > .cbi-tooltip');
+            if (!note || note.childElementCount) continue;
+            const name = substitution(note.textContent,format,'%s');
+            if (name) {
+                note.setAttribute('aria-label',note.textContent);
+                note.textContent = name;
+            }
+        }
+        for (const tip of all(table,'.nft-counter,.nft-set,.nft-list')) {
+            if (!tip.hasAttribute('tabindex') && one(tip,':scope > .cbi-tooltip')) tip.tabIndex = 0;
+        }
+    }
+
+    function nftHeading(entry) {
+        const {head,table,control} = entry;
+        const title = head.textContent.trim();
+        for (const pattern of [_('Traffic filter chain "%h"'),_('Route action chain "%h"'),
+            _('NAT action chain "%h"'),_('Rule container chain "%h"')]) {
+            const name = substitution(title,pattern,'%h');
+            if (!name) continue;
+            entry.name = name;
+            const kind = pattern.replace(/["“«「]?%h["”»」]?/,'').trim();
+            control.append(el('b','',name),el('span','ci-kind',kind));
+            break;
+        }
+        if (!control.children.length) control.append(title);
+        const label = el('span','ci-chain-title');
+        label.append(...control.childNodes);
+        control.append(label);
+        control.setAttribute('aria-label',title);
+        if (entry.empty) {
+            control.append(el('span','ci-empty-chain',table.rows[1].textContent.trim()));
+        } else {
+            control.append(el('span','ci-match-label',table.rows[0].cells[0].textContent.trim()));
+            control.dataset.ciVerdict = table.rows[0].cells[1].textContent.trim();
+            if (table.rows[0].cells[2]) control.dataset.ciTraffic = table.rows[0].cells[2].textContent.trim();
+        }
+        head.replaceChildren(control);
+    }
+
+    // The legacy renderer rewrites the chain's first child (heading), returns
+    // its last child (table) and follows heading.nextElementSibling to jump to
+    // rows. Keep both intact, with persistent controls outside the chain.
+    function legacyChain(entry) {
+        const {chain,table,control,owner} = entry;
+        control.setAttribute('aria-label',_('Chain')+' '+entry.name);
+        if (entry.empty || one(owner,':scope > .ci-sort')) return;
         const sort = sortControl(table);
         if (!sort) return;
         sort.setAttribute('aria-label',chain.dataset.chain + ' · ' + _('Sort', 'Clair'));
@@ -524,45 +595,244 @@
             }
             sort.selectedIndex = 0;
         });
-        const wrap = el('div','ci-chain-wrap');
-        chain.before(wrap);
-        wrap.append(chain,sort);
-        const cleanup = new MutationObserver(() => {
-            if (chain.parentNode !== wrap) {
-                cleanup.disconnect();
-                wrap.remove();
-            }
-        });
-        cleanup.observe(wrap,{childList:true});
+        chain.after(sort);
     }
+
     function prepareFirewall(view) {
-        if (one(view,'[data-tab="iptables"]') && one(view,'button[data-raw-counters]')) {
-            view.dataset.ciFirewall = 'legacy';
-            for (const chain of all(view,'[data-chain][data-empty]')) legacyChain(chain);
-            // LuCI sets data-empty once per chain after refreshing its rows.
-            // Avoid watching every counter, comment and row on each poll.
-            new MutationObserver(changes => {
-                for (const change of changes) {
-                    if (change.oldValue !== change.target.dataset.empty && change.target.matches('[data-chain]'))
-                        legacyChain(change.target);
-                }
-            }).observe(view,{subtree:true,attributes:true,attributeFilter:['data-empty'],attributeOldValue:true});
-            return true;
+        const legacy = Boolean(one(view,'[data-tab="iptables"]') && one(view,'button[data-raw-counters]'));
+        if (!legacy && !one(view,'.nft-table')) return false;
+        view.dataset.ciFirewall = legacy ? 'legacy' : 'nft';
+        const find = el('input');
+        const bar = tools(find,_('Search rules and chains', 'Clair'));
+        bar.classList.add('ci-rule-tools');
+        const picker = el('select','ci-jump');
+        const prompt = _('Jump to chain', 'Clair');
+        picker.setAttribute('aria-label',prompt);
+        bar.append(picker);
+        const none = el('p','ci-no-rule',_('No matching rules or chains', 'Clair'));
+        none.setAttribute('role','status');
+        none.hidden = bar.hidden = true;
+        view.append(none);
+        const desktop = matchMedia('(min-width:851px)');
+        function place() {
+            if (!view.isConnected) return;
+            const title = document.querySelector('#cl-bar .cl-bar-inner > #cl-title');
+            if (desktop.matches && title) title.after(bar);
+            else view.prepend(bar);
         }
-        if (!one(view,'.nft-table')) return false;
-        view.dataset.ciFirewall = 'nft';
-        for (const table of all(view,'.nft-chain > table.nft-rules')) {
-            const headings = table.rows[0]?.cells;
-            if (headings?.length !== 2 || !headings[1].matches('th')) continue;
-            table.dataset.ciRules = '';
-            if (one(table,'.nft-counter')) headings[0].dataset.ciTraffic = _('Traffic');
-            for (const row of table.rows) {
-                if (row.cells.length === 2 && row.cells[1].matches('td'))
-                    row.cells[1].dataset.ciLabel = headings[1].textContent.trim();
+        place();
+        desktop.addEventListener?.('change',place);
+
+        const byChain = new WeakMap();
+        const fold = new WeakSet();
+        let searchFold = new WeakSet();
+        let entries = [], query = '', waiting = location.hash;
+        const closed = item => query ? searchFold.has(item) : fold.has(item);
+        function disclose(item) {
+            const state = closed(item);
+            item.owner.toggleAttribute('data-ci-folded',state);
+            item.control.setAttribute('aria-expanded',String(!state));
+        }
+        function toggle(item) {
+            const state = query ? searchFold : fold;
+            if (state.has(item)) state.delete(item);
+            else state.add(item);
+            disclose(item);
+        }
+        function identify(chain) {
+            const empty = legacy ? chain.dataset.empty === 'true' : Boolean(one(chain,'td:only-child[colspan]'));
+            let item = byChain.get(chain);
+            if (item) {
+                if (item.empty !== empty) {
+                    item.empty = empty;
+                    item.head.removeAttribute('data-ci-empty');
+                    if (!empty) {
+                        fold.delete(item);
+                        searchFold.delete(item);
+                        legacyChain(item);
+                    } else {
+                        item.head.dataset.ciEmpty = item.table.rows[1]?.textContent.trim() || '';
+                    }
+                }
+                return item;
             }
-            for (const tip of all(table,'.nft-counter,.nft-set,.nft-list')) {
-                if (!tip.hasAttribute('tabindex') && one(tip,':scope > .cbi-tooltip')) tip.tabIndex = 0;
+            const head = one(chain,':scope > h4[id]');
+            const table = one(chain,':scope > table.table');
+            if (!head || !table) return;
+            if (legacy) {
+                if (table.rows[0]?.cells.length !== 10) return;
+            } else {
+                ruleLabels(table);
+                if (!table.hasAttribute('data-ci-rules')) return;
             }
+            const control = el('button','ci-chain-toggle');
+            control.type = 'button';
+            const owner = legacy ? el('div','ci-chain-wrap') : chain;
+            const group = chain.closest(legacy ? '[data-table]' : '.nft-table');
+            if (!group) return;
+            item = {chain,control,head,table,group,empty,owner,name:chain.dataset.chain || head.textContent.trim()};
+            byChain.set(chain,item);
+            if (legacy) {
+                chain.before(owner);
+                owner.append(chain,control);
+                legacyChain(item);
+                if (empty) {
+                    head.dataset.ciEmpty = table.rows[1]?.textContent.trim() || '';
+                    fold.add(item);
+                }
+                head.addEventListener('click',ev => {
+                    if (!ev.target.closest('.references,a,button,.jump') && !window.getSelection()?.toString()) toggle(item);
+                });
+            } else {
+                nftHeading(item);
+                if (empty && !one(chain,'.nft-chain-hook')) fold.add(item);
+            }
+            control.addEventListener('click',()=>toggle(item));
+            return item;
+        }
+
+        // Match query terms within one rule, its chain and its parent table.
+        // Presentation flags leave the native row order and visibility alone.
+        function filter() {
+            const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+            const visible = new Set();
+            let found = false;
+            for (const item of entries) {
+                const {chain,owner,head,group,table} = item;
+                const title = query ? [one(group,'h3')?.textContent,head.textContent,item.name,
+                    one(chain,'.nft-chain-hook')?.textContent].join(' ').toLowerCase() : '';
+                const terms = words.filter(word=>!title.includes(word));
+                let show = !terms.length;
+                if (query || owner.hasAttribute('data-ci-searched')) {
+                    for (const row of table.rows) {
+                        if (row.cells[0]?.matches('th')) continue;
+                        const text = terms.length ? row.textContent.toLowerCase() : '';
+                        const miss = terms.some(word=>!text.includes(word));
+                        row.toggleAttribute('data-ci-miss',miss);
+                        if (!miss) show = true;
+                    }
+                    owner.toggleAttribute('data-ci-searched',Boolean(query));
+                }
+                owner.toggleAttribute('data-ci-miss',!show);
+                owner.toggleAttribute('data-ci-native-hide',chain.style.display === 'none');
+                disclose(item);
+                if (show && active(item) && chain.style.display !== 'none') {
+                    found = true;
+                    visible.add(group);
+                }
+            }
+            for (const group of all(view,legacy?'[data-table]':'.nft-table'))
+                group.toggleAttribute('data-ci-miss',Boolean(query) && !visible.has(group));
+            none.hidden = !query || found;
+        }
+
+        function active(item) {
+            return !legacy || item.chain.closest('[data-tab]')?.dataset.tabActive === 'true';
+        }
+        function index() {
+            const grouped = new Map();
+            for (const [i,item] of entries.entries()) {
+                if (!active(item) || item.chain.style.display === 'none') continue;
+                if (!grouped.has(item.group)) {
+                    const opt = el('optgroup');
+                    opt.label = one(item.group,'h3')?.textContent.trim() || item.group.dataset.table;
+                    grouped.set(item.group,opt);
+                }
+                grouped.get(item.group).append(new Option(item.name,String(i)));
+            }
+            const stub = new Option(prompt,'',true,true);
+            stub.disabled = true;
+            picker.replaceChildren(stub,...grouped.values());
+            picker.hidden = grouped.size === 0;
+            bar.hidden = !entries.length;
+        }
+        function clear() {
+            searchFold = new WeakSet();
+            query = find.value = '';
+            filter();
+        }
+        function reveal(item,focus) {
+            if (query) clear();
+            if (!active(item)) {
+                const tab = item.chain.closest('[data-tab]')?.dataset.tab;
+                all(view,'li[data-tab]').find(n=>n.dataset.tab === tab)?.querySelector('a')?.click();
+            }
+            if (item.chain.style.display === 'none' && item.empty) {
+                one(view,'button[data-hide-empty="true"]')?.click();
+                if (item.chain.style.display !== 'none') item.owner.removeAttribute('data-ci-native-hide');
+            }
+            fold.delete(item);
+            disclose(item);
+            if (focus) item.control.focus({preventScroll:true});
+            item.head.scrollIntoView({block:'start'});
+        }
+        function navigate() {
+            if (!waiting || !view.isConnected) return;
+            let id;
+            try { id = decodeURIComponent(waiting.slice(1)); }
+            catch (_) { waiting = ''; return; }
+            const item = entries.find(n=>n.head.id === id);
+            if (!item) return;
+            waiting = '';
+            reveal(item,false);
+        }
+        function scan() {
+            entries = all(view,legacy?'[data-chain][data-empty]':'.nft-chain').map(identify).filter(Boolean);
+            index();
+            filter();
+            navigate();
+        }
+        find.addEventListener('input',()=>{
+            query = find.value.trim();
+            searchFold = new WeakSet();
+            filter();
+            if (desktop.matches && view.getBoundingClientRect().top < 0)
+                view.scrollIntoView({block:'start'});
+        });
+        find.addEventListener('keydown',ev=>{
+            if (ev.key !== 'Escape' || !find.value || ev.isComposing) return;
+            ev.preventDefault();
+            clear();
+        });
+        picker.addEventListener('change',()=>{
+            const item = picker.value && entries[Number(picker.value)];
+            picker.selectedIndex = 0;
+            if (item) reveal(item,true);
+        });
+        window.addEventListener('hashchange',()=>{ waiting = location.hash; navigate(); });
+        view.addEventListener('click',ev=>{
+            if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || ev.button !== 0) return;
+            const link = ev.target.closest('a[href^="#"],.jump');
+            if (!link) return;
+            if (!legacy) {
+                waiting = link.hash;
+                navigate();
+            } else {
+                const group = link.closest('[data-table]');
+                const item = entries.find(n => n.group === group && n.name === link.textContent);
+                if (item) reveal(item,false);
+            }
+        },true);
+        scan();
+        if (legacy) {
+            // Native refresh sets data-empty after replacing the row nodes.
+            // Sorting instead replaces rows without changing data-empty.
+            new MutationObserver(changes=>{
+                let rescan = false, refresh = false;
+                for (const {type,target,oldValue,attributeName,removedNodes} of changes) {
+                    if (type === 'attributes') {
+                        if (attributeName === 'data-empty' && oldValue === target.dataset.empty) refresh = true;
+                        else rescan = true;
+                    } else if (target.classList.contains('ci-chain-wrap') && !one(target,'[data-chain]')) {
+                        target.remove();
+                        rescan = true;
+                    } else if (target.matches('table.table,tbody')) refresh = true;
+                    else if (Array.from(removedNodes).some(n=>n.matches?.('[data-chain], [data-table]'))) rescan = true;
+                }
+                if (rescan) scan();
+                else if (refresh && query) filter();
+            }).observe(view,{subtree:true,attributes:true,childList:true,attributeOldValue:true,
+                attributeFilter:['data-empty','data-tab-active','data-hide-empty','data-raw-counters']});
         }
         return true;
     }

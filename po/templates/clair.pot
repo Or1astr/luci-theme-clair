@@ -629,3 +629,19 @@ msgstr ""
 msgctxt "Clair"
 msgid "unset and matching the number of CPUs"
 msgstr ""
+
+msgctxt "Clair"
+msgid "Search rules and chains"
+msgstr ""
+
+msgctxt "Clair"
+msgid "Jump to chain"
+msgstr ""
+
+msgctxt "Clair"
+msgid "No matching rules or chains"
+msgstr ""
+
+msgctxt "Clair"
+msgid "Total traffic"
+msgstr ""

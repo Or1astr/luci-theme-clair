@@ -25,6 +25,7 @@ def layout(login=False, rejected=False):
           '<script src="/cgi-bin/luci/admin/translations/@@LANG@@"></script>\n'
           '<script src="/luci-static/resources/cbi.js"></script>\n'
           '<script defer src="/luci-static/clair/shell.js?v={{ ver }}"></script>\n' +
+          '<script defer src="/luci-static/clair/rates.js?v={{ ver }}"></script>\n' +
           ''.join(f'<link rel="stylesheet" href="/luci-static/clair/{page}.css">\n'
                   f'<script defer src="/luci-static/clair/{page}.js"></script>\n'
                   for page in ['details','panels','tables','network','tools','inspect','plugins','uplinks','leases','firewall-lists'])) + '<link rel="stylesheet" href="/luci-static/clair/live-values.css">\n<link rel="stylesheet" href="/luci-static/clair/readings.css">\n</head>\n' + src[src.index('<body '):]
@@ -51,7 +52,7 @@ def layout(login=False, rejected=False):
             src = re.sub(r'{{ entityencode\(version\.'+k+r'.*? }}',v,src)
     src = (src.replace("{{ replace(lang, '_', '-') }}", "@@LANG@@")
            .replace("{{ rtl ? 'rtl' : 'ltr' }}","ltr").replace("{{ media }}","/luci-static/clair")
-           .replace("{{ ver }}","0.1.13").replace("{{ host }}","OpenWrt")
+           .replace("{{ ver }}","0.1.14").replace("{{ host }}","OpenWrt")
            .replace("{{ label ? label + ' · ' : '' }}","@@TITLE@@ · ")
            .replace("{{ label }}","@@TITLE@@").replace("{{ dispatcher.build_url() }}","/cgi-bin/luci/"))
     src = re.sub(r"{{ _\('([^']+)'\) }}",r'\1',src)

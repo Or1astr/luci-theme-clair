@@ -630,3 +630,19 @@ msgstr "sin definir (100)"
 msgctxt "Clair"
 msgid "unset and matching the number of CPUs"
 msgstr "sin definir (igual al número de CPU)"
+
+msgctxt "Clair"
+msgid "Search rules and chains"
+msgstr "Buscar reglas y cadenas"
+
+msgctxt "Clair"
+msgid "Jump to chain"
+msgstr "Ir a la cadena"
+
+msgctxt "Clair"
+msgid "No matching rules or chains"
+msgstr "No hay reglas ni cadenas coincidentes"
+
+msgctxt "Clair"
+msgid "Total traffic"
+msgstr "Tráfico total"

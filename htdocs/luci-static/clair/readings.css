@@ -6,38 +6,28 @@
     font-variant-numeric:tabular-nums;
     word-spacing:normal;
 }
-#view [data-cl-section="port-status"] .ifacebox > .ifacebox-body:last-of-type {
-    container:totals / inline-size;
-}
 #view [data-cl-section="port-status"] .ifacebox-body > .cbi-tooltip-container:has(.cl-total) {
     display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-columns:minmax(0,1fr);
     max-width:none;
     align-items:baseline;
     gap:.17rem .32rem;
-    font-size:clamp(.76rem,7.7cqi,.85rem)!important;
+    font-size:.85rem!important;
 }
 #view [data-cl-section="port-status"] .ifacebox .cl-total {
     display:inline-flex; align-items:baseline; gap:.18em; justify-self:start;
     font-weight:450; white-space:nowrap; font-variant-numeric:tabular-nums;
 }
 #view [data-cl-section="port-status"] .cl-total .cl-direction {
-    flex:none; color:var(--accent); font-size:1.06em;
+    flex:none; color:var(--cl-up); font-size:1.06em;
 }
-#view [data-cl-section="port-status"] .cl-total ~ .cl-total .cl-direction { color:var(--secondary) }
+#view [data-cl-section="port-status"] .cl-total ~ .cl-total .cl-direction { color:var(--cl-down) }
 /* Use the same inner width for both ports at a given breakpoint. */
 @container (max-width:37rem) {
     .cl-overview #view > [data-cl-section="port-status"] :is(.cbi-title,.cl-legacy-title) + div > div[style*="grid"] > .ifacebox:nth-child(n) {
         padding-inline:.5rem;
     }
 }
-@container totals (max-width:10.6rem) {
-    #view [data-cl-section="port-status"] .ifacebox-body > .cbi-tooltip-container:has(.cl-total) {
-        grid-template-columns:minmax(0,1fr); row-gap:.21rem;
-        font-size:.845rem!important;
-    }
-}
-
 /* The AP runtime and the two transfer directions should never chase the
  * preceding counter. The digits and suffix inside each column stay together. */
 #view .apm-page .apm-metrics {
@@ -55,4 +45,109 @@
         grid-template-columns:max-content minmax(0,1fr) 3.42rem 3.42rem var(--ci-action);
     }
     #view[data-cl-inspect="processes"] .ci-list .table[data-ci-type] tr > td[data-ci-percent] {font-size:.8125rem}
+}
+
+/* Keep rates and counters distinct: WAN throughput above, cumulative
+ * byte totals directly below the corresponding Ethernet name. */
+.cl-overview { --cl-up:#7251c5; --cl-down:#0866cb; }
+[data-darkmode=true] .cl-overview { --cl-up:#b6a0ff; --cl-down:#73bdff; }
+.cl-counter-label {
+    margin-inline:.7rem auto; color:var(--secondary);
+    font-size:.84rem; font-weight:420; letter-spacing:0;
+}
+.cl-rates {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:clamp(1.5rem,4vw,4rem);
+    margin:.2rem 0 1.45rem; padding:.24rem .12rem 1.35rem;
+    border-bottom:1px solid var(--line);
+}
+.cl-rate {
+    --series:var(--cl-down); display:grid; min-width:0;
+    grid-template-columns:minmax(10.6rem,1fr) minmax(6.5rem,1.35fr);
+    align-items:center; gap:.1rem 1.1rem;
+}
+.cl-rate[data-direction=tx] { --series:var(--cl-up); }
+.cl-rate-label {
+    grid-area:1/1; display:flex; align-items:center; gap:.34em;
+    font-size:.94rem; font-weight:530; color:var(--secondary); overflow-wrap:anywhere;
+}
+.cl-rate-label::before {
+    content:""; width:1em; height:1em; flex:none; background:var(--series);
+    --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 14V2m-5 5 5-5 5 5'/%3E%3C/svg%3E");
+    -webkit-mask:var(--arrow) center/contain no-repeat; mask:var(--arrow) center/contain no-repeat;
+}
+.cl-rate[data-direction=rx] .cl-rate-label::before { transform:rotate(180deg); }
+.cl-rate-value {
+    grid-area:2/1; display:flex; align-items:baseline; gap:.38rem;
+    line-height:1.2; font-size:clamp(1.62rem,2vw,2rem);
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+}
+.cl-rate-value b { font-weight:610; letter-spacing:-.035em; }
+.cl-rate-value small { color:var(--secondary); font-size:.94rem; font-weight:470; }
+.cl-rate-plot {
+    grid-area:1/2/3/3; display:block; width:100%; min-width:0; max-width:18rem;
+    height:3rem; color:var(--series); overflow:visible; pointer-events:none;
+}
+@container (max-width:43rem) {
+    .cl-rates { margin-bottom:1rem; padding-bottom:1rem; column-gap:1.45rem; }
+    .cl-rate { grid-template-columns:minmax(0,1fr); gap:.18rem; }
+    .cl-rate-value { font-size:clamp(1.22rem,6.2cqi,1.65rem); gap:.28rem; flex-wrap:wrap; }
+    .cl-rate-plot { grid-area:3/1; height:1.75rem; margin-top:.3rem; }
+    .cl-rate-value small,.cl-rate-label { font-size:.855rem; }
+}
+@container (min-width:37.01rem) {
+    .cl-overview #view { row-gap:1.55rem; }
+    .cl-overview #view > [data-cl-section="port-status"] :is(.cbi-title,.cl-legacy-title) + div > div[style*="grid"] {
+        padding-block:1.04rem;
+    }
+    .cl-overview #view > [data-cl-section="port-status"] :is(.cbi-title,.cl-legacy-title) + div > div[style*="grid"] > .ifacebox {
+        --jack:2rem; column-gap:.68rem; row-gap:.12rem; padding-inline:clamp(1rem,1.95cqw,1.5rem);
+    }
+    #view [data-cl-section="port-status"] .ifacebox > .ifacebox-body:last-of-type {
+        grid-column:2; padding-top:.32rem;
+    }
+}
+@container (min-width:30.01rem) {
+    .cl-overview #view > [data-cl-section=system] .cl-device-table {
+        grid-template-columns:fit-content(36%) minmax(0,1fr) minmax(0,48%);
+    }
+    .cl-overview #view .cl-device-table .tr {
+        padding-block:.66rem; gap:.85rem; justify-content:start;
+    }
+    .cl-overview #view .cl-device-table .tr > .td:last-child { text-align:start!important; }
+    .cl-overview #view .cl-device-table .tr[data-cl-field=model] {
+        grid-column:2/-1; padding-inline-start:.72rem; max-inline-size:100%; align-self:baseline;
+    }
+    .cl-overview #view .cl-device-table .tr:not([data-cl-field=host],[data-cl-field=model]) {
+        display:grid; grid-template-columns:min(5.25rem,34%) minmax(0,1fr); align-items:baseline;
+    }
+    .cl-overview #view .cl-device-table .tr > .td:first-child { max-width:none; line-height:1.4; font-size:.9rem; }
+    .cl-overview #view .cl-device-table .tr[data-cl-field=architecture] .td > span { justify-content:start; }
+    .cl-overview #view .cl-device-table .tr[data-cl-field=firmware] > .td:last-child { text-wrap:wrap; }
+    .cl-overview #view .cl-device-table:has([data-cl-field=platform] + [data-cl-field=firmware] + [data-cl-field=kernel]) .tr[data-cl-field=platform] {
+        grid-area:3/1/4/3;
+    }
+    .cl-overview #view .cl-device-table:has([data-cl-field=platform] + [data-cl-field=firmware] + [data-cl-field=kernel]) .tr[data-cl-field=kernel] {
+        grid-area:3/3/4/4;
+    }
+    .cl-overview #view .cl-device-table .tr[data-cl-field=uptime] { grid-column:1/3; }
+    .cl-overview #view .cl-device-table .tr[data-cl-field=load] { grid-column:3/4; }
+    .cl-overview #view .cl-device-table .tr:is([data-cl-field=uptime],[data-cl-field=load]):not([hidden]) {
+        display:flex; flex-direction:column; gap:.26rem;
+    }
+    .cl-overview #view .cl-device-table .tr:is([data-cl-field=uptime],[data-cl-field=load]) > .td:last-child {
+        font-size:1.035rem; font-weight:560; font-variant-numeric:tabular-nums;
+    }
+}
+
+/* A tablet-sized workspace can still fit four short interface groups. */
+@container (min-width:39rem) and (max-width:54.99rem) {
+    .cl-overview #view > [data-cl-section="port-status"] :is(.cbi-title,.cl-legacy-title) + div > div[style*="grid"]:has(> .ifacebox:nth-child(4):last-child) {
+        grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    }
+    .cl-overview #view > [data-cl-section="port-status"] :is(.cbi-title,.cl-legacy-title) + div > div[style*="grid"]:has(> .ifacebox:nth-child(4):last-child) > .ifacebox {
+        --jack:1.8rem; padding-inline:.62rem; column-gap:.5rem;
+    }
+    .cl-overview #view > [data-cl-section="port-status"] .ifacebox + .ifacebox {
+        border-inline-start:1px solid var(--line);
+    }
 }

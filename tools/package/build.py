@@ -21,7 +21,7 @@ STATIC = "www/luci-static/clair"
 TEMPLATES = "usr/share/ucode/luci/template/themes/clair"
 HELPER = "usr/libexec/luci-theme-clair"
 ASSETS = ("cascade.css", "widgets.css", "optics.css", "facets.css", "jacks.css",
-          "switches.css", "switches.js", "light.js", "shell.js",
+          "switches.css", "switches.js", "light.js", "shell.js","rates.js",
           "details.css", "details.js", "network.css", "network.js",
           "tools.css", "tools.js", "inspect.css", "inspect.js",
           "motion.css", "motion.js", "plugins.css", "plugins.js", "openclash.css", "openclash.js",

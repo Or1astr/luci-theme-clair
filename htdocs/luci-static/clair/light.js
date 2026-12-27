@@ -68,7 +68,10 @@
 
     function backdrop() {
         const style = getComputedStyle(document.body,'::before');
-        const match = /^url\(["']?([^"']+)["']?\)$/.exec(style.backgroundImage);
+        // The diffuse rail uses the embedded first-paint image. Decoding
+        // the larger wallpaper must not repaint it mid-navigation.
+        const preview = panel?.id==='cl-side' && style.getPropertyValue('--cl-start').trim();
+        const match = /^url\(["']?([^"']+)["']?\)(?:,|$)/.exec(preview || style.backgroundImage);
         if (!match) return '';
         const url = new URL(match[1],document.baseURI);
         if (url.protocol==='data:' && /^data:image\/webp[;,]/i.test(url.href)) return url.href;
@@ -126,7 +129,7 @@
     function paintLens(node,image) {
         const bounds = node.getBoundingClientRect();
         const picture=image===photo ? image.getBoundingClientRect() : null;
-        const screenW=picture?.width || root.clientWidth;
+        const screenW=picture?.width || parseFloat(getComputedStyle(document.body,'::before').width) || root.clientWidth;
         const screenH=picture?.height || window.innerHeight;
         if (bounds.width < 1 || bounds.height < 1 || !image.naturalWidth || !screenW || !screenH) return;
         const zoom = Math.max(screenW / image.naturalWidth, screenH / image.naturalHeight);
@@ -260,8 +263,8 @@
             lastFrame=null;
             previous?.removeAttribute('data-ready');
             art=candidate;
-            candidate.decoding='async';
-            candidate.onload=()=>{ if (art===candidate) schedule(); };
+            candidate.decoding=panel.id==='cl-side' ? 'sync' : 'async';
+            candidate.onload=()=>{ if (art===candidate) draw(); };
             candidate.onerror=()=>{ if (art===candidate && !photo) previous?.remove(); };
             candidate.src=src;
         }
@@ -292,7 +295,8 @@
                 observer.observe(panel);
             }
         }
-        schedule();
+        if (panel?.id==='cl-side') draw();
+        else schedule();
     }
     // A touch that navigates to a new page can leave :hover over a new
     // interface badge. Reveal details only when that badge itself was tapped.

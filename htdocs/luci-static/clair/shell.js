@@ -435,31 +435,47 @@
     const overview = (L.env.dispatchpath || []).slice(0, 3).join('/') === 'admin/status/overview';
     if (overview) body.classList.add('cl-overview');
 
-    // The browser attempts to restore a reload at pageshow, when LuCI
-    // often still contains just its spinner. Consume one tab-local offset
-    // only for that same page, once the async view can actually hold it.
-    function restoreReload() {
+    // The browser can restore the scroll offset while LuCI still shows its
+    // spinner. Wait until the asynchronous view can hold the saved position.
+    function restorePosition() {
         const key = 'clair.reload';
         const page = body.dataset.page || body.dataset.route;
         if (!page || !content || !body.classList.contains('cl-app')) return;
+        const navigation = performance.getEntriesByType?.('navigation')[0];
+        const reload = navigation ? navigation.type === 'reload' : performance.navigation?.type === 1;
+        // The browser's entry key distinguishes repeated visits to one URL
+        // without modifying a plugin's history.state or storing its URL.
+        const entryKey = () => window.navigation?.currentEntry?.key;
+        const entry = entryKey();
+        const traverse = navigation?.type === 'back_forward' && !!entry;
+        const positionsKey = 'clair.positions';
+        function positions() {
+            const list = JSON.parse(sessionStorage.getItem(positionsKey) || '[]');
+            return Array.isArray(list) ? list.filter(item => item?.entry) : [];
+        }
         let saved;
         try {
             const raw = sessionStorage.getItem(key);
             sessionStorage.removeItem(key);
-            if (raw) saved = JSON.parse(raw);
+            if (traverse) saved = positions().find(item => item.entry === entry);
+            else if (reload && raw) saved = JSON.parse(raw);
         } catch (_) { /* Storage can be unavailable in private browsing. */ }
 
         window.addEventListener('pagehide', event => {
             try {
                 const y = Math.round(window.scrollY);
-                if (event.persisted || y <= 0 || location.hash) sessionStorage.removeItem(key);
-                else sessionStorage.setItem(key, JSON.stringify({ page, y, at:Date.now() }));
+                const record = { page, y, at:Date.now() };
+                const keep = y > 0 && !location.hash && history.scrollRestoration !== 'manual';
+                if (event.persisted || !keep) sessionStorage.removeItem(key);
+                else sessionStorage.setItem(key, JSON.stringify(record));
+                if (!entry || entry !== entryKey()) return;
+                const recent = positions().filter(item => item.entry !== entry);
+                if (keep) recent.unshift({ ...record, entry });
+                sessionStorage.setItem(positionsKey, JSON.stringify(recent.slice(0, 32)));
             } catch (_) {}
         });
-        const navigation = performance.getEntriesByType?.('navigation')[0];
-        const reload = navigation ? navigation.type === 'reload' : performance.navigation?.type === 1;
-        if (!reload || location.hash || saved?.page !== page || !Number.isFinite(saved.y) ||
-            saved.y <= 0 || !Number.isFinite(saved.at) || Date.now() - saved.at > 60000 ||
+        if (location.hash || saved?.page !== page || !Number.isFinite(saved.y) ||
+            saved.y <= 0 || !Number.isFinite(saved.at) || Date.now() - saved.at > (traverse ? 3600000 : 60000) ||
             typeof ResizeObserver !== 'function') return;
 
         const events = ['pointerdown','touchstart','wheel','keydown','hashchange','pagehide'];
@@ -474,7 +490,8 @@
         }
         function restore(final = false) {
             const max = root.scrollHeight - root.clientHeight;
-            if (body.classList.contains('modal-overlay-active') || location.hash) return stop();
+            if (body.classList.contains('modal-overlay-active') || location.hash ||
+                history.scrollRestoration === 'manual' || entry !== entryKey()) return stop();
             clearTimeout(settle);
             if (max <= 0 || view?.querySelector(':scope > .spinning:only-child')) return;
             if (!final && max + 1 < saved.y) {
@@ -488,21 +505,39 @@
             stop();
         }
         for (const name of events) window.addEventListener(name,stop,{capture:true,passive:true});
-        observer.observe(workspace);
-        observer.observe(content);
+        // The overview updates its parent's reserved height in a resize
+        // callback. Observing that parent here would trigger a second
+        // layout on an ancestor in the same frame when the rate strip goes.
+        if (overview && view) observer.observe(view);
+        else {
+            observer.observe(workspace);
+            observer.observe(content);
+        }
     }
-    restoreReload();
+    restorePosition();
 
     // WebKit clamps the scroll offset if a poll temporarily removes the
     // long lease table. Keep the last rendered space on the parent, so
     // the view itself can still shrink on collapse, rotation or new data.
     if (overview && view && content && typeof ResizeObserver === 'function') {
+        // Reserve space for the complete panel, including the rate strip.
+        // A heading can disappear or an unsupported rate widget can be
+        // removed without changing the dimensions of #view itself.
         const reserve = new ResizeObserver(() => {
             const bottom = view.getBoundingClientRect().bottom - content.getBoundingClientRect().top;
             const padding = parseFloat(getComputedStyle(content).paddingBottom) || 0;
-            content.style.minHeight = (bottom + padding) + 'px';
+            const height = (bottom + padding) + 'px';
+            if (content.style.minHeight !== height) content.style.minHeight = height;
         });
-        reserve.observe(view);
+        const watchBlocks=()=>{
+            reserve.disconnect();
+            for (const child of content.children) {
+                if (!child.matches('script,style,link')) reserve.observe(child);
+                if (child===view) break;
+            }
+        };
+        watchBlocks();
+        new MutationObserver(watchBlocks).observe(content,{childList:true});
     }
 
     function buttonRole(button, label) {
@@ -614,63 +649,25 @@
             table.classList.add('cl-device-table');
         }
     }
-    // Both states share one outline. A seated connector covers the
-    // contacts. When there is no link, the socket remains visibly empty.
+    // Keep the socket stationary on link changes. All marks share the
+    // inherited symbol colour and remain legible at small sizes.
     function portSymbol() {
-        // Each SVG can be moved or replaced independently by the status poll.
-        // A local paint server keeps a newly inserted plug independent of its neighbours.
-        portSymbol.sequence = (portSymbol.sequence || 0) + 1;
-        const prefix = 'cl-rj-' + portSymbol.sequence + '-';
-        const part = (parent, tag, attrs) => {
-            const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-            for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-            if (parent) parent.append(node);
-            return node;
+        const ns='http://www.w3.org/2000/svg';
+        const svg=document.createElementNS(ns,'svg');
+        svg.setAttribute('viewBox','0 0 32 32');
+        svg.setAttribute('class','cl-jack');
+        svg.setAttribute('role','img');
+        svg.setAttribute('focusable','false');
+        const mark=(name,d)=>{
+            const path=document.createElementNS(ns,'path');
+            path.setAttribute('class','cl-'+name);
+            path.setAttribute('d',d);
+            svg.append(path);
         };
-        const svg = part(null,'svg',{viewBox:'0 0 48 48', class:'cl-jack', role:'img', focusable:'false'});
-        const defs = part(svg,'defs',{});
-        const gradient = (name, stops, x2 = 0) => {
-            const id = prefix + name;
-            const grad = part(defs,'linearGradient',{id, x1:0,y1:0,x2,y2:1});
-            for (const [offset, color] of stops) part(grad,'stop',{offset, 'stop-color':color});
-            return 'url(#' + id + ')';
-        };
-        const group = name => part(svg,'g',{class:name, stroke:'none', fill:'none'});
-        const face = (g,d,fill,opacity=1) => part(g,'path',{d,fill,opacity});
-        const line = (g,d,stroke,width,opacity=1) => part(g,'path',{
-            d, fill:'none', stroke, 'stroke-width':width, 'stroke-linecap':'round', opacity
-        });
-        const metal = gradient('rim',[[0,'#f6fcff'],[.36,'#c8d5e4'],[.72,'#abbacf'],[1,'#e3ecfa']],.55);
-        const well = gradient('well',[[0,'#172335'],[.42,'#344962'],[1,'#667d98']],.35);
-        const gold = gradient('pins',[[0,'#ae9c79'],[.38,'#fff2cb'],[1,'#d9be85']]);
-        const blue = gradient('glass',[[0,'#dffeff'],[.2,'#89e6ff'],[.55,'#158dfd'],[.85,'#0965f2'],[1,'#7dd9ff']],.27);
-        const boot = gradient('boot',[[0,'#89eaff'],[.38,'#199bff'],[.81,'#0063ed'],[1,'#337cff']],.91);
-
-        const socket = group('cl-socket');
-        face(socket,'M9 3h30q7 0 7 7v16q0 7-7 7h-4l-2.3 3.2q-.6.8-2 .8H17.3q-1.4 0-2-.8L13 33H9q-7 0-7-7V10q0-7 7-7Z','#788ca9',.77);
-        face(socket,'M9 3.9h30q6 0 6 6V26q0 5.8-6 5.8h-4.5l-2.3 3.3q-.5.6-1.5.6H17.3q-1 0-1.5-.6l-2.3-3.3H9q-6 0-6-5.8V10q0-6.1 6-6.1Z',metal);
-        line(socket,'M4.4 9.6q0-4.5 4.7-4.5h29.8q3.4 0 4.4 2.4','#fff',1.15,.83);
-        face(socket,'M10 7.3h28q3.5 0 3.5 3.5v14.3q0 3.5-3.5 3.5h-5.4L30 33H18l-2.6-4.4H10q-3.5 0-3.5-3.5V10.8q0-3.5 3.5-3.5Z',well);
-        line(socket,'M7.3 25.3Q7.5 28 10 28h5.6l2.6 4.4h11.6l2.6-4.4H38q2.8 0 2.8-2.7','#f5fcff',1.25,.56);
-        const pins = group('cl-pins');
-        line(pins,'M10.7 10v6m3.8-6v6m3.8-6v6m3.8-6v6m3.8-6v6m3.8-6v6m3.8-6v6m3.8-6v6',gold,2.05);
-
-        const wire = group('cl-cable');
-        const bend = 'M24 29v5c0 6-3.8 9-10 9H6';
-        line(wire,bend,'#0d64d9',6);
-        line(wire,bend,'#2393ff',4.6);
-        line(wire,'M22.8 34c0 5.3-3.5 7.8-9 7.8H6','#91dfff',1.15,.80);
-
-        const tip = group('cl-tip');
-        face(tip,'M9.7 14Q9.7 9.6 14 9.6h20q4.3 0 4.3 4.4v8q0 1.5-1.1 2.6L31.6 31H16.4l-5.6-6.4Q9.7 23.5 9.7 22Z','#0c4fba',.7);
-        face(tip,'M10.5 14q0-3.6 3.6-3.6h19.8q3.6 0 3.6 3.6v7.6q0 1.3-1 2.5L31 30.4H17l-5.5-6.3q-1-1.2-1-2.5Z',blue,.89);
-        face(tip,'M10.7 14q3.5 1.2 5.3 3.5v4q0 3.1 2.2 7.9l-6.7-5.9q-.8-.7-.8-2Z','#cdf6ff',.52);
-        face(tip,'M37.3 14q-3.5 1.2-5.3 3.5v4q0 3.1-2.2 7.9l6.7-5.9q.8-.7.8-2Z','#1835a7',.39);
-        line(tip,'M11.3 17v-2.9q0-2.9 3-2.9H34q2.4 0 2.7 2.5','#eaffff',1.17,.89);
-        face(tip,'M16 17q0-1.4 1.4-1.4h13.2Q32 15.6 32 17l-.7 4.6H16.7Z','#0a4abc',.48);
-        line(tip,'M17.5 16.5h13','#ceffff',1.36,.88);
-        face(tip,'M16.8 25.5q0-2.5 2.5-2.5h9.4q2.5 0 2.5 2.5l-1.3 8.1q-.3 2.1-2.4 2.1h-7q-2.1 0-2.4-2.1Z',boot,.94);
-        line(tip,'M18 28.9l-.3-3.1q-.1-1.9 1.9-1.9h8.9','#d6fbff',1.25,.93);
+        mark('socket','M9 22H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h20a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-3');
+        mark('pins','M9 22v-2h3v-3h8v3h3v2M10 8v3m4-3v3m4-3v3m4-3v3');
+        mark('tip','M8 8h16v8l-4 4v3h-8v-3l-4-4ZM11 8v5m3.33-5v5m3.34-5v5M21 8v5');
+        mark('cable','M16 23v6');
         return svg;
     }
 
@@ -736,8 +733,12 @@
         const kind = ['System', 'Memory', 'Storage', 'Port status', 'Network'].find(s => _(s) === label);
         if (!kind) return;
         section.dataset.clSection = kind.toLowerCase().replace(' ', '-');
-        if (kind === 'Port status' && section.lastElementChild)
+        if (kind === 'Port status' && section.lastElementChild) {
+            const title=one('.cbi-title h3,.cl-legacy-title',section);
+            if (title?.firstChild?.nodeType===Node.TEXT_NODE)
+                title.firstChild.after(el('span','cl-counter-label',_('Total traffic','Clair')));
             followPorts(section.lastElementChild);
+        }
         if (kind === 'System') {
             const container = section.lastElementChild;
             if (!container) return;

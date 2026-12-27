@@ -37,7 +37,7 @@ for (let route in [['status','overview'],['status','realtime','load'],['network'
     const shared = ['motion.js','motion.css','tables.js','panels.js'];
     const absent = [];
     push(route[0]=='status' ? shared : absent,'inspect.js');
-    push(route[1]=='overview' ? shared : absent,'uplinks.js');
+    push(route[1]=='overview' ? shared : absent,'uplinks.js','rates.js');
     push(route[1]=='firewall' ? shared : absent,'firewall-lists.js','firewall-lists.css');
     push((route[0]=='status'||route[0]=='network') ? shared : absent,'readings.css');
     push((route[0]=='status'||route[0]=='services') ? shared : absent,'live-values.css');

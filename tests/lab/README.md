@@ -55,3 +55,15 @@ node tests/scroll.cjs --native
 ## 0.1.12 语言与插件
 
 运行 `node tests/regression.cjs addon language-setting languages`。默认使用英语和主题自带语言验证实际 cbi.js 的翻译查找。要覆盖其他 LuCI 语言，将官方 `modules/luci-base/po/<语言>/base.po` 通过 po2lmo 编译到 `.work/i18n/base-<语言>.lmo`。测试按目录名自动发现，例如 `base-pt_BR.lmo` 和 `base-zh_Hant.lmo`。这些外部基础词库只供测试。
+
+## 0.1.14 桌面回归
+
+按前文启动 8732、8738 和 8743 三个本地服务。`node tests/desktop-navigation.cjs --capture` 在隔离窗口中模拟滚轮、历史跳转和跨页导航。防火墙使用本机样例和已知视图的模拟加载函数。另可分别运行以下检查。
+
+```sh
+node tests/desktop-frame.cjs
+node tests/rates.cjs
+node tests/readings.cjs
+node tests/firewall-status.cjs
+node tests/firewall-status.cjs --after
+```

@@ -12,10 +12,11 @@ Clair 是为 OpenWrt 路由器设计的响应式 LuCI 主题。手机和电脑�
 
 ## 功能
 
-- 在概览里查看端口连接、协商速率、上下游地址和 DHCP 租约。实时读数采用等宽数字。
+- 概览显示 WAN 上传和下载速率、近 30 秒趋势、端口协商速率与累计收发量。已连接与断开用不同的插口形状表达。
 - 从侧栏搜索菜单，使用手机时可展开设备详情和配置表单。重载同一页面时，等内容就绪后恢复阅读位置。
 - 针对防火墙、统计、Tailscale、OpenClash 和 BetterDPI 等页面调整布局。插件独立安装，内嵌的第三方管理界面保留自身样式。
 - 支持减少动态效果、降低透明度和增强对比度。
+- 在「状态 → 防火墙」搜索规则、跳转到指定链、按链展开或收起。保留原生规则和计数。详见[桌面复查](docs/REVIEW-0.1.14.md)。
 
 ## 语言与插件
 
@@ -27,7 +28,7 @@ Clair 是为 OpenWrt 路由器设计的响应式 LuCI 主题。手机和电脑�
 
 ## 安装与启用
 
-当前版本为 **0.1.13-r1**，适用于使用 ucode 模板的 LuCI。已在 OpenWrt 25.12.5 环境验证 APK 安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
+当前版本为 **0.1.14-r1**，适用于使用 ucode 模板的 LuCI。已在 OpenWrt 25.12.5 环境验证 APK 安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
 
 先保留一个可用的备用主题，处理好 LuCI 中尚未应用的改动。使用 Python 3.9 或以上版本，在源码根目录构建并检查安装包。
 
@@ -42,16 +43,16 @@ python3 -B tools/package/check.py
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.13-r1.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.13-r1.apk
+grep '  luci-theme-clair-0.1.14-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.14-r1.apk
 ```
 
 **使用 opkg 的设备**
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.13-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.13-r1_all.ipk
+grep '  luci-theme-clair_0.1.14-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.14-r1_all.ipk
 ```
 
 安装只注册主题。在 LuCI 的系统设置中选择 Clair 并应用，或通过 SSH 运行以下命令。

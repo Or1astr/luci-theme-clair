@@ -1789,6 +1789,8 @@ body.cl-auth::before {
         padding-block-start:1.22rem; border-block-start:0;
     }
     .cl-overview #view > .cbi-section:is([data-cl-section="system"],[data-cl-section="network"]) { padding-block-start:.86rem; }
+}
+@container (max-width:30rem) {
     .cl-overview #view .cl-device-table:has([data-cl-field="uptime"]):has([data-cl-field="load"]) {
         grid-template-columns: minmax(0,.94fr) minmax(0,1.06fr);
     }
@@ -1816,6 +1818,8 @@ body.cl-auth::before {
         font-size:clamp(.93rem,4.45cqw,1.13rem); letter-spacing:-.018em; font-weight:575;
         line-height:1.42; text-align:start !important;
     }
+}
+@container (max-width:42rem) {
     .cl-overview #view [data-cl-section="memory"] .tr:nth-child(n+3) .td:first-child {
         color:var(--secondary); font-size:.886rem;
     }

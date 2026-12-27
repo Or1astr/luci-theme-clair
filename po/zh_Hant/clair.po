@@ -630,3 +630,19 @@ msgstr "預設值 100"
 msgctxt "Clair"
 msgid "unset and matching the number of CPUs"
 msgstr "與 CPU 數量相同的預設值"
+
+msgctxt "Clair"
+msgid "Search rules and chains"
+msgstr "搜尋規則和鏈"
+
+msgctxt "Clair"
+msgid "Jump to chain"
+msgstr "跳至鏈"
+
+msgctxt "Clair"
+msgid "No matching rules or chains"
+msgstr "找不到相符的規則或鏈"
+
+msgctxt "Clair"
+msgid "Total traffic"
+msgstr "累計流量"

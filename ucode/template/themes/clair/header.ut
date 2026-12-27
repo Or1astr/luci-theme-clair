@@ -12,7 +12,7 @@
     const label = entityencode(striptags(dispatched?.title ? _(dispatched.title) : ''), true);
     const lang = dispatcher.lang;
     const rtl = match(lang, /^(ar|fa|he|ur)([-_]|$)/);
-    const ver = '0.1.13';
+    const ver = '0.1.14';
     http.prepare_content('text/html; charset=UTF-8');
 -%}
 <!doctype html>
@@ -81,6 +81,7 @@
     <script defer src="{{ media }}/inspect.js?v={{ ver }}"></script>
     {% if (ctx.path[2] == 'overview'): %}
     <link rel="stylesheet" href="{{ media }}/uplinks.css?v={{ ver }}">
+    <script defer src="{{ media }}/rates.js?v={{ ver }}"></script>
     <script defer src="{{ media }}/uplinks.js?v={{ ver }}"></script>
     {% endif %}
     {% endif %}

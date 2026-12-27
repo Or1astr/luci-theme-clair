@@ -13,21 +13,21 @@
     display:flex; align-items:center; gap:.68rem;
     width:100%; min-width:0; margin-block: .12rem 1rem;
 }
-#view[data-cl-inspect] .ci-find { flex:1 1 auto; position:relative; min-width:0; }
-#view[data-cl-inspect] .ci-find::before {
+:is(#view[data-cl-inspect],.ci-rule-tools) .ci-find { flex:1 1 auto; position:relative; min-width:0; }
+:is(#view[data-cl-inspect],.ci-rule-tools) .ci-find::before {
     position:absolute; inset-inline-start:.84rem; top:50%; transform:translateY(-50%);
     width:1.15rem; height:1.15rem; content:""; pointer-events:none; background:var(--secondary);
     --ci-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.4' cy='10.4' r='7.4'/%3E%3Cpath d='m16 16 5 5'/%3E%3C/svg%3E");
     -webkit-mask:var(--ci-search) center / contain no-repeat; mask:var(--ci-search) center / contain no-repeat;
 }
-#view[data-cl-inspect] .ci-find input[type="search"] {
+:is(#view[data-cl-inspect],.ci-rule-tools) .ci-find input[type="search"] {
     display:block; appearance:none; -webkit-appearance:none;
     font:inherit; line-height:1.3; color:var(--text);
     background-color:var(--field); padding:.45rem .8rem .45rem;
     padding-inline-start:2.45rem; width:100%; min-width:0; max-width:none; min-height:var(--ci-action);
     border:1px solid var(--border); border-radius:999px; box-shadow:inset 0 .6px 1.2px rgb(8 25 56 / 4%);
 }
-#view[data-cl-inspect] .ci-find input[type="search"]:focus {
+:is(#view[data-cl-inspect],.ci-rule-tools) .ci-find input[type="search"]:focus {
     background:var(--surface); outline:2px solid var(--focus); outline-offset:0;
 }
 #view[data-cl-inspect] .ci-sort {
@@ -451,76 +451,172 @@
     #view #map[data-ci-realtime] .ci-chart text { stroke:Canvas; fill:CanvasText !important; }
 }
 
-/* Status → Firewall. One surface per chain. Keep hook, policy and
- * references close to its heading, and use separators between rules. */
-#view[data-ci-firewall] { container:ci-firewall / inline-size; }
-#view[data-ci-firewall] :is(.nft-table,[data-table]) + :is(.nft-table,[data-table]) { margin-top:2rem; }
-#view[data-ci-firewall] :is(.nft-table,[data-table]) > h3 {
-    font-size:1.17rem; font-weight:640; letter-spacing:-.018em; margin:.38rem .16rem .86rem;
+/* Status → Firewall. Put the lookup controls in the existing desktop
+ * toolbar. In compact mode they sit in the document, below the title. */
+.ci-rule-tools {
+    --ci-action:max(2.32rem,var(--control-h));
+    display:flex; gap:.62rem; align-items:center; min-width:0;
 }
-#view[data-ci-firewall] :is(.nft-chain,[data-chain]) {
-    padding:.98rem var(--inset) .35rem; margin-bottom:1rem;
-    background:var(--surface); box-shadow:var(--panel-edge); border-radius:var(--group);
+#cl-bar .ci-rule-tools { flex:0 1 29rem; margin-inline-start:auto; font-size:.91rem; }
+#cl-bar .ci-rule-tools + #indicators { margin-inline-start:0; }
+#cl-bar .ci-rule-tools + #indicators:empty { display:none; }
+#cl-bar .ci-rule-tools .ci-find input { background-color:var(--fill); border-color:transparent; box-shadow:none; }
+#view[data-ci-firewall] .ci-rule-tools { margin:.12rem 0 1.14rem; }
+.ci-rule-tools .ci-jump {
+    height:var(--ci-action); flex:none; max-width:42%; min-width:0; width:9.1rem;
+    background:var(--fill) var(--select-mark) right .65rem center/1.04rem no-repeat;
+    padding:.28rem 2rem .28rem .94rem; font-size:.91rem; color:var(--text); border:0;
+    font-weight:480; border-radius:999px; text-overflow:ellipsis; appearance:none; -webkit-appearance:none;
+}
+.ci-rule-tools .ci-jump:dir(rtl) { padding-inline:.94rem 2rem; background-position:left .65rem center; }
+.ci-rule-tools .ci-jump :is(option,optgroup) { color:var(--text); background:var(--surface); }
+#view[data-ci-firewall] .ci-no-rule { text-align:center; padding:2.7rem .5rem; color:var(--secondary); }
+#view[data-ci-firewall] {
+    container:ci-firewall / inline-size;
+    --ci-rule-cols:minmax(0,24%) minmax(0,1fr) minmax(0,21%) minmax(6.2rem,11%);
+    --ci-rule-gap:clamp(1rem,2.3vw,1.9rem);
+    --ci-rule-indent:1.44rem;
+    --ci-chain-fill:color-mix(in srgb,var(--text) 3.7%,var(--surface));
+}
+#view[data-ci-firewall] :is([data-ci-miss],[data-ci-native-hide]),
+#view[data-ci-firewall] [data-ci-folded] :is(.nft-chain-hook,table.table,select.ci-sort) { display:none !important; }
+#view[data-ci-firewall] :is(.nft-table,[data-table]) { margin-block-end:1.85rem; }
+#view[data-ci-firewall] :is(.nft-table,[data-table]) > h3 {
+    font-size:1.1rem; font-weight:600; letter-spacing:-.013em; margin:0 .15rem .77rem;
+}
+#view[data-ci-firewall] :is(.nft-chains,[data-table] > div) {
+    background:var(--surface); border-radius:var(--group); box-shadow:var(--panel-edge);
+}
+#view[data-ci-firewall] :is(.nft-chain,[data-chain]) { padding-inline:var(--inset); }
+#view[data-ci-firewall] :is(.nft-chain,.ci-chain-wrap) { position:relative; }
+#view[data-ci-firewall] :is(.nft-chain,.ci-chain-wrap):not(:nth-child(1 of :not([data-ci-miss],[data-ci-native-hide]))) {
+    border-top:1px solid var(--line);
 }
 #view[data-ci-firewall] :is(.nft-chain,[data-chain]) > h4 {
-    margin:0 0 .52rem; font-size:1.045rem; font-weight:600; line-height:1.42;
+    margin:0; position:relative; isolation:isolate; font-size:1.055rem; font-weight:600; line-height:1.42;
+}
+/* Extend the header tint to the edges of the common table surface without
+ * clipping focus rings, native tooltips or menus at the rounded corners. */
+#view[data-ci-firewall] :is(.nft-chain,[data-chain]) > h4::before,
+#view[data-ci-firewall] .nft-chain-hook::before {
+    content:""; position:absolute; inset:0 calc(-1 * var(--inset)); z-index:-1;
+    background:var(--ci-chain-fill); pointer-events:none;
+}
+#view[data-ci-firewall] :is(.nft-chain,.ci-chain-wrap):nth-child(1 of :not([data-ci-miss],[data-ci-native-hide])) h4::before {
+    border-radius:var(--group) var(--group) 0 0;
+}
+#view[data-ci-firewall] [data-ci-folded]:nth-last-child(1 of :not([data-ci-miss],[data-ci-native-hide])) h4::before {
+    border-bottom-left-radius:var(--group); border-bottom-right-radius:var(--group);
+}
+#view[data-ci-firewall] .ci-chain-toggle {
+    display:grid; align-items:baseline; grid-template-columns:var(--ci-rule-cols); column-gap:var(--ci-rule-gap);
+    width:100%; min-width:0; text-align:start; color:var(--text); border-radius:.65rem;
+    padding:.94rem 0 .74rem; padding-inline-start:var(--ci-rule-indent);
+    white-space:normal; overflow-wrap:anywhere; position:relative;
+}
+#view[data-ci-firewall] .ci-chain-title {
+    grid-area:1 / 1; display:flex; align-items:baseline; flex-wrap:wrap; gap:.18rem .67rem; min-width:0;
+}
+#view[data-ci-firewall] .ci-chain-title b { font-weight:650; letter-spacing:-.012em; }
+#view[data-ci-firewall] :is(.ci-kind,.ci-empty-chain,.nft-chain-hook,[data-chain] > h4 > span) {
+    color:var(--secondary); font-size:.85rem; line-height:1.5; font-weight:400;
+}
+#view[data-ci-firewall] :is(.ci-chain-title,[data-chain] ~ .ci-chain-toggle)::before {
+    content:""; position:absolute; top:1.33rem; inset-inline-start:.12rem; width:.52rem; height:.52rem;
+    transform:rotate(45deg); border:solid var(--secondary); border-width:0 1.7px 1.7px 0;
+}
+#view[data-ci-firewall] [data-ci-folded] :is(.ci-chain-title,[data-chain] ~ .ci-chain-toggle)::before {
+    transform:rotate(-45deg);
+}
+#view[data-ci-firewall] [data-ci-folded] :is(.ci-chain-title,[data-chain] ~ .ci-chain-toggle):dir(rtl)::before {
+    transform:rotate(135deg);
+}
+#view[data-ci-firewall] .ci-chain-toggle[aria-expanded=false] { padding-bottom:.94rem; }
+#view[data-ci-firewall] .ci-empty-chain { display:none; grid-column:2/-1; text-align:end; }
+#view[data-ci-firewall] [data-ci-folded] .ci-empty-chain { display:block; }
+#view[data-ci-firewall] [data-ci-folded] .ci-chain-title:not(:has(+ .ci-empty-chain)) { grid-column:1/-1; }
+#view[data-ci-firewall] [data-ci-folded] .ci-match-label { display:none; }
+#view[data-ci-firewall] .ci-match-label,
+#view[data-ci-firewall] .ci-chain-toggle[aria-expanded=true][data-ci-verdict]::before,
+#view[data-ci-firewall] .ci-chain-toggle[aria-expanded=true][data-ci-traffic]::after {
+    grid-area:1 / 2; color:var(--secondary); font-size:.82rem; font-weight:490;
+}
+#view[data-ci-firewall] .ci-chain-toggle[aria-expanded=true][data-ci-verdict]::before {
+    grid-column:3; content:attr(data-ci-verdict);
+}
+#view[data-ci-firewall] .ci-chain-toggle[aria-expanded=true][data-ci-traffic]::after {
+    grid-column:4; content:attr(data-ci-traffic); text-align:end;
 }
 #view[data-ci-firewall] :is(.nft-chain,[data-chain]) em { font-style:normal; }
-#view[data-ci-firewall] :is(.nft-chain-hook,[data-chain] > h4 > span) {
-    display:block; font-size:.86rem; line-height:1.55; font-weight:400; color:var(--secondary);
+#view[data-ci-firewall] .nft-chain-hook { display:flow-root; position:relative; isolation:isolate; }
+#view[data-ci-firewall] .nft-chain-hook ul {
+    display:flex; flex-wrap:wrap; gap:.22rem 1.3rem; padding:0 0 .85rem; padding-inline-start:var(--ci-rule-indent);
+    margin-block-start:-.22rem; list-style:none;
 }
-#view[data-ci-firewall] .nft-chain-hook ul { padding:0; margin-bottom:.44rem; list-style:none; }
-#view[data-ci-firewall] .nft-chain-hook li + li { margin-top:.24rem; }
-#view[data-ci-firewall] :is(.nft-chain-hook strong,[data-chain] > h4 em) { color:var(--text); font-weight:565; }
-#view[data-ci-firewall] :is([data-empty=true],.nft-chain:has(td:only-child[colspan])) .table-titles { display:none; }
+#view[data-ci-firewall] :is(.nft-chain-hook strong,[data-chain] > h4 em) { color:var(--text); font-weight:550; }
+#view[data-ci-firewall] [data-empty=true] .table-titles { display:none; }
 #view[data-ci-firewall] :is(.nft-chain,[data-chain]) tr > td:only-child {
-    padding:.34rem 0 .65rem !important; border:none; color:var(--secondary); text-align:start;
+    padding:.34rem 0 .88rem !important; border:none; color:var(--secondary); text-align:start !important;
+}
+#view[data-ci-firewall] :is(.nft-chain,[data-chain]) table.table {
+    margin-inline-start:var(--ci-rule-indent); width:calc(100% - var(--ci-rule-indent));
+}
+@media (hover:hover) {
+    #view[data-ci-firewall] :is(.nft-chain,.ci-chain-wrap):has(h4:hover,.ci-chain-toggle:hover) {
+        --ci-chain-fill:color-mix(in srgb,var(--text) 6.4%,var(--surface));
+    }
+    #view[data-ci-firewall] .nft-chain .ci-chain-toggle:hover .ci-chain-title b,
+    #view[data-ci-firewall] .ci-chain-wrap h4:hover > em { color:var(--accent); }
 }
 
-/* nftables. A rule's comment is already present in LuCI's "#" tooltip.
- * Promote that exact text to the first line, with the native byte count
- * aligned beside it. Multiple matches / verdict maps retain source order. */
-#view[data-ci-firewall] table[data-ci-rules] { display:block; }
+/* The chain heading uses the original match, action and traffic captions.
+ * Keep the actual headers in the table for assistive technologies. */
+#view[data-ci-firewall] table[data-ci-rules] { display:block; padding-bottom:.36rem; }
 #view[data-ci-firewall] table[data-ci-rules] > tbody { display:contents; }
 #view[data-ci-firewall] table[data-ci-rules] tr {
-    display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr);
-    column-gap:1.75rem; align-items:start;
+    display:grid; grid-template-columns:var(--ci-rule-cols); column-gap:var(--ci-rule-gap); align-items:start;
+}
+#view[data-ci-firewall] table[data-ci-rules] tr.table-titles {
+    position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;
 }
 #view[data-ci-firewall] table[data-ci-rules] tr + tr { border-top:1px solid var(--line); }
-#view[data-ci-firewall] table[data-ci-rules] tr > :is(th,td) {
+#view[data-ci-firewall] table[data-ci-rules] tr > td {
     display:block; min-width:0; width:auto !important; border:none;
-    padding:.83rem 0 !important; overflow-wrap:anywhere;
+    padding:.7rem 0 !important; overflow-wrap:anywhere;
 }
-#view[data-ci-firewall] table[data-ci-rules] tr > th { padding:.56rem 0 !important; }
-#view[data-ci-firewall] table[data-ci-rules] tr > :only-child { grid-column:1/-1; }
-#view[data-ci-firewall] table[data-ci-rules] th[data-ci-traffic]::after {
-    content:attr(data-ci-traffic); float:inline-end;
+#view[data-ci-firewall] table[data-ci-rules] td:only-child { grid-column:1/-1; }
+#view[data-ci-firewall] table[data-ci-rules] td:first-child:not(:only-child) {
+    display:grid; grid-column:1/3; grid-template-columns:subgrid; column-gap:var(--ci-rule-gap); align-items:baseline;
 }
-#view[data-ci-firewall] table[data-ci-rules] tr > td:first-child:not(:only-child) {
-    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.21rem .7rem; align-items:start;
+#view[data-ci-firewall] table[data-ci-rules] .ci-matches {
+    display:flex; flex-wrap:wrap; gap:.16rem 1.1rem; align-items:baseline; grid-column:2; min-width:0;
 }
 #view[data-ci-firewall] table[data-ci-rules] .ifacebadge {
-    grid-column:1; margin:0; padding:0; border:0; background:none; min-width:0;
+    margin:0; padding:0; border:0; background:none; min-width:0;
     font-size:inherit; line-height:1.5;
 }
 #view[data-ci-firewall] table[data-ci-rules] .ifacebadge :is(var,em) {
     font-style:normal; color:var(--secondary); font-weight:420;
 }
-#view[data-ci-firewall] table[data-ci-rules] :is(td > .ifacebadge strong,td[data-ci-label]) { font-weight:560; }
+#view[data-ci-firewall] table[data-ci-rules] .ci-matches strong { font-weight:525; }
+#view[data-ci-firewall] table[data-ci-rules] td[data-ci-label] { font-weight:520; }
 #view[data-ci-firewall] table[data-ci-rules] td[data-ci-label] > .ifacebadge { display:block; }
 #view[data-ci-firewall] table[data-ci-rules] td[data-ci-label] > * + * { margin-top:.26rem; }
+#view[data-ci-firewall] table[data-ci-rules] td.ci-traffic { text-align:end; }
 #view[data-ci-firewall] table[data-ci-rules] .nft-counter {
-    grid-column:2; grid-row:1; text-align:end; white-space:nowrap; justify-self:end;
-    font-size:.855rem; line-height:1.58;
+    display:block; width:fit-content; margin-inline-start:auto; text-align:end; white-space:nowrap;
+    font-size:.887rem; line-height:1.55; font-variant-numeric:tabular-nums;
 }
-#view[data-ci-firewall] table[data-ci-rules] .nft-counter ~ .nft-counter { grid-row:auto; }
+#view[data-ci-firewall] table[data-ci-rules] .nft-counter var {
+    font-weight:490; color:var(--text); border-bottom-color:var(--edge);
+}
 #view[data-ci-firewall] table[data-ci-rules] .nft-counter > .cbi-tooltip { text-align:start; }
-#view[data-ci-firewall] table[data-ci-rules] .nft-comment { cursor:text; }
+#view[data-ci-firewall] table[data-ci-rules] .nft-comment { flex-basis:100%; cursor:text; }
 #view[data-ci-firewall] table[data-ci-rules] .nft-comment > var { display:none; }
 #view[data-ci-firewall] table[data-ci-rules] .nft-comment > .cbi-tooltip {
     display:block; position:static; opacity:1; width:auto; max-width:100%; color:var(--text);
     box-shadow:none; background:none; cursor:text; pointer-events:auto; padding:0;
-    font-size:.94rem; font-weight:570; line-height:1.45;
+    font-size:.938rem; font-weight:585; line-height:1.45;
 }
 #view[data-ci-firewall] table[data-ci-rules] :is(.nft-set,.nft-list) { max-width:100%; }
 #view[data-ci-firewall] table[data-ci-rules] :is(.nft-set-items,.nft-list-items) { max-width:min(12.5rem,90%); }
@@ -532,20 +628,32 @@
     #view[data-ci-firewall] table[data-ci-rules] .nft-counter > .cbi-tooltip { inset-inline:auto 0; }
 }
 @container ci-firewall (max-width:42rem) {
-    #view[data-ci-firewall] table[data-ci-rules] .table-titles {
-        position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;
-    }
+    #view[data-ci-firewall] :is(.nft-chain,[data-chain]) table.table { margin-inline-start:0; width:100%; }
+    #view[data-ci-firewall] .ci-rule-tools .ci-jump { width:7.1rem; font-size:.91rem; }
+    #view[data-ci-firewall] .ci-rule-tools .ci-find input { font-size:1rem; }
+    #view[data-ci-firewall] .nft-chain .ci-chain-toggle { grid-template-columns:minmax(0,1fr) auto; gap:.6rem; }
+    #view[data-ci-firewall] .ci-match-label,
+    #view[data-ci-firewall] .nft-chain .ci-chain-toggle::before,
+    #view[data-ci-firewall] .nft-chain .ci-chain-toggle::after { display:none; }
+    #view[data-ci-firewall] .ci-chain-title { grid-column:1/-1; }
+    #view[data-ci-firewall] [data-ci-folded] .ci-chain-title:not(:only-child) { grid-column:1; }
+    #view[data-ci-firewall] .ci-empty-chain { grid-column:2; }
+    #view[data-ci-firewall] .nft-chain-hook ul { padding-inline-start:0; }
     #view[data-ci-firewall] table[data-ci-rules] tr:not(.table-titles) {
-        grid-template-columns:minmax(0,1fr); padding:.93rem 0; gap:.5rem;
+        grid-template-columns:minmax(0,1fr) auto; padding:.9rem 0; gap:.44rem .5rem;
     }
-    #view[data-ci-firewall] table[data-ci-rules] tr:has(> td:only-child) { border:0; padding:.28rem 0 .64rem; }
+    #view[data-ci-firewall] table[data-ci-rules] tr:has(> td:only-child) { border:0; padding:.22rem 0 .54rem; }
     #view[data-ci-firewall] table[data-ci-rules] tr > td { padding:0 !important; }
-    #view[data-ci-firewall] table[data-ci-rules] td:first-child > .ifacebadge:not(.nft-counter) ~ .ifacebadge:not(.nft-counter) {
-        grid-column:1/-1;
+    #view[data-ci-firewall] table[data-ci-rules] td:first-child:not(:only-child) {
+        display:flex; flex-wrap:wrap; gap:.16rem; grid-column:1;
+    }
+    #view[data-ci-firewall] table[data-ci-rules] td:has(.nft-comment) .ci-matches {
+        font-size:.861rem; color:var(--secondary);
     }
     #view[data-ci-firewall] table[data-ci-rules] tr > td[data-ci-label] {
-        display:grid; grid-template-columns:fit-content(35%) minmax(0,1fr); column-gap:.7rem; align-items:baseline;
+        grid-column:1/-1; display:grid; grid-template-columns:fit-content(35%) minmax(0,1fr); column-gap:.7rem; align-items:baseline;
     }
+    #view[data-ci-firewall] table[data-ci-rules] td.ci-traffic { grid-area:1 / 2; }
     #view[data-ci-firewall] table[data-ci-rules] td[data-ci-label]::before {
         content:attr(data-ci-label); color:var(--secondary); font-size:.823rem; font-weight:430;
     }
@@ -555,6 +663,24 @@
 
 /* Legacy iptables. Separate the passive display toggles visually from the
  * two native maintenance actions. Do not change their listeners or state. */
+#view[data-ci-firewall=legacy] > h2 {
+    position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;
+}
+#view[data-ci-firewall=legacy] .ci-chain-wrap .ci-chain-toggle {
+    display:block; position:absolute; left:auto; inset-block-start:0; inset-inline-start:calc(var(--inset) - .65rem);
+    width:2.75rem; height:3.15rem; padding:0;
+}
+#view[data-ci-firewall=legacy] .ci-chain-wrap .ci-chain-toggle::before { inset-inline-start:.74rem; }
+#view[data-ci-firewall=legacy] [data-chain] > h4 {
+    display:flex; align-items:baseline; flex-wrap:wrap; gap:0 .35rem;
+    padding:.94rem 0 .68rem; padding-inline-start:var(--ci-rule-indent); cursor:pointer;
+}
+#view[data-ci-firewall=legacy] [data-chain] > h4 > em { font-weight:640; }
+#view[data-ci-firewall=legacy] [data-chain] > h4 > span { margin-inline-start:.43rem; }
+#view[data-ci-firewall=legacy] [data-ci-folded] h4[data-ci-empty]::after {
+    content:attr(data-ci-empty); margin-inline-start:auto; color:var(--secondary); font-weight:400; font-size:.85rem;
+}
+#view[data-ci-firewall=legacy] [data-chain] > table { padding-bottom:.4rem; }
 #view[data-ci-firewall=legacy] > .right:has([data-raw-counters]) {
     display:grid; grid-template-columns:auto auto 1fr auto; gap:.54rem;
     align-items:center; margin:0 0 1.35rem !important;
@@ -564,8 +690,8 @@
     justify-self:end; color:var(--danger); box-shadow:none; border-color:transparent; background:transparent;
 }
 #view[data-ci-firewall=legacy] > .right > button:nth-child(n+3):hover { background:var(--danger-fill); }
-#view[data-ci-firewall=legacy] [data-chain] > h4 > span { margin-top:.23rem; }
 #view[data-ci-firewall=legacy] [data-chain] .references { width:fit-content; max-width:100%; border-color:var(--secondary); }
+#view[data-ci-firewall=legacy] [data-chain] h4:has(.references:is(:hover,:focus-within,[data-cl-peek])) { z-index:2; }
 #view[data-ci-firewall=legacy] [data-chain] .references .cbi-tooltip { pointer-events:auto; }
 #view[data-ci-firewall=legacy] [data-chain] .references ul { padding:0; }
 #view[data-ci-firewall=legacy] .jump { color:var(--accent); border-color:currentColor; }
@@ -582,22 +708,76 @@
 }
 #view[data-ci-firewall=legacy] [data-chain][data-empty=true] table { display:block; }
 #view[data-ci-firewall=legacy] [data-chain][data-empty=true] :is(tr.placeholder,td:only-child) { display:block; }
-@container ci-firewall (min-width:56.01rem) {
-    #view[data-ci-firewall=legacy] [data-chain] table { table-layout:fixed; }
-    #view[data-ci-firewall=legacy] [data-chain] th:nth-child(1) { width:10%; }
-    #view[data-ci-firewall=legacy] [data-chain] th:nth-child(2) { width:13%; }
-    #view[data-ci-firewall=legacy] [data-chain] th:nth-child(4) { width:6.5%; }
-    #view[data-ci-firewall=legacy] [data-chain] th:is(:nth-child(5),:nth-child(6)) { width:7%; }
-    #view[data-ci-firewall=legacy] [data-chain] th:is(:nth-child(7),:nth-child(8)) { width:13%; }
-    #view[data-ci-firewall=legacy] [data-chain] td > [data-format] { white-space:normal; }
+/* Pair adjacent primary and secondary fields on wide displays, keeping
+ * all ten original sortable headers. Address, interface and counters are
+ * given independent tracks so a long address never shifts other rows. */
+@supports (grid-template-columns:subgrid) {
+    @container ci-firewall (min-width:56.01rem) {
+        #view[data-ci-firewall=legacy] [data-chain][data-empty=false] table {
+            display:grid;
+            grid-template-columns:max-content minmax(0,1.49fr) max-content minmax(0,.96fr)
+                max-content minmax(0,1.03fr) max-content minmax(0,.78fr) minmax(5.96rem,.86fr) minmax(7.14rem,.9fr);
+        }
+        #view[data-ci-firewall=legacy] [data-chain] tbody { display:contents; }
+        #view[data-ci-firewall=legacy] [data-chain][data-empty=false] tr {
+            display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:baseline; row-gap:.11rem;
+            padding:.73rem 0;
+        }
+        #view[data-ci-firewall=legacy] [data-chain][data-empty=false] tr.table-titles {
+            padding:.28rem 0 .53rem; background:var(--ci-chain-fill);
+            box-shadow:calc(-1 * (var(--inset) + var(--ci-rule-indent))) 0 var(--ci-chain-fill),
+                var(--inset) 0 var(--ci-chain-fill);
+        }
+        #view[data-ci-firewall=legacy] [data-chain][data-empty=false] tr.table-titles:dir(rtl) {
+            box-shadow:calc(-1 * var(--inset)) 0 var(--ci-chain-fill),
+                calc(var(--inset) + var(--ci-rule-indent)) 0 var(--ci-chain-fill);
+        }
+        #view[data-ci-firewall=legacy] [data-chain][data-empty=false] tr + tr { border-top:1px solid var(--line); }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :is(td,th) {
+            min-width:0; font-size:.87rem; border:none; line-height:1.45; padding:0; padding-inline-end:.88rem;
+        }
+        #view[data-ci-firewall=legacy] [data-chain] tr.table-titles > th:nth-child(n+3) {
+            padding-inline-end:.36rem; font-weight:460; font-size:.808rem; grid-row:1;
+        }
+        #view[data-ci-firewall=legacy] [data-chain] tr.table-titles > th:nth-child(-n+2) {
+            font-weight:460; font-size:.808rem; grid-row:1;
+        }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(10) { grid-column:1; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(9)  { grid-column:2; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(7)  { grid-column:3; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(5)  { grid-column:4; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(8)  { grid-column:5; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(6)  { grid-column:6; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(3)  { grid-column:7; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(4)  { grid-column:8; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(1)  { grid-area:1/9; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(2)  { grid-area:1/10; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > :nth-child(-n+2) { padding-inline-end:0; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > th:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(9))::before {
+            content:"/"; margin-inline-end:.36rem; color:var(--edge);
+        }
+        #view[data-ci-firewall=legacy] [data-chain] th[data-sort-direction]::after { margin-inline-start:.29rem; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > td:nth-child(n+3) { grid-row:1; grid-column-end:span 2; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > td:nth-child(10) { font-weight:570; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > td:nth-child(9) { grid-column:1/3; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > td:nth-child(5) { grid-column:3/5; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > td:nth-child(6) { grid-column:5/7; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > td:nth-child(4) { grid-column:7/9; }
+        #view[data-ci-firewall=legacy] [data-chain] tr > td:is(:nth-child(4),:nth-child(5),:nth-child(6),:nth-child(9)) {
+            grid-row:2; color:var(--secondary); font-size:.83rem;
+        }
+        #view[data-ci-firewall=legacy] [data-chain] td > [data-format] {
+            white-space:normal; font-variant-numeric:tabular-nums; font-size:.85rem !important;
+        }
+    }
 }
 @container ci-firewall (max-width:56rem) {
     #view[data-ci-firewall=legacy] .ci-chain-wrap { position:relative; }
     #view[data-ci-firewall=legacy] .ci-chain-wrap > [data-empty=false] > h4 {
-        padding-inline-end:5.78rem; min-height:var(--control-h);
+        padding-inline-end:5.78rem; min-height:calc(var(--control-h) + 1.6rem);
     }
     #view[data-ci-firewall=legacy] .ci-chain-wrap > [data-empty=false] + .ci-sort {
-        display:block; position:absolute; inset-block-start:.86rem; inset-inline-end:var(--inset);
+        display:block; position:absolute; inset-block-start:.65rem; inset-inline-end:var(--inset);
         width:5.12rem; min-height:var(--control-h);
         font-size:.93rem; color:var(--accent); border:none; border-radius:999px;
         background:var(--fill) var(--select-mark) no-repeat right .45rem center/1rem;
@@ -629,6 +809,7 @@
     #view[data-ci-firewall=legacy] [data-chain] tr > td:nth-child(10) { grid-column:1/-1; }
 }
 @container ci-firewall (max-width:41rem) {
+    #view[data-ci-firewall=legacy] [data-chain] > h4 > span { margin-inline-start:0; flex-basis:100%; }
     #view[data-ci-firewall=legacy] > .right:has([data-raw-counters]) { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:.75rem !important; }
     #view[data-ci-firewall=legacy] > .right > button:nth-child(n) { justify-self:stretch; min-height:44px; font-size:.87rem; }
     #view[data-ci-firewall=legacy] [data-chain] tr:not(.table-titles,.placeholder) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem .68rem; }

@@ -630,3 +630,19 @@ msgstr "غير محددة (100)"
 msgctxt "Clair"
 msgid "unset and matching the number of CPUs"
 msgstr "غير محددة (تساوي عدد وحدات المعالجة)"
+
+msgctxt "Clair"
+msgid "Search rules and chains"
+msgstr "البحث في القواعد والسلاسل"
+
+msgctxt "Clair"
+msgid "Jump to chain"
+msgstr "الانتقال إلى سلسلة"
+
+msgctxt "Clair"
+msgid "No matching rules or chains"
+msgstr "لا توجد قواعد أو سلاسل مطابقة"
+
+msgctxt "Clair"
+msgid "Total traffic"
+msgstr "إجمالي حركة البيانات"
