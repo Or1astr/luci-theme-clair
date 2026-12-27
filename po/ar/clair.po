@@ -1,0 +1,632 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+
+msgctxt "Clair"
+msgid "(less than 1 minute, %d second interval)"
+msgstr "(أقل من دقيقة، بفاصل %d ث)"
+
+msgctxt "Clair"
+msgid "0 transparent - 1 opaque (suggest: black translucent preset: 0.5)."
+msgstr "تشير 0 إلى الشفافية التامة و1 إلى العتامة التامة. يُنصح باختيار 0.5 للأسود شبه الشفاف."
+
+msgctxt "Clair"
+msgid "0 transparent - 1 opaque (suggest: transparent: 0 or translucent preset: 0.5)."
+msgstr "تشير 0 إلى الشفافية التامة و1 إلى العتامة التامة. يُنصح باختيار 0 أو 0.5."
+
+msgctxt "Clair"
+msgid "A HEX Color (default: #483d8b)."
+msgstr "لون بالنظام الست عشري. القيمة الافتراضية هي #483d8b."
+
+msgctxt "Clair"
+msgid "A HEX color (default: #5e72e4)."
+msgstr "لون بالنظام الست عشري. القيمة الافتراضية هي #5e72e4."
+
+msgctxt "Clair"
+msgid "A soft memory cap for the Go runtime, allowing the garbage collector to run more frequently as usage approaches the limit to prevent Out-of-Memory (OOM) kills."
+msgstr "حد مرن لذاكرة بيئة تشغيل Go. يزداد تواتر جمع المهملات عند الاقتراب من الحد لتجنّب إنهاء العملية بسبب نفاد الذاكرة (OOM)."
+
+msgctxt "Clair"
+msgid "About Tailscale"
+msgstr "حول Tailscale"
+
+msgctxt "Clair"
+msgid "Accept"
+msgstr "قبول"
+
+msgctxt "Clair"
+msgid "Accept all others"
+msgstr "قبول الباقي"
+
+msgctxt "Clair"
+msgid "Access and DNS"
+msgstr "الوصول وDNS"
+
+msgctxt "Clair"
+msgid "Access and sessions"
+msgstr "الوصول والجلسات"
+
+msgctxt "Clair"
+msgid "Access points"
+msgstr "نقاط الوصول"
+
+msgctxt "Clair"
+msgid "Address or interface"
+msgstr "العنوان أو الواجهة"
+
+msgctxt "Clair"
+msgid "Allow forwarding from"
+msgstr "السماح بالتمرير من"
+
+msgctxt "Clair"
+msgid "Argon theme configuration"
+msgstr "إعدادات سمة Argon"
+
+msgctxt "Clair"
+msgid "Available as exit node"
+msgstr "متاح كعقدة خروج"
+
+msgctxt "Clair"
+msgid "Background file list"
+msgstr "ملفات الخلفية"
+
+msgctxt "Clair"
+msgid "Build"
+msgstr "بناء"
+
+msgctxt "Clair"
+msgid "Built-in"
+msgstr "مدمج"
+
+msgctxt "Clair"
+msgid "Clean build cache"
+msgstr "مسح ذاكرة البناء المؤقتة"
+
+msgctxt "Clair"
+msgid "Click to Log out account on this device."
+msgstr "تسجيل الخروج من الحساب على هذا الجهاز."
+
+msgctxt "Clair"
+msgid "Click to get a login URL for this device."
+msgstr "الحصول على رابط تسجيل الدخول لهذا الجهاز."
+
+msgctxt "Clair"
+msgid "Client notes"
+msgstr "ملاحظات الأجهزة"
+
+msgctxt "Clair"
+msgid "Command output"
+msgstr "مخرجات الأمر"
+
+msgctxt "Clair"
+msgid "Configuration file"
+msgstr "ملف الإعدادات"
+
+msgctxt "Clair"
+msgid "Configuration file must be stored in its own directory, and not in '/etc'."
+msgstr "ضع ملف الإعدادات في مجلد خاص به، ولا تضعه مباشرة في /etc."
+
+msgctxt "Clair"
+msgid "Connection"
+msgstr "الاتصال"
+
+msgctxt "Clair"
+msgid "Cross-zone"
+msgstr "بين المناطق"
+
+msgctxt "Clair"
+msgid "Dark mode"
+msgstr "داكن"
+
+msgctxt "Clair"
+msgid "Data collection"
+msgstr "جمع البيانات"
+
+msgctxt "Clair"
+msgid "Default policies"
+msgstr "السياسات الافتراضية"
+
+msgctxt "Clair"
+msgid "Details"
+msgstr "التفاصيل"
+
+msgctxt "Clair"
+msgid "Details and actions"
+msgstr "التفاصيل والإجراءات"
+
+msgctxt "Clair"
+msgid "Device and logs"
+msgstr "الجهاز والسجلات"
+
+msgctxt "Clair"
+msgid "Directory where filters, logs, and statistics are stored."
+msgstr "مجلد حفظ المرشحات والسجلات والإحصاءات."
+
+msgctxt "Clair"
+msgid "Disconnect from Tailscale and expire current node key."
+msgstr "سينقطع الاتصال بشبكة Tailscale وتنتهي صلاحية مفتاح العقدة الحالي."
+
+msgctxt "Clair"
+msgid "Docker daemon"
+msgstr "خدمة Docker"
+
+msgctxt "Clair"
+msgid "Download"
+msgstr "تنزيل"
+
+msgctxt "Clair"
+msgid "Drop"
+msgstr "إسقاط"
+
+msgctxt "Clair"
+msgid "Drop all others"
+msgstr "إسقاط الباقي"
+
+msgctxt "Clair"
+msgid "Exclude matching text"
+msgstr "استبعاد النص المطابق"
+
+msgctxt "Clair"
+msgid "File System Access"
+msgstr "الوصول إلى نظام الملفات"
+
+msgctxt "Clair"
+msgid "Files and directories"
+msgstr "الملفات والمجلدات"
+
+msgctxt "Clair"
+msgid "Files and directories that AdGuard Home should have read-only or read-write access to."
+msgstr "الملفات والمجلدات التي يمكن أن يصل إليها AdGuard Home للقراءة فقط أو للقراءة والكتابة."
+
+msgctxt "Clair"
+msgid "Filters"
+msgstr "عوامل التصفية"
+
+msgctxt "Clair"
+msgid "Filters applied"
+msgstr "تم تطبيق التصفية"
+
+msgctxt "Clair"
+msgid "Follow system"
+msgstr "حسب النظام"
+
+msgctxt "Clair"
+msgid "For example, {0} matches requests whose option 93 architecture list includes 6. You can assign them the {1} tag."
+msgstr "مثلًا، يطابق {0} الطلبات التي تتضمن قوائم البنى فيها القيمة 6 ضمن الخيار 93. يمكنك إسناد الوسم {1} إليها."
+
+msgctxt "Clair"
+msgid "Force remove"
+msgstr "فرض الإزالة"
+
+msgctxt "Clair"
+msgid "Forward to"
+msgstr "تمرير إلى"
+
+msgctxt "Clair"
+msgid "Forwarding policies"
+msgstr "سياسات التمرير"
+
+msgctxt "Clair"
+msgid "From 1970"
+msgstr "منذ 1970"
+
+msgctxt "Clair"
+msgid "Go environment variables that tune garbage collector and memory management."
+msgstr "متغيرات بيئة Go لضبط جمع المهملات وإدارة الذاكرة."
+
+msgctxt "Clair"
+msgid "Group the service runs under."
+msgstr "المجموعة التي تعمل الخدمة باسمها."
+
+msgctxt "Clair"
+msgid "Help"
+msgstr "مساعدة"
+
+msgctxt "Clair"
+msgid "Here you can set the blur and transparency of the login page of argon theme, and manage the background pictures and videos. Chrome is recommended."
+msgstr "اضبط التمويه والشفافية في صفحة تسجيل الدخول لسمة Argon وأدِر صور الخلفية ومقاطع الفيديو. يُنصح باستخدام Chrome."
+
+msgctxt "Clair"
+msgid "Hide sidebar"
+msgstr "إخفاء الشريط الجانبي"
+
+msgctxt "Clair"
+msgid "How tags match"
+msgstr "كيفية مطابقة الوسوم"
+
+msgctxt "Clair"
+msgid "IPv4 masquerading"
+msgstr "تنكّر عناوين IPv4"
+
+msgctxt "Clair"
+msgid "If empty, defaults to"
+msgstr "إذا تُرك الحقل فارغًا، فستُستخدم القيمة الافتراضية"
+
+msgctxt "Clair"
+msgid "If the timeout is displayed, you can refresh the page and click Login again."
+msgstr "إذا انتهت مهلة الانتظار، فأعد تحميل الصفحة واختر تسجيل الدخول مجددًا."
+
+msgctxt "Clair"
+msgid "If you are using custom login server but not providing an Auth Key, will redirect to the login page without pre-filling the key."
+msgstr "عند استخدام خادم تسجيل دخول مخصص دون توفير مفتاح مصادقة، ستفتح صفحة تسجيل الدخول دون تعبئة حقل المفتاح مسبقًا."
+
+msgctxt "Clair"
+msgid "Import"
+msgstr "استيراد"
+
+msgctxt "Clair"
+msgid "Inter-zone forwarding"
+msgstr "التمرير بين المناطق"
+
+msgctxt "Clair"
+msgid "Intra-zone forwarding"
+msgstr "التمرير داخل المنطقة"
+
+msgctxt "Clair"
+msgid "Larger value will more blurred (suggest: clear: 1 or blur preset: 10)."
+msgstr "يزداد التمويه بزيادة القيمة. يُنصح باختيار 1 لصورة واضحة أو 10 لصورة مموّهة."
+
+msgctxt "Clair"
+msgid "Lease details"
+msgstr "تفاصيل التخصيص"
+
+msgctxt "Clair"
+msgid "Leave blank for default Tailscale control plane."
+msgstr "اترك الحقل فارغًا لاستخدام خادم التحكم الافتراضي في Tailscale."
+
+msgctxt "Clair"
+msgid "Left"
+msgstr "المتبقي"
+
+msgctxt "Clair"
+msgid "Light mode"
+msgstr "فاتح"
+
+msgctxt "Clair"
+msgid "Listener"
+msgstr "الاستماع"
+
+msgctxt "Clair"
+msgid "Matching syntax and examples"
+msgstr "صيغة المطابقة وأمثلة"
+
+msgctxt "Clair"
+msgid "Modified date"
+msgstr "تاريخ التعديل"
+
+msgctxt "Clair"
+msgid "Modify at your own risk."
+msgstr "عدّل هذه القيم على مسؤوليتك."
+
+msgctxt "Clair"
+msgid "No files found."
+msgstr "لم يُعثر على ملفات."
+
+msgctxt "Clair"
+msgid "No matching entries"
+msgstr "لا توجد إدخالات مطابقة"
+
+msgctxt "Clair"
+msgid "No matching menus"
+msgstr "لا توجد قوائم مطابقة"
+
+msgctxt "Clair"
+msgid "No results"
+msgstr "لا نتائج"
+
+msgctxt "Clair"
+msgid "Not provided"
+msgstr "غير محدد"
+
+msgctxt "Clair"
+msgid "Not running"
+msgstr "متوقف"
+
+msgctxt "Clair"
+msgid "Option syntax: {0}."
+msgstr "صيغة الخيار هي {0}."
+
+msgctxt "Clair"
+msgid "Optional: Specify a custom control server URL (e.g., a Headscale instance, https://example.com)."
+msgstr "يمكنك تحديد عنوان خادم تحكم مخصص، مثل خادم Headscale على https://example.com."
+
+msgctxt "Clair"
+msgid "Optional: Specify an authentication key for the custom control server. Leave blank if not required."
+msgstr "يمكنك تحديد مفتاح مصادقة لخادم التحكم المخصص. اترك الحقل فارغًا إذا لم يكن المفتاح مطلوبًا."
+
+msgctxt "Clair"
+msgid "Original setting"
+msgstr "الإعداد الأصلي"
+
+msgctxt "Clair"
+msgid "Parent directory will be owned by the service user."
+msgstr "سيصبح مستخدم الخدمة مالك المجلد الأب."
+
+msgctxt "Clair"
+msgid "Pause auto refresh"
+msgstr "إيقاف التحديث التلقائي مؤقتًا"
+
+msgctxt "Clair"
+msgid "Process actions"
+msgstr "إجراءات العملية"
+
+msgctxt "Clair"
+msgid "Process, PID or user"
+msgstr "العملية أو معرّفها أو المستخدم"
+
+msgctxt "Clair"
+msgid "Prune"
+msgstr "إزالة العناصر غير المستخدمة"
+
+msgctxt "Clair"
+msgid "Prune stopped containers"
+msgstr "إزالة الحاويات المتوقفة"
+
+msgctxt "Clair"
+msgid "Pull"
+msgstr "سحب"
+
+msgctxt "Clair"
+msgid "Push"
+msgstr "دفع"
+
+msgctxt "Clair"
+msgid "RAM"
+msgstr "الذاكرة"
+
+msgctxt "Clair"
+msgid "Read-only access"
+msgstr "للقراءة فقط"
+
+msgctxt "Clair"
+msgid "Read-write access"
+msgstr "للقراءة والكتابة"
+
+msgctxt "Clair"
+msgid "Reject"
+msgstr "رفض"
+
+msgctxt "Clair"
+msgid "Reject all others"
+msgstr "رفض الباقي"
+
+msgctxt "Clair"
+msgid "Remote logging"
+msgstr "التسجيل عن بُعد"
+
+msgctxt "Clair"
+msgid "Reset start to 1970-01-01 00:00"
+msgstr "إعادة ضبط وقت البدء إلى 1970-01-01 00:00"
+
+msgctxt "Clair"
+msgid "Resume auto refresh"
+msgstr "استئناف التحديث التلقائي"
+
+msgctxt "Clair"
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+msgctxt "Clair"
+msgid "Routes and exit node"
+msgstr "المسارات وعقدة الخروج"
+
+msgctxt "Clair"
+msgid "Run"
+msgstr "تشغيل"
+
+msgctxt "Clair"
+msgid "Running"
+msgstr "قيد التشغيل"
+
+msgctxt "Clair"
+msgid "Save current settings"
+msgstr "حفظ الإعدادات الحالية"
+
+msgctxt "Clair"
+msgid "Save locally"
+msgstr "حفظ محلي"
+
+msgctxt "Clair"
+msgid "Save settings"
+msgstr "حفظ الإعدادات"
+
+msgctxt "Clair"
+msgid "Search log"
+msgstr "البحث في السجل"
+
+msgctxt "Clair"
+msgid "Search menu"
+msgstr "بحث في القائمة"
+
+msgctxt "Clair"
+msgid "Search settings"
+msgstr "البحث في الإعدادات"
+
+msgctxt "Clair"
+msgid "Select image"
+msgstr "اختيار صورة"
+
+msgctxt "Clair"
+msgid "Select “%s” to create a rule."
+msgstr "اختر «%s» لإنشاء قاعدة."
+
+msgctxt "Clair"
+msgid "Select “%s” to create a tag."
+msgstr "اختر «%s» لإنشاء وسم."
+
+msgctxt "Clair"
+msgid "Send DHCP options to clients with the specified tag. An invalid combination of options may cause dnsmasq to exit silently."
+msgstr "أرسل خيارات DHCP إلى العملاء الذين يحملون الوسم المحدد. قد تؤدي مجموعة خيارات غير صالحة إلى توقف dnsmasq دون تنبيه."
+
+msgctxt "Clair"
+msgid "Service"
+msgstr "الخدمة"
+
+msgctxt "Clair"
+msgid "Service group"
+msgstr "مجموعة الخدمة"
+
+msgctxt "Clair"
+msgid "Service user"
+msgstr "مستخدم الخدمة"
+
+msgctxt "Clair"
+msgid "Set an alphanumeric tag based on the DHCP option and optional value sent by the client."
+msgstr "عيّن وسمًا من حروف وأرقام استنادًا إلى خيار DHCP الذي أرسله العميل وقيمته الاختيارية."
+
+msgctxt "Clair"
+msgid "Severity"
+msgstr "مستوى الخطورة"
+
+msgctxt "Clair"
+msgid "Show sidebar"
+msgstr "إظهار الشريط الجانبي"
+
+msgctxt "Clair"
+msgid "Sort"
+msgstr "ترتيب"
+
+msgctxt "Clair"
+msgid "Source and forwarding"
+msgstr "المصدر والتمرير"
+
+msgctxt "Clair"
+msgid "Static leases"
+msgstr "تخصيصات ثابتة"
+
+msgctxt "Clair"
+msgid "Sync"
+msgstr "مزامنة"
+
+msgctxt "Clair"
+msgid "Syntax"
+msgstr "الصيغة"
+
+msgctxt "Clair"
+msgid "Tags identify clients or requests using letters and numbers. A rule must reference a tag for it to take effect. Prefix a tag with {0} to match clients without it."
+msgstr "تحدّد الوسوم العملاء أو الطلبات باستخدام الحروف والأرقام. لا يسري الوسم إلا إذا أشارت إليه قاعدة. أضف {0} قبل الوسم لمطابقة العملاء الذين لا يحملونه."
+
+msgctxt "Clair"
+msgid "Terminal"
+msgstr "الطرفية"
+
+msgctxt "Clair"
+msgid "The maximum number of operating system threads that can execute user-level Go code simultaneously."
+msgstr "الحد الأقصى لعدد خيوط نظام التشغيل التي يمكنها تنفيذ شيفرة Go في مساحة المستخدم في الوقت نفسه."
+
+msgctxt "Clair"
+msgid "Theme configuration"
+msgstr "مظهر السمة"
+
+msgctxt "Clair"
+msgid "Theme mode"
+msgstr "وضع المظهر"
+
+msgctxt "Clair"
+msgid "Time left"
+msgstr "الوقت المتبقي"
+
+msgctxt "Clair"
+msgid "Time zone & format"
+msgstr "المنطقة الزمنية والتنسيق"
+
+msgctxt "Clair"
+msgid "Tunes the garbage collector's aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers."
+msgstr "يضبط نسبة النمو المسموح بها لذاكرة الكومة قبل بدء دورة جمع المهملات التالية."
+
+msgctxt "Clair"
+msgid "Upload"
+msgstr "رفع"
+
+msgctxt "Clair"
+msgid "Upload background"
+msgstr "رفع خلفية"
+
+msgctxt "Clair"
+msgid "Upload background (available space: %s)"
+msgstr "رفع خلفية (المساحة المتاحة %s)"
+
+msgctxt "Clair"
+msgid "Upload..."
+msgstr "رفع…"
+
+msgctxt "Clair"
+msgid "Use a {0} rule to match an option. Syntax: {1}. Named options use the {2} or {3} prefix. Use {4} as a wildcard."
+msgstr "استخدم قاعدة {0} لمطابقة خيار. الصيغة هي {1}. تستخدم الخيارات المسماة البادئة {2} أو {3}. استخدم {4} كرمز بدل."
+
+msgctxt "Clair"
+msgid "User the service runs under."
+msgstr "المستخدم الذي تعمل الخدمة باسمه."
+
+msgctxt "Clair"
+msgid "Verbose logging"
+msgstr "تسجيل مفصّل"
+
+msgctxt "Clair"
+msgid "Wallpaper source"
+msgstr "مصدر الخلفية"
+
+msgctxt "Clair"
+msgid "Web access"
+msgstr "الوصول عبر الويب"
+
+msgctxt "Clair"
+msgid "Will be owned by the service user."
+msgstr "ستؤول ملكيته إلى مستخدم الخدمة."
+
+msgctxt "Clair"
+msgid "Working directory"
+msgstr "مجلد العمل"
+
+msgctxt "Clair"
+msgid "You can upload files such as gif/jpg/mp4/png/webm/webp files, to change the login page background."
+msgstr "لتغيير خلفية صفحة تسجيل الدخول، ارفع ملفًا بصيغة GIF أو JPG أو MP4 أو PNG أو WebM أو WebP."
+
+msgctxt "Clair"
+msgid "Zone policies"
+msgstr "سياسات المنطقة"
+
+msgctxt "Clair"
+msgid "Zone settings"
+msgstr "إعدادات المنطقة"
+
+msgctxt "Clair"
+msgid "[Dark mode] Frosted Glass Radius"
+msgstr "نصف قطر التمويه في الوضع الداكن"
+
+msgctxt "Clair"
+msgid "[Dark mode] Primary Color"
+msgstr "اللون الأساسي للوضع الداكن"
+
+msgctxt "Clair"
+msgid "[Dark mode] Transparency"
+msgstr "الشفافية في الوضع الداكن"
+
+msgctxt "Clair"
+msgid "[Light mode] Frosted Glass Radius"
+msgstr "نصف قطر التمويه في الوضع الفاتح"
+
+msgctxt "Clair"
+msgid "[Light mode] Primary Color"
+msgstr "اللون الأساسي للوضع الفاتح"
+
+msgctxt "Clair"
+msgid "[Light mode] Transparency"
+msgstr "الشفافية في الوضع الفاتح"
+
+msgctxt "Clair"
+msgid "and"
+msgstr "و"
+
+msgctxt "Clair"
+msgid "unset"
+msgstr "غير محددة"
+
+msgctxt "Clair"
+msgid "unset and 100"
+msgstr "غير محددة (100)"
+
+msgctxt "Clair"
+msgid "unset and matching the number of CPUs"
+msgstr "غير محددة (تساوي عدد وحدات المعالجة)"

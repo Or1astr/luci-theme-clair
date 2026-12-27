@@ -51,3 +51,7 @@ node tests/scroll.cjs --native
 生成样例页并启动 8732 服务后，运行 `node tests/regression.cjs contrast optics material wallpaper`。材质测试检查抽屉模糊、菜单边缘与登录文字的实际渲染。壁纸测试使用本地拦截响应。
 
 `node tests/stats-layout.cjs` 读取 `.work/audit/static/resources/view/statistics/graphs.js` 和 `.work/plugin-check/statistics.zh.json`，用合成的 RRD 数据检查统计页。完整回归套件在这两个资源齐备时自动加入统计页测试。
+
+## 0.1.12 语言与插件
+
+运行 `node tests/regression.cjs addon language-setting languages`。默认使用英语和主题自带语言验证实际 cbi.js 的翻译查找。要覆盖其他 LuCI 语言，将官方 `modules/luci-base/po/<语言>/base.po` 通过 po2lmo 编译到 `.work/i18n/base-<语言>.lmo`。测试按目录名自动发现，例如 `base-pt_BR.lmo` 和 `base-zh_Hant.lmo`。这些外部基础词库只供测试。

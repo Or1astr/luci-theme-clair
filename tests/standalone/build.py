@@ -296,7 +296,14 @@ def document(data):
                                        'facets.css', 'jacks.css', 'switches.css', 'panels.css', 'tables.css', 'details.css',
                                        'network.css', 'tools.css', 'inspect.css','plugins.css','uplinks.css','leases.css','motion.css','live-values.css','readings.css','firewall-lists.css')]
     css = '\n'.join(embed_css(path.read_text()) for path in [*styles, HERE / 'preview.css'])
-    scripts = ['(() => {\n"use strict";\nconst demo=' + packed(data) + ';\n' +
+    # The offline demo has no cbi.js. Keep the same context separator as LuCI.
+    import sys
+    sys.path.insert(0, str(ROOT/'tools/package'))
+    from catalogs import messages
+    translations = json.loads((ROOT/'tests/lab/zh.json').read_text())
+    translations.update({'Clair\x01'+k:v for k,v in messages(ROOT/'po/zh_Hans/clair.po').items()})
+    dictionary = 'const _=((t)=>(s,c)=>t[(c?c+"\\x01":"")+s]||s)('+packed(translations)+');'
+    scripts = [dictionary, '(() => {\n"use strict";\nconst demo=' + packed(data) + ';\n' +
                (HERE / 'preview.js').read_text() + '\n})();']
     for source in ('light.js', 'switches.js', 'details.js', 'panels.js', 'tables.js', 'network.js', 'tools.js', 'inspect.js',
                    'plugins.js','uplinks.js','leases.js','motion.js','firewall-lists.js'):

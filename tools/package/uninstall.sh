@@ -15,7 +15,7 @@ helper=usr/libexec/luci-theme-clair
 static=www/luci-static/clair
 views=usr/share/ucode/luci/template/themes/clair
 "$dest/$helper" unregister
-for source in files/"$static"/* files/"$views"/* files/"$helper"; do
+for source in files/"$static"/* files/"$views"/* files/"$helper" files/usr/lib/lua/luci/i18n/clair.*.lmo; do
 	rm -f "$dest/${source#files/}"
 done
 rmdir "$dest/$static" "$dest/$views" 2>/dev/null || :

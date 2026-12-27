@@ -112,7 +112,7 @@ async function run(browser, engine) {
         assert.equal(await rows.first().locator('strong').textContent(),host);
         assert.equal(await rows.first().locator('.cl-tail-exit').textContent(),'可作出口');
         assert.equal(await rows.first().locator('td:nth-child(5)').textContent(),link);
-        assert.equal(await rows.first().locator('td:last-child').textContent(),'现在');
+        assert.equal(await rows.first().locator('td:last-child').textContent(),await p.evaluate(()=>_('Now')));
         assert.equal(await rows.nth(2).locator('td:last-child').textContent(),'1 天前');
         assert.equal(await rows.locator('td:visible').count(),96);
         await sizes('many');

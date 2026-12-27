@@ -4,6 +4,7 @@ import argparse
 import json
 import mimetypes
 import re
+import struct
 import sys
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -48,10 +49,35 @@ def dispatch(route):
     return route, spec
 
 
+def translations(lang, official=False):
+    # Only include LuCI's external base tables for explicit integration tests.
+    # Normal fixtures retain the same dictionary even without a local checkout.
+    if not re.fullmatch('[a-z]{2,3}(-[a-z]{2,4})?',lang):
+        return {}
+    files = [ROOT/'root/usr/lib/lua/luci/i18n'/f'clair.{lang}.lmo']
+    if official:
+        locale = {'zh-cn':'zh_Hans','zh-tw':'zh_Hant','bn':'bn_BD','no':'nb_NO','pt-br':'pt_BR'}.get(lang, lang)
+        files.append(ROOT/'.work/i18n'/f'base-{locale}.lmo')
+    result = {}
+    for file in files:
+        if not file.exists():
+            continue
+        data = file.read_bytes()
+        end = struct.unpack('>I',data[-4:])[0]
+        for key,_,start,size in struct.iter_unpack('>IIII',data[end:-4]):
+            if key:
+                result[f'{key:08x}'] = data[start:start+size].decode()
+    return result
+
+
 def render(route, options):
     path, node = dispatch(route)
-    lang = 'en' if options.get('lang', ['zh-cn'])[0].startswith('en') else 'zh-cn'
-    strings = {} if lang == 'en' else json.loads(Path(__file__).with_name('zh.json').read_text())
+    lang = options.get('lang',['zh-cn'])[0].lower().replace('_','-')
+    if lang in ('zh','zh-hans'): lang='zh-cn'
+    if lang=='zh-hant': lang='zh-tw'
+    if not re.fullmatch('[a-z]{2,3}(-[a-z]{2,4})?',lang):
+        lang='en'
+    strings = json.loads(Path(__file__).with_name('zh.json').read_text()) if lang=='zh-cn' else {}
     env = {
         'media': '/luci-static/clair', 'resource': '/luci-static/resources', 'scriptname': BASE,
         'pathinfo': '/' + route, 'documentroot': '/www', 'requestpath': route.split('/'),
@@ -72,11 +98,14 @@ def render(route, options):
     body = re.sub(r'{[%#].*?[%#]}', '', body, flags=re.S)
     body = re.sub(r"{{ _\('([^']+)'\) }}", lambda m: escape(strings.get(m[1], m[1])), body)
     shell = SHELL.read_text().replace('data-route="@@PAGE@@"', f'data-route="{escape(path.replace("/", "-"))}"')
+    if lang.split('-')[0] in ('ar','fa','he','ur'):
+        shell=shell.replace('dir="ltr"', 'dir="rtl"',1)
     # Register translations after the standard cbi.js hash function has loaded.
     i18n = """<script>
     window.TR = window.TR || {};
     for (const [key, value] of Object.entries(%s)) TR[sfh(key)] = value;
-    </script>""" % json.dumps(strings)
+    Object.assign(window.TR,%s);
+    </script>""" % (json.dumps(strings),json.dumps(translations(lang,'catalog' in options)).replace('</','<\\/'))
     shell = shell.replace('</head>', i18n + '</head>')
     values = {'BODY': body, 'ENV': json.dumps(env), 'LANG': lang, 'PAGE': route.replace('/', '-'),
               'TITLE': escape(strings.get(title, title))}

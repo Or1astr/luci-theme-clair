@@ -8,8 +8,6 @@
     const one = (scope, selector) => scope?.querySelector(selector);
     const all = (scope, selector) => Array.from(scope.querySelectorAll(selector));
     const label = el => el?.textContent.trim() || '';
-    const local = (en, zh) => /^zh/i.test(document.documentElement.lang) ? zh :
-        (typeof window._ === 'function' ? window._(en) : en);
     const normalized = s => s.replace(/[\s·\-–—:：]/g,'').toLowerCase();
     const seen = new WeakSet();
     function observe(root, update, attributes) {
@@ -54,22 +52,23 @@
         if (name.length > 16) softBreaks(row.cells[0], /[_./-]+(?=\S)/g);
         // Some LuCI catalogues leave this conjunction in English. Restrict
         // the correction to the two fixed protocol labels, never a rule name.
-        if (/^zh/i.test(document.documentElement.lang)) {
-            const family = one(row,'td[data-name="_match"] > small > span:first-child > var:first-child');
-            const join = family?.nextSibling;
-            if (label(family) === 'IPv4' && join?.data === ' and ' && label(family.nextElementSibling) === 'IPv6')
-                join.data = ' 和 ';
-        }
+        const family = one(row,'td[data-name="_match"] > small > span:first-child > var:first-child');
+        const join = family?.nextSibling;
+        if (label(family) === 'IPv4' && join?.data === ' and ' && label(family.nextElementSibling) === 'IPv6')
+            join.data = ' ' + _('and', 'Clair') + ' ';
         const warning = one(row,'td[data-name="enabled"] .cbi-checkbox > label.cbi-tooltip-container');
         // Keep short port numbers together with their labels on narrow cards.
         for (const value of all(row,'td small > span > var')) {
             const prefix=value.previousSibling;
             if (!/^\d{1,5}(?:[-:]\d{1,5})?$/.test(value.textContent) || prefix?.nodeType!==3) continue;
-            const match=/(?:端口|連接埠|\bports?)\s*$/i.exec(prefix.data);
-            if (!match) continue;
+            const lead=prefix.data.trimEnd();
+            const port=[_('Ports'), _('Port'), 'ports', 'port'].find(word =>
+                word && lead.toLowerCase().endsWith(word.toLowerCase()) &&
+                !/[a-z]$/i.test(lead.slice(0, -word.length)));
+            if (!port) continue;
             const phrase=document.createElement('span');
             phrase.className='cl-fw-port';
-            const text=prefix.splitText(match.index);
+            const text=prefix.splitText(lead.length - port.length);
             value.before(phrase);
             phrase.append(text,value);
         }
@@ -145,7 +144,7 @@
             help.dataset.clPopup = '';
             const button = document.createElement('summary');
             button.textContent = 'i';
-            button.setAttribute('aria-label',label(h2) + ' · ' + local('Help','帮助'));
+            button.setAttribute('aria-label',label(h2) + ' · ' + _('Help', 'Clair'));
             help.append(button,description);
             table.before(help);
         }
@@ -154,7 +153,7 @@
             const sort = document.createElement('details');
             sort.className = 'cl-fw-sort';
             const button = document.createElement('summary');
-            button.textContent = local('Sort','排序');
+            button.textContent = _('Sort', 'Clair');
             if (headings) {
                 if (!headings.id) headings.id = section.id + '-sort';
                 button.setAttribute('aria-controls',headings.id);
@@ -213,7 +212,7 @@
                 const syntax = document.createElement('details');
                 syntax.className = 'cl-fw-syntax';
                 const heading = document.createElement('summary');
-                heading.textContent = local('Syntax','匹配语法');
+                heading.textContent = _('Syntax', 'Clair');
                 match.before(syntax);
                 syntax.append(heading,match);
             }

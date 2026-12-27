@@ -2,9 +2,16 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-clair
-PKG_VERSION:=0.1.11
+PKG_VERSION:=0.1.12
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
+PKG_BUILD_DEPENDS:=luci-base/host
+CLAIR_LANGS:=$(notdir $(patsubst %/,%,$(dir $(wildcard $(CURDIR)/po/*/clair.po))))
+CLAIR_ALIAS.zh_Hans:=zh-cn
+CLAIR_ALIAS.zh_Hant:=zh-tw
+CLAIR_ALIAS.pt_BR:=pt-br
+CLAIR_ALIAS.nb_NO:=no
+CLAIR_ALIAS.bn_BD:=bn
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -29,6 +36,8 @@ define Build/Configure
 endef
 
 define Build/Compile
+	$(INSTALL_DIR) $(PKG_BUILD_DIR)/i18n
+	$(foreach lang,$(CLAIR_LANGS),po2lmo $(CURDIR)/po/$(lang)/clair.po $(PKG_BUILD_DIR)/i18n/clair.$(firstword $(CLAIR_ALIAS.$(lang)) $(lang)).lmo || exit 1;)
 endef
 
 define Package/luci-theme-clair/install
@@ -38,6 +47,8 @@ define Package/luci-theme-clair/install
 	$(INSTALL_DATA) ./ucode/template/themes/clair/*.ut $(1)/usr/share/ucode/luci/template/themes/clair/
 	$(INSTALL_DIR) $(1)/usr/libexec
 	$(INSTALL_BIN) ./root/usr/libexec/luci-theme-clair $(1)/usr/libexec/
+	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/i18n
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/i18n/clair.*.lmo $(1)/usr/lib/lua/luci/i18n/
 endef
 
 # On a running router use a targeted postinst, not /etc/uci-defaults. The

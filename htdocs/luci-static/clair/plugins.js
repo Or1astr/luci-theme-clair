@@ -15,10 +15,6 @@
         render(target);
     };
 
-    const chinese = () => /^zh/i.test(document.documentElement.lang);
-    const traditional = () => /^zh[-_](tw|hk|hant)/i.test(document.documentElement.lang);
-    const translated = s => typeof window._ === 'function' ? window._(s) : s;
-
     // An optional break after a complete IPv6 group keeps the copied address
     // intact, including ::. Some versions supply literal "<br>" text.
     function separateAddresses(cell) {
@@ -69,20 +65,22 @@
     }
 
     function lastSeen(cell) {
-        if (!chinese() || cell.childElementCount) return;
+        if (cell.childElementCount) return;
         const value = cell.textContent.trim();
         let display;
-        if (value === translated('Now') || /^(?:立刻|Now)$/.test(value))
-            display = traditional() ? '現在' : '现在';
-        else if (/^(?:Just now|刚刚|剛剛)$/i.test(value))
-            display = traditional() ? '剛剛' : '刚刚';
+        if (value==='Now' || value===_('Now') || value==='立刻') display=_('Now');
+        else if (value==='Just now') display=_('Just now');
         else {
-            const match = /^(\d+)\s*(日|天|小时|小時|分鐘|分钟|分|days?|hours?|minutes?)\s*(?:前|ago)$/i.exec(value);
+            // Some plugin versions join translated words in English order.
+            // Only normalize recognizable durations. Keep dates and custom
+            // text intact and use the locale selected in LuCI.
+            const match=/^(\d+)\s*(日|天|小时|小時|分鐘|分钟|分|days?|hours?|minutes?)\s*(?:前|ago)$/i.exec(value);
             if (!match) return;
-            const unit = /^(?:日|天|day)/i.test(match[2]) ? '天' :
-                /^(?:小|hour)/i.test(match[2]) ? (traditional() ? '小時' : '小时') :
-                    (traditional() ? '分鐘' : '分钟');
-            display = match[1] + ' ' + unit + '前';
+            const unit=/^(?:日|天|day)/i.test(match[2]) ? 'day' : /^(?:小|hour)/i.test(match[2]) ? 'hour' : 'minute';
+            try {
+                const fmt=new Intl.RelativeTimeFormat(document.documentElement.lang.replace(/_/g,'-'),{numeric:'always'});
+                display=fmt.format(-Number(match[1]),unit).replace(/(\d)(?=[\u3400-\u9fff])/u,'$1 ');
+            } catch (_) { return; }
         }
         if (cell.textContent !== display) cell.textContent = display;
     }
@@ -94,8 +92,8 @@
         if (!name || name.childElementCount || !name.textContent.endsWith(' (ExNode)')) return;
         const role = document.createElement('span');
         role.className = 'cl-tail-exit';
-        role.title = 'ExNode';
-        role.textContent = chinese() ? '可作出口' : 'ExNode';
+        role.title = _('Available as exit node','Clair');
+        role.textContent = role.title;
         name.textContent = name.textContent.slice(0,-9);
         row.cells[0].append(role);
     }
@@ -104,27 +102,28 @@
     // The upstream server URL message is interpolated before translation.
     const accountHints = new Map([
         ['Optional: Specify a custom control server URL (e.g., a Headscale instance, https://example.com).',
-         ['可填写自建控制服务器（如 Headscale）的网址，例如 https://example.com。','可填寫自建控制伺服器（如 Headscale）的網址，例如 https://example.com。']],
+         _('Optional: Specify a custom control server URL (e.g., a Headscale instance, https://example.com).','Clair')],
         ['Leave blank for default Tailscale control plane.',
-         ['留空使用 Tailscale 默认控制服务器。','留空使用 Tailscale 預設控制伺服器。']],
+         _('Leave blank for default Tailscale control plane.','Clair')],
         ['Optional: Specify an authentication key for the custom control server. Leave blank if not required.',
-         ['填写自定义控制服务器的认证密钥。无需密钥时留空。','填寫自訂控制伺服器的認證金鑰。無需金鑰時留空。']],
+         _('Optional: Specify an authentication key for the custom control server. Leave blank if not required.','Clair')],
         ['If you are using custom login server but not providing an Auth Key, will redirect to the login page without pre-filling the key.',
-         ['使用自定义服务器时，若留空，登录页不会预填密钥。','使用自訂伺服器時，若留空，登入頁不會預填金鑰。']],
-        ['Click to get a login URL for this device.', ['获取此设备的登录链接。','取得此裝置的登入連結。']],
+         _('If you are using custom login server but not providing an Auth Key, will redirect to the login page without pre-filling the key.','Clair')],
+        ['Click to get a login URL for this device.',
+         _('Click to get a login URL for this device.','Clair')],
         ['If the timeout is displayed, you can refresh the page and click Login again.',
-         ['如果超时，请刷新页面后重新登录。','如果逾時，請重新整理頁面後再次登入。']],
-        ['Click to Log out account on this device.', ['退出此设备上的账户。','登出此裝置上的帳號。']],
+         _('If the timeout is displayed, you can refresh the page and click Login again.','Clair')],
+        ['Click to Log out account on this device.',
+         _('Click to Log out account on this device.','Clair')],
         ['Disconnect from Tailscale and expire current node key.',
-         ['这会断开 Tailscale 连接，使当前节点密钥失效。','這會中斷 Tailscale 連線，使目前節點金鑰失效。']]
+         _('Disconnect from Tailscale and expire current node key.','Clair')]
     ]);
     function localizeAccount(settings) {
-        if (!chinese()) return;
         for (const hint of settings.querySelectorAll('[data-tab="account"] .cbi-value-description')) {
             for (const node of hint.childNodes) {
                 if (node.nodeType !== Node.TEXT_NODE) continue;
                 const copy = accountHints.get(node.data.trim());
-                if (copy) node.data = copy[traditional() ? 1 : 0];
+                if (copy && copy!==node.data.trim()) node.data = copy;
             }
         }
     }
@@ -147,7 +146,7 @@
             const shortcuts = section.querySelector('.cl-tail-shortcuts') || document.createElement('nav');
             nav.links = shortcuts;
             shortcuts.className = 'cl-tail-shortcuts';
-            shortcuts.setAttribute('aria-label',tabs.previousElementSibling?.textContent.trim() || translated('Settings'));
+            shortcuts.setAttribute('aria-label',tabs.previousElementSibling?.textContent.trim() || _('Settings'));
             if (!shortcuts.childElementCount) {
                 for (const key of ['general','account']) {
                     const button = document.createElement('button');
@@ -179,7 +178,7 @@
         const running = section.querySelector(':scope > table');
         if (!nav.selected && (running || status)) {
             nav.selected = true;
-            if (status && status.textContent.trim() === translated('LOGGED OUT') &&
+            if (status && status.textContent.trim() === _('LOGGED OUT') &&
                 settings.querySelector('[data-name="_login"] button') && !settings.contains(document.activeElement) &&
                 !tabs.contains(document.activeElement) && !tab('account').parentElement.classList.contains('cbi-tab'))
                 tab('account').click();
@@ -234,7 +233,7 @@
         if (!help) {
             const group = document.createElement('div');
             group.className = 'cl-tail-heading';
-            const label = /^zh/i.test(document.documentElement.lang) ? 'Tailscale 说明' : 'About Tailscale';
+            const label = _('About Tailscale','Clair');
             const button = document.createElement('summary');
             button.title = label;
             button.textContent = 'i';
@@ -278,7 +277,7 @@
         const headings=Array.from(header.cells).filter(c=>c.matches('th[data-sortable-row]'));
         if(headings.length&&!table.parentElement.querySelector(':scope > .cl-pkg-order')){
             const control=document.createElement('select');
-            const text=/^zh/i.test(document.documentElement.lang)?'排序':'Sort';
+            const text=_('Sort','Clair');
             control.className='cl-pkg-order';
             control.setAttribute('aria-label',text);
             const first=new Option(text,'',true,true);first.disabled=true;control.append(first);

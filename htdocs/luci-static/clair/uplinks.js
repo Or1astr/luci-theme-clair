@@ -10,12 +10,10 @@
     const bound = new WeakSet();
     const expanded = new Set();
     let focus;
-    const translate = text => typeof window._ === 'function' ? window._(text) : text;
     const fieldTypes = {
-        protocol: ['Protocol', '协议'], prefix: ['Prefix Delegated', '分发前缀', '委派前缀'],
-        address: ['Address', '地址'], gateway: ['Gateway', '网关'], dns: ['DNS'],
-        expires: ['Expires', '到期时间', '剩余有效期'], connected: ['Connected', '已连接'],
-        device: ['Device', '设备'], mac: ['MAC address', 'MAC 地址']
+        protocol: 'Protocol', prefix: 'Prefix Delegated', address: 'Address',
+        gateway: 'Gateway', dns: 'DNS', expires: 'Expires', connected: 'Connected',
+        device: 'Device', mac: 'MAC address'
     };
 
     function part(tag, className) {
@@ -84,11 +82,9 @@
 
     function typeOf(row, label) {
         if (row.querySelector('.cbi-tooltip-container > .cbi-tooltip') &&
-            (/dhcpv6/i.test(label) || label === translate('DHCPv6 Statistics'))) return 'stats';
-        const type = Object.keys(fieldTypes).find(k => {
-            const labels = fieldTypes[k];
-            return labels.includes(label) || label === translate(labels[0]);
-        });
+            (/dhcpv6/i.test(label) || label === _('DHCPv6 Statistics'))) return 'stats';
+        const type = Object.keys(fieldTypes).find(k =>
+            fieldTypes[k] === label || _(fieldTypes[k]) === label);
         return type || 'other';
     }
 
@@ -100,10 +96,9 @@
         row.dataset.up = field;
         if (field === 'stats') return row;
         if (label && !label.childElementCount) {
-            const lang=document.documentElement.lang;
-            label.textContent=field==='expires'&&/^zh/i.test(lang)
-                ? (/^zh[-_](tw|hk|hant)/i.test(lang)?'剩餘有效期':'剩余有效期')
-                : field==='expires'&&/^en/i.test(lang)?'Time left':text;
+            const remaining = _('Time left', 'Clair');
+            label.textContent = field === 'expires' && (remaining !== 'Time left' || text === 'Expires')
+                ? remaining : text;
         }
         const value = part('bdi', 'cl-up-value');
         for (const child of [...row.childNodes]) if (child !== label) value.append(child);

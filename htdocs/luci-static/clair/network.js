@@ -8,12 +8,11 @@
     const statusSelector = '[data-name="_ifacestat_modal"]';
     const rowSelector = '.cbi-section-table-row[data-sid]';
     const labels = {
-        protocol: ['Protocol', '协议'], carrier: ['Carrier', '链路'],
-        device: ['Device', '设备'], uptime: ['Uptime', '运行时间'],
-        mac: ['MAC'], rx: ['RX', '接收'], tx: ['TX', '发送'],
+        protocol: [_('Protocol'), 'Protocol'], carrier: [_('Carrier'), 'Carrier'],
+        device: [_('Device'), 'Device'], uptime: [_('Uptime'), 'Uptime'],
+        mac: [_('MAC'), 'MAC'], rx: [_('RX'), 'RX'], tx: [_('TX'), 'TX'],
         address: ['IPv4', 'IPv6', 'IPv6-PD']
     };
-    const title = str => typeof window._ === 'function' ? window._(str) : str;
     const key = str => str.trim().replace(/[：:]$/, '').trim();
     const watch = new WeakMap();
     let sequence = 0;
@@ -54,7 +53,7 @@
             const text = key(label.textContent);
             let field = entry.dataset.clNetField;
             if (!field) field = Object.keys(labels).find(name =>
-                labels[name].includes(text) || title(labels[name][0]) === text);
+                labels[name].includes(text));
             if (!field) continue;
             if (field === 'address') {
                 if (!firstAddress) field = 'additional';
@@ -95,7 +94,7 @@
             // in this order, and updates their disabled state on each poll.
             controls.append(...rest);
         }
-        const label = /^zh/i.test(document.documentElement.lang) ? '详情与操作' : title('Details');
+        const label = _('Details and actions','Clair');
         const button = disclosure(actions, row.dataset.sid + ' · ' + label, [info, controls]);
         if (button.nextElementSibling !== controls) actions.append(controls);
         row.classList.add('cl-net-row');
@@ -122,8 +121,8 @@
         const update = () => {
             const values = badge.querySelector(':scope > span');
             const extra = values && classify(values, true);
-            const name = row.querySelector('.cbi-value-title')?.textContent.trim() || title('Status');
-            const details = /^zh/i.test(document.documentElement.lang) ? '详情' : title('Details');
+            const name = row.querySelector('.cbi-value-title')?.textContent.trim() || _('Status');
+            const details = _('Details','Clair');
             const toggle = disclosure(row, name + ' · ' + details, [badge]);
             toggle.hidden = !extra;
             row.classList.add('cl-net-status');
@@ -211,7 +210,6 @@
     // Translate only the two known paragraphs. Unknown plugin help, links,
     // widget event bindings and other languages remain untouched.
     function prepareTags() {
-        if (!/^zh(?:$|[-_](?:cn|hans)\b)/i.test(document.documentElement.lang)) return;
         for (const kind of ['tag', 'match']) {
             const section = document.querySelector('#view #cbi-dhcp-dnsmasq #cbi-dhcp-' + kind);
             const body = section?.querySelector(':scope > .cbi-section-descr');
@@ -226,7 +224,7 @@
             const help = document.createElement('details');
             help.className = 'cl-field-help';
             const summary = document.createElement('summary');
-            summary.textContent = matches ? '如何匹配标签' : '匹配语法与示例';
+            summary.textContent = matches ? _('How tags match','Clair') : _('Matching syntax and examples','Clair');
             const copy = document.createElement('div');
             copy.className = 'cbi-section-descr';
             const code = text => {
@@ -234,19 +232,31 @@
                 node.textContent = text;
                 return node;
             };
-            const add = section.querySelector('.cbi-button-add')?.textContent.trim();
-            if (matches) {
-                copy.append('标签由字母和数字组成，用于标记客户端或本次请求。规则引用标签时才会生效。在标签前加 ',
-                    code('!'), ' 可匹配没有该标签的客户端。', document.createElement('br'), '选项格式为 ', syntax, '。');
-                body.replaceChildren('为带有指定标签的客户端下发 DHCP 选项。选项组合无效可能导致 dnsmasq 无提示退出。');
-            } else {
-                copy.append('使用 ', code('match'), ' 规则匹配选项，格式为 ', syntax, '。命名选项使用 ',
-                    code('option:'), ' 或 ', code('option6:'), ' 前缀，可用 ', code('*'), ' 作为通配符。',
-                    document.createElement('br'), '例如，', code('option:client-arch,6'),
-                    ' 匹配客户端选项 93 的架构列表中含 6 的请求，可为其设置 ', code('efi-ia32'), ' 标签。');
-                body.replaceChildren('根据客户端发送的 DHCP 选项及其可选值，设置由字母和数字组成的标签。');
+            // Keep code samples as nodes even when the translator changes
+            // their order. Do not parse translation strings as HTML.
+            function example(text,...values) {
+                for (const part of text.split(/(\{\d+\})/)) {
+                    const match=/^\{(\d+)\}$/.exec(part);
+                    const value=match && values[+match[1]];
+                    copy.append(value ? code(value) : part);
+                }
             }
-            if (add) copy.append('点按「' + add + '」新建' + (matches ? '标签' : '规则') + '。');
+            if (matches) {
+                example(_('Tags identify clients or requests using letters and numbers. A rule must reference a tag for it to take effect. Prefix a tag with {0} to match clients without it.','Clair'),'!');
+                copy.append(document.createElement('br'));
+                example(_('Option syntax: {0}.','Clair'),syntax.textContent);
+                body.replaceChildren(_('Send DHCP options to clients with the specified tag. An invalid combination of options may cause dnsmasq to exit silently.','Clair'));
+            } else {
+                example(_('Use a {0} rule to match an option. Syntax: {1}. Named options use the {2} or {3} prefix. Use {4} as a wildcard.','Clair'),
+                    'match',syntax.textContent,'option:','option6:','*');
+                copy.append(document.createElement('br'));
+                example(_('For example, {0} matches requests whose option 93 architecture list includes 6. You can assign them the {1} tag.','Clair'),
+                    'option:client-arch,6','efi-ia32');
+                body.replaceChildren(_('Set an alphanumeric tag based on the DHCP option and optional value sent by the client.','Clair'));
+            }
+            const add=section.querySelector('.cbi-button-add')?.textContent.trim();
+            if (add) copy.append(' ',(matches ? _('Select “%s” to create a tag.','Clair') :
+                _('Select “%s” to create a rule.','Clair')).replace('%s',()=>add));
             help.append(summary, copy);
             body.classList.add('cl-tag-description');
             body.append(help);

@@ -1,0 +1,632 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hant\n"
+
+msgctxt "Clair"
+msgid "(less than 1 minute, %d second interval)"
+msgstr "（最近不到 1 分鐘，每 %d 秒重新整理）"
+
+msgctxt "Clair"
+msgid "0 transparent - 1 opaque (suggest: black translucent preset: 0.5)."
+msgstr "0 表示全透明，1 表示不透明。建議使用 0.5 的半透明黑色。"
+
+msgctxt "Clair"
+msgid "0 transparent - 1 opaque (suggest: transparent: 0 or translucent preset: 0.5)."
+msgstr "0 表示全透明，1 表示不透明。建議使用 0 或 0.5。"
+
+msgctxt "Clair"
+msgid "A HEX Color (default: #483d8b)."
+msgstr "十六進位色碼，預設為 #483d8b。"
+
+msgctxt "Clair"
+msgid "A HEX color (default: #5e72e4)."
+msgstr "十六進位色碼，預設為 #5e72e4。"
+
+msgctxt "Clair"
+msgid "A soft memory cap for the Go runtime, allowing the garbage collector to run more frequently as usage approaches the limit to prevent Out-of-Memory (OOM) kills."
+msgstr "Go 執行環境的記憶體軟上限。用量接近上限時會加快回收，降低程序因記憶體不足而終止的風險。"
+
+msgctxt "Clair"
+msgid "About Tailscale"
+msgstr "Tailscale 說明"
+
+msgctxt "Clair"
+msgid "Accept"
+msgstr "接受"
+
+msgctxt "Clair"
+msgid "Accept all others"
+msgstr "其餘接受"
+
+msgctxt "Clair"
+msgid "Access and DNS"
+msgstr "存取控制與 DNS"
+
+msgctxt "Clair"
+msgid "Access and sessions"
+msgstr "存取與工作階段"
+
+msgctxt "Clair"
+msgid "Access points"
+msgstr "存取點"
+
+msgctxt "Clair"
+msgid "Address or interface"
+msgstr "搜尋位址或介面"
+
+msgctxt "Clair"
+msgid "Allow forwarding from"
+msgstr "允許從這些區域轉入"
+
+msgctxt "Clair"
+msgid "Argon theme configuration"
+msgstr "Argon 設定"
+
+msgctxt "Clair"
+msgid "Available as exit node"
+msgstr "可作為出口"
+
+msgctxt "Clair"
+msgid "Background file list"
+msgstr "背景檔案"
+
+msgctxt "Clair"
+msgid "Build"
+msgstr "建置"
+
+msgctxt "Clair"
+msgid "Built-in"
+msgstr "內建"
+
+msgctxt "Clair"
+msgid "Clean build cache"
+msgstr "清除建置快取"
+
+msgctxt "Clair"
+msgid "Click to Log out account on this device."
+msgstr "登出此裝置上的帳號。"
+
+msgctxt "Clair"
+msgid "Click to get a login URL for this device."
+msgstr "取得此裝置的登入連結。"
+
+msgctxt "Clair"
+msgid "Client notes"
+msgstr "用戶端備註"
+
+msgctxt "Clair"
+msgid "Command output"
+msgstr "命令輸出"
+
+msgctxt "Clair"
+msgid "Configuration file"
+msgstr "設定檔"
+
+msgctxt "Clair"
+msgid "Configuration file must be stored in its own directory, and not in '/etc'."
+msgstr "請將設定檔放在獨立目錄，不能直接存放在 /etc 下。"
+
+msgctxt "Clair"
+msgid "Connection"
+msgstr "連線"
+
+msgctxt "Clair"
+msgid "Cross-zone"
+msgstr "跨區轉送"
+
+msgctxt "Clair"
+msgid "Dark mode"
+msgstr "深色"
+
+msgctxt "Clair"
+msgid "Data collection"
+msgstr "資料收集"
+
+msgctxt "Clair"
+msgid "Default policies"
+msgstr "預設原則"
+
+msgctxt "Clair"
+msgid "Details"
+msgstr "詳細資訊"
+
+msgctxt "Clair"
+msgid "Details and actions"
+msgstr "詳細資訊與操作"
+
+msgctxt "Clair"
+msgid "Device and logs"
+msgstr "裝置與記錄"
+
+msgctxt "Clair"
+msgid "Directory where filters, logs, and statistics are stored."
+msgstr "儲存篩選規則、記錄和統計資料的目錄。"
+
+msgctxt "Clair"
+msgid "Disconnect from Tailscale and expire current node key."
+msgstr "這會中斷 Tailscale 連線，使目前節點金鑰失效。"
+
+msgctxt "Clair"
+msgid "Docker daemon"
+msgstr "Docker 背景服務"
+
+msgctxt "Clair"
+msgid "Download"
+msgstr "下載"
+
+msgctxt "Clair"
+msgid "Drop"
+msgstr "捨棄"
+
+msgctxt "Clair"
+msgid "Drop all others"
+msgstr "其餘捨棄"
+
+msgctxt "Clair"
+msgid "Exclude matching text"
+msgstr "排除符合的文字"
+
+msgctxt "Clair"
+msgid "File System Access"
+msgstr "檔案系統存取權限"
+
+msgctxt "Clair"
+msgid "Files and directories"
+msgstr "檔案與目錄"
+
+msgctxt "Clair"
+msgid "Files and directories that AdGuard Home should have read-only or read-write access to."
+msgstr "允許 AdGuard Home 讀取或修改的檔案與目錄。"
+
+msgctxt "Clair"
+msgid "Filters"
+msgstr "篩選"
+
+msgctxt "Clair"
+msgid "Filters applied"
+msgstr "已套用篩選條件"
+
+msgctxt "Clair"
+msgid "Follow system"
+msgstr "跟隨系統"
+
+msgctxt "Clair"
+msgid "For example, {0} matches requests whose option 93 architecture list includes 6. You can assign them the {1} tag."
+msgstr "例如，{0} 比對用戶端選項 93 的架構清單中含 6 的請求，可為其設定 {1} 標籤。"
+
+msgctxt "Clair"
+msgid "Force remove"
+msgstr "強制移除"
+
+msgctxt "Clair"
+msgid "Forward to"
+msgstr "允許轉送至"
+
+msgctxt "Clair"
+msgid "Forwarding policies"
+msgstr "轉送原則"
+
+msgctxt "Clair"
+msgid "From 1970"
+msgstr "從 1970 年起"
+
+msgctxt "Clair"
+msgid "Go environment variables that tune garbage collector and memory management."
+msgstr "用於調整記憶體回收與管理的 Go 環境變數。"
+
+msgctxt "Clair"
+msgid "Group the service runs under."
+msgstr "執行此服務的群組。"
+
+msgctxt "Clair"
+msgid "Help"
+msgstr "說明"
+
+msgctxt "Clair"
+msgid "Here you can set the blur and transparency of the login page of argon theme, and manage the background pictures and videos. Chrome is recommended."
+msgstr "調整 Argon 登入頁面的模糊程度及透明度，管理背景圖片與影片。建議使用 Chrome。"
+
+msgctxt "Clair"
+msgid "Hide sidebar"
+msgstr "隱藏側邊欄"
+
+msgctxt "Clair"
+msgid "How tags match"
+msgstr "如何比對標籤"
+
+msgctxt "Clair"
+msgid "IPv4 masquerading"
+msgstr "IPv4 位址偽裝"
+
+msgctxt "Clair"
+msgid "If empty, defaults to"
+msgstr "留空時使用"
+
+msgctxt "Clair"
+msgid "If the timeout is displayed, you can refresh the page and click Login again."
+msgstr "如果逾時，請重新整理頁面後再次登入。"
+
+msgctxt "Clair"
+msgid "If you are using custom login server but not providing an Auth Key, will redirect to the login page without pre-filling the key."
+msgstr "使用自訂伺服器時，若留空，登入頁不會預填金鑰。"
+
+msgctxt "Clair"
+msgid "Import"
+msgstr "匯入"
+
+msgctxt "Clair"
+msgid "Inter-zone forwarding"
+msgstr "區域間轉送"
+
+msgctxt "Clair"
+msgid "Intra-zone forwarding"
+msgstr "區內轉送"
+
+msgctxt "Clair"
+msgid "Larger value will more blurred (suggest: clear: 1 or blur preset: 10)."
+msgstr "數值越大越模糊。清晰效果建議設為 1，模糊效果建議設為 10。"
+
+msgctxt "Clair"
+msgid "Lease details"
+msgstr "租約詳細資訊"
+
+msgctxt "Clair"
+msgid "Leave blank for default Tailscale control plane."
+msgstr "留空使用 Tailscale 預設控制伺服器。"
+
+msgctxt "Clair"
+msgid "Left"
+msgstr "剩餘"
+
+msgctxt "Clair"
+msgid "Light mode"
+msgstr "淺色"
+
+msgctxt "Clair"
+msgid "Listener"
+msgstr "監聽"
+
+msgctxt "Clair"
+msgid "Matching syntax and examples"
+msgstr "比對語法與範例"
+
+msgctxt "Clair"
+msgid "Modified date"
+msgstr "修改日期"
+
+msgctxt "Clair"
+msgid "Modify at your own risk."
+msgstr "請謹慎修改。"
+
+msgctxt "Clair"
+msgid "No files found."
+msgstr "找不到檔案。"
+
+msgctxt "Clair"
+msgid "No matching entries"
+msgstr "沒有符合的項目"
+
+msgctxt "Clair"
+msgid "No matching menus"
+msgstr "沒有相符的選單"
+
+msgctxt "Clair"
+msgid "No results"
+msgstr "沒有符合項目"
+
+msgctxt "Clair"
+msgid "Not provided"
+msgstr "未提供"
+
+msgctxt "Clair"
+msgid "Not running"
+msgstr "未執行"
+
+msgctxt "Clair"
+msgid "Option syntax: {0}."
+msgstr "選項格式為 {0}。"
+
+msgctxt "Clair"
+msgid "Optional: Specify a custom control server URL (e.g., a Headscale instance, https://example.com)."
+msgstr "可填寫自建控制伺服器（如 Headscale）的網址，例如 https://example.com。"
+
+msgctxt "Clair"
+msgid "Optional: Specify an authentication key for the custom control server. Leave blank if not required."
+msgstr "填寫自訂控制伺服器的認證金鑰。無需金鑰時留空。"
+
+msgctxt "Clair"
+msgid "Original setting"
+msgstr "原始設定"
+
+msgctxt "Clair"
+msgid "Parent directory will be owned by the service user."
+msgstr "上層目錄將由服務使用者擁有。"
+
+msgctxt "Clair"
+msgid "Pause auto refresh"
+msgstr "暫停自動重新整理"
+
+msgctxt "Clair"
+msgid "Process actions"
+msgstr "程序操作"
+
+msgctxt "Clair"
+msgid "Process, PID or user"
+msgstr "搜尋程序、PID 或使用者"
+
+msgctxt "Clair"
+msgid "Prune"
+msgstr "清除未使用項目"
+
+msgctxt "Clair"
+msgid "Prune stopped containers"
+msgstr "清除已停止的容器"
+
+msgctxt "Clair"
+msgid "Pull"
+msgstr "拉取"
+
+msgctxt "Clair"
+msgid "Push"
+msgstr "推送"
+
+msgctxt "Clair"
+msgid "RAM"
+msgstr "記憶體"
+
+msgctxt "Clair"
+msgid "Read-only access"
+msgstr "唯讀存取"
+
+msgctxt "Clair"
+msgid "Read-write access"
+msgstr "讀寫存取"
+
+msgctxt "Clair"
+msgid "Reject"
+msgstr "拒絕"
+
+msgctxt "Clair"
+msgid "Reject all others"
+msgstr "其餘拒絕"
+
+msgctxt "Clair"
+msgid "Remote logging"
+msgstr "遠端日誌"
+
+msgctxt "Clair"
+msgid "Reset start to 1970-01-01 00:00"
+msgstr "將開始時間重設為 1970-01-01 00:00"
+
+msgctxt "Clair"
+msgid "Resume auto refresh"
+msgstr "繼續自動重新整理"
+
+msgctxt "Clair"
+msgid "Retry"
+msgstr "重試"
+
+msgctxt "Clair"
+msgid "Routes and exit node"
+msgstr "路由與出口節點"
+
+msgctxt "Clair"
+msgid "Run"
+msgstr "執行"
+
+msgctxt "Clair"
+msgid "Running"
+msgstr "執行中"
+
+msgctxt "Clair"
+msgid "Save current settings"
+msgstr "儲存目前的設定"
+
+msgctxt "Clair"
+msgid "Save locally"
+msgstr "儲存到本機"
+
+msgctxt "Clair"
+msgid "Save settings"
+msgstr "儲存設定"
+
+msgctxt "Clair"
+msgid "Search log"
+msgstr "搜尋日誌"
+
+msgctxt "Clair"
+msgid "Search menu"
+msgstr "搜尋選單"
+
+msgctxt "Clair"
+msgid "Search settings"
+msgstr "搜尋設定"
+
+msgctxt "Clair"
+msgid "Select image"
+msgstr "選擇映像檔"
+
+msgctxt "Clair"
+msgid "Select “%s” to create a rule."
+msgstr "點選「%s」新增規則。"
+
+msgctxt "Clair"
+msgid "Select “%s” to create a tag."
+msgstr "點選「%s」新增標籤。"
+
+msgctxt "Clair"
+msgid "Send DHCP options to clients with the specified tag. An invalid combination of options may cause dnsmasq to exit silently."
+msgstr "為帶有指定標籤的用戶端發送 DHCP 選項。選項組合無效可能導致 dnsmasq 無提示結束。"
+
+msgctxt "Clair"
+msgid "Service"
+msgstr "服務"
+
+msgctxt "Clair"
+msgid "Service group"
+msgstr "服務群組"
+
+msgctxt "Clair"
+msgid "Service user"
+msgstr "服務使用者"
+
+msgctxt "Clair"
+msgid "Set an alphanumeric tag based on the DHCP option and optional value sent by the client."
+msgstr "根據用戶端送出的 DHCP 選項與選填值，設定由字母與數字組成的標籤。"
+
+msgctxt "Clair"
+msgid "Severity"
+msgstr "等級"
+
+msgctxt "Clair"
+msgid "Show sidebar"
+msgstr "顯示側邊欄"
+
+msgctxt "Clair"
+msgid "Sort"
+msgstr "排序"
+
+msgctxt "Clair"
+msgid "Source and forwarding"
+msgstr "來源與跨區轉送"
+
+msgctxt "Clair"
+msgid "Static leases"
+msgstr "靜態租約"
+
+msgctxt "Clair"
+msgid "Sync"
+msgstr "同步"
+
+msgctxt "Clair"
+msgid "Syntax"
+msgstr "比對語法"
+
+msgctxt "Clair"
+msgid "Tags identify clients or requests using letters and numbers. A rule must reference a tag for it to take effect. Prefix a tag with {0} to match clients without it."
+msgstr "標籤由字母與數字組成，可用來標記用戶端或這次請求。規則參照標籤時才會生效。在標籤前加 {0} 可比對沒有該標籤的用戶端。"
+
+msgctxt "Clair"
+msgid "Terminal"
+msgstr "終端機"
+
+msgctxt "Clair"
+msgid "The maximum number of operating system threads that can execute user-level Go code simultaneously."
+msgstr "可同時執行使用者層級 Go 程式碼的作業系統執行緒數上限。"
+
+msgctxt "Clair"
+msgid "Theme configuration"
+msgstr "主題外觀"
+
+msgctxt "Clair"
+msgid "Theme mode"
+msgstr "外觀模式"
+
+msgctxt "Clair"
+msgid "Time left"
+msgstr "剩餘有效期"
+
+msgctxt "Clair"
+msgid "Time zone & format"
+msgstr "時區與格式"
+
+msgctxt "Clair"
+msgid "Tunes the garbage collector's aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers."
+msgstr "設定觸發下次記憶體回收前，允許堆積記憶體成長的百分比。"
+
+msgctxt "Clair"
+msgid "Upload"
+msgstr "上傳"
+
+msgctxt "Clair"
+msgid "Upload background"
+msgstr "上傳背景"
+
+msgctxt "Clair"
+msgid "Upload background (available space: %s)"
+msgstr "上傳背景（可用空間 %s）"
+
+msgctxt "Clair"
+msgid "Upload..."
+msgstr "上傳…"
+
+msgctxt "Clair"
+msgid "Use a {0} rule to match an option. Syntax: {1}. Named options use the {2} or {3} prefix. Use {4} as a wildcard."
+msgstr "使用 {0} 規則比對選項，格式為 {1}。具名選項使用 {2} 或 {3} 前綴，可用 {4} 作為萬用字元。"
+
+msgctxt "Clair"
+msgid "User the service runs under."
+msgstr "執行此服務的使用者。"
+
+msgctxt "Clair"
+msgid "Verbose logging"
+msgstr "詳細記錄"
+
+msgctxt "Clair"
+msgid "Wallpaper source"
+msgstr "桌布來源"
+
+msgctxt "Clair"
+msgid "Web access"
+msgstr "網頁存取"
+
+msgctxt "Clair"
+msgid "Will be owned by the service user."
+msgstr "此目錄將由服務使用者擁有。"
+
+msgctxt "Clair"
+msgid "Working directory"
+msgstr "工作目錄"
+
+msgctxt "Clair"
+msgid "You can upload files such as gif/jpg/mp4/png/webm/webp files, to change the login page background."
+msgstr "可上傳 GIF、JPG、MP4、PNG、WebM 或 WebP 檔案作為登入頁面背景。"
+
+msgctxt "Clair"
+msgid "Zone policies"
+msgstr "區域原則"
+
+msgctxt "Clair"
+msgid "Zone settings"
+msgstr "區域設定"
+
+msgctxt "Clair"
+msgid "[Dark mode] Frosted Glass Radius"
+msgstr "深色模糊半徑"
+
+msgctxt "Clair"
+msgid "[Dark mode] Primary Color"
+msgstr "深色主色"
+
+msgctxt "Clair"
+msgid "[Dark mode] Transparency"
+msgstr "深色透明度"
+
+msgctxt "Clair"
+msgid "[Light mode] Frosted Glass Radius"
+msgstr "淺色模糊半徑"
+
+msgctxt "Clair"
+msgid "[Light mode] Primary Color"
+msgstr "淺色主色"
+
+msgctxt "Clair"
+msgid "[Light mode] Transparency"
+msgstr "淺色透明度"
+
+msgctxt "Clair"
+msgid "and"
+msgstr "和"
+
+msgctxt "Clair"
+msgid "unset"
+msgstr "預設設定"
+
+msgctxt "Clair"
+msgid "unset and 100"
+msgstr "預設值 100"
+
+msgctxt "Clair"
+msgid "unset and matching the number of CPUs"
+msgstr "與 CPU 數量相同的預設值"

@@ -27,3 +27,14 @@ python3 -B tools/package/test_lifecycle.py /path/to/uci-source
 ```
 
 覆盖独立安装、重复安装、同名主题冲突、启用、保留未提交设置、卸载回切和缺少备用主题的情况。测试只验证打包与配置流程，页面兼容性需分别检查。
+
+## 翻译词库
+
+遵循 [LuCI 的语言代码和文件名规则](https://github.com/openwrt/luci/blob/openwrt-25.12/luci.mk)。更新自有文案时同步编辑 `po/templates/clair.pot` 与各个 `po/<语言>/clair.po`，使用 `msgctxt "Clair"`。通用词条优先使用 LuCI 原有的 `_('…')`。当前校验器检查单数词条、占位符与源文件的一致性。
+
+SDK 构建使用 luci-base 的主机端 po2lmo。独立打包使用仓库中预编译的词库，在构建前核对 PO、LMO 与校验清单。编辑翻译后，用官方 po2lmo 重新生成并提交词库及清单。
+
+```sh
+python3 -B tools/package/catalogs.py --update --compiler /path/to/po2lmo
+python3 -B tools/package/catalogs.py --compiler /path/to/po2lmo
+```

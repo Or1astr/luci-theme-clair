@@ -1,4 +1,11 @@
 {
+  "Traffic": "流量",
+  "Host": "主机",
+  "Create": "创建",
+  "Remove": "删除",
+  "unknown version": "未知版本",
+  "Enable": "启用",
+  "Not connected": "未连接",
   "Administration": "管理权",
   "Status": "状态",
   "Overview": "概览",

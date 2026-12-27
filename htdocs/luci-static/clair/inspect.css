@@ -237,8 +237,7 @@
     #view[data-cl-inspect] table[data-ci-type="process"] tr > th:is(:first-child,:nth-child(2)) { display:none; }
     #view[data-cl-inspect="processes"] .ci-list table[data-ci-type] tr > th:is(:nth-child(4),:nth-child(5)) { font-size:0; }
     #view[data-cl-inspect] table[data-ci-type="process"] th:nth-child(4)::before { content:"CPU"; font-size:.82rem; }
-    #view[data-cl-inspect] table[data-ci-type="process"] th:nth-child(5)::before { content:"RAM"; font-size:.82rem; }
-    :lang(zh) #view[data-cl-inspect] table[data-ci-type="process"] th:nth-child(5)::before { content:"内存"; }
+    #view[data-cl-inspect] table[data-ci-type="process"] th:nth-child(5)::before { content:attr(data-ci-memory); font-size:.82rem; }
     #view[data-cl-inspect] table[data-ci-type="process"] tr > td:nth-child(1) { grid-area:2/1; font-size:.8rem; color:var(--secondary); }
     #view[data-cl-inspect] table[data-ci-type="process"] tr > td:nth-child(1)::before { content:"PID "; }
     #view[data-cl-inspect] table[data-ci-type="process"] tr > td:nth-child(2) { grid-area:2/2; font-size:.8rem; color:var(--secondary); }

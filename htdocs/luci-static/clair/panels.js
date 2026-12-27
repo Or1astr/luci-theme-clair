@@ -10,49 +10,46 @@
     const observed = new WeakSet();
     const existing = new Set(['cbi-system', 'cbi-network', 'cbi-dhcp', 'cbi-firewall',
         'cbi-ap_monitor', 'cbi-ap-monitor', 'cbi-netify-stats', 'cbi-betterdpi']);
-    const words = (english,chinese) => /^zh/i.test(document.documentElement.lang) ?
-        chinese : typeof window._ === 'function' ? window._(english) : english;
-
     // Only these well-known collections have semantic relationships beyond
     // the structure supplied by the plugin. Unknown options stay in order.
     const clusters = {
         'cbi-adguardhome': {
             general: [
-                ['Files and directories', '文件与目录', 'config_file work_dir'],
-                ['Service', '服务', 'user group verbose advanced_settings']
+                [_('Files and directories','Clair'), 'config_file work_dir'],
+                [_('Service','Clair'), 'user group verbose advanced_settings']
             ]
         },
         'cbi-dockerd': {
             globals: [
-                ['Docker daemon', '守护进程', 'ps_flags api_version data_root log_level'],
-                ['Network', '网络连接', 'bip registry_mirrors hosts _luci_lan']
+                [_('Docker daemon','Clair'), 'ps_flags api_version data_root log_level'],
+                [_('Network'), 'bip registry_mirrors hosts _luci_lan']
             ]
         },
         'cbi-luci_statistics': {
             main: [
-                ['Data collection', '数据采集', 'Hostname FQDNLookup BaseDir Interval ReadThreads'],
-                ['Files and directories', '文件与目录', 'Include PluginDir PIDFile TypesDB']
+                [_('Data collection','Clair'), 'Hostname FQDNLookup BaseDir Interval ReadThreads'],
+                [_('Files and directories','Clair'), 'Include PluginDir PIDFile TypesDB']
             ]
         },
         'cbi-tailscale': {
             general: [
-                ['Routes and exit node', '路由与出口节点', 'accept_routes advertise_exit_node exit_node exit_node_allow_lan_access advertise_routes'],
-                ['Access and DNS', '访问控制与 DNS', 'fw_mode runwebclient nosnat shields_up ssh disable_magic_dns'],
-                ['', '', '_setup_firewall', 'wide']
+                [_('Routes and exit node','Clair'), 'accept_routes advertise_exit_node exit_node exit_node_allow_lan_access advertise_routes'],
+                [_('Access and DNS','Clair'), 'fw_mode runwebclient nosnat shields_up ssh disable_magic_dns'],
+                ['', '_setup_firewall', 'wide']
             ]
         },
         'cbi-ttyd': {
             main: [
-                ['Listener', '监听', 'enable unix_sock port interface _unix_sock_path ipv6'],
-                ['Access and sessions', '访问与会话', 'credential uid gid readonly max_clients once'],
-                ['Terminal', '终端', 'command signal url_arg client_option terminal_type debug'],
-                ['Web access', '网页访问', 'check_origin ssl ssl_cert ssl_key ssl_ca index url_override']
+                [_('Listener','Clair'), 'enable unix_sock port interface _unix_sock_path ipv6'],
+                [_('Access and sessions','Clair'), 'credential uid gid readonly max_clients once'],
+                [_('Terminal','Clair'), 'command signal url_arg client_option terminal_type debug'],
+                [_('Web access','Clair'), 'check_origin ssl ssl_cert ssl_key ssl_ca index url_override']
             ]
         },
         'cbi-upnpd': {
             advanced: [
-                ['Connection', '连接', 'use_stun stun_host stun_port secure_mode notify_interval port'],
-                ['Device and logs', '设备与日志', 'presentation_url uuid model_number serial_number system_uptime log_output upnp_lease_file']
+                [_('Connection','Clair'), 'use_stun stun_host stun_port secure_mode notify_interval port'],
+                [_('Device and logs','Clair'), 'presentation_url uuid model_number serial_number system_uptime log_output upnp_lease_file']
             ]
         }
     };
@@ -113,9 +110,9 @@
         const key = host.getAttribute('data-tab') || 'main';
         const layout = clusters[map.id]?.[key];
         if (!layout || one(host, ':scope > .cl-panel-block')) return false;
-        const groups = layout.map(([en,zh,names,size]) => {
+        const groups = layout.map(([title,names,size]) => {
             const nameset = names.split(' ');
-            return {title:words(en,zh),size,items:nameset.flatMap(name => rows.filter(r=>r.dataset.name===name))};
+            return {title,size,items:nameset.flatMap(name => rows.filter(r=>r.dataset.name===name))};
         });
         // A LuCI tab is empty when every *direct* child is hidden. Do not
         // introduce a wrapper around a pane that can become entirely hidden.
@@ -223,6 +220,7 @@
     function configure(map) {
         if (existing.has(map.id) || map.closest('.ap-root,.ns-root,.apm-page,.cl-overview')) return;
         observe(map,configure);
+        if (map.id==='cbi-adguardhome' || map.id==='cbi-argon') localizePluginLabels(map);
         if (map.id==='cbi-dockerd') registryEditor(map);
         const nodes = all(map, '.cbi-section:not(.cbi-tblsection) > .cbi-section-node')
             .filter(n => n.closest('.cbi-map')===map &&
@@ -251,61 +249,101 @@
         }
     }
 
-    // Older packages occasionally ship without a Chinese catalogue. Add
-    // missing UI strings to LuCI's existing dictionary only on those two
-    // views. Keep packaged translations, form values and user content intact.
-    function pluginLanguage(route) {
-        if (!/^zh(?:$|[-_](?:cn|sg|hans)\b)/i.test(document.documentElement.lang) ||
-            typeof window.sfh!=='function') return;
-        const adguard=route==='admin-services-adguardhome';
-        if (!adguard && route!=='admin-system-argon-config') return;
-        const labels=adguard ? {
-            'Running':'正在运行', 'Not running':'未运行', 'Version':'版本', 'Service Status':'服务状态',
-            'File System Access':'文件访问权限', 'Configuration file':'配置文件', 'Working directory':'工作目录',
-            'Service user':'运行用户', 'Service group':'运行用户组', 'Verbose logging':'详细日志',
-            'Path must be absolute.':'请填写绝对路径。',
-            'Path must not end with a slash.':'路径末尾不能是斜杠。',
-            "Configuration file must be stored in its own directory, and not in '/etc'.":'请将配置文件放在独立目录中，不能直接放在 /etc 下。',
-            'Parent directory will be owned by the service user.':'上级目录将归运行用户所有。',
-            'If empty, defaults to':'留空时使用',
-            'Directory where filters, logs, and statistics are stored.':'过滤规则、日志和统计数据的存放位置。',
-            'Will be owned by the service user.':'此目录将归运行用户所有。',
-            'User the service runs under.':'运行此服务的用户。',
-            'Group the service runs under.':'运行此服务的用户组。',
-            'Read-only access':'只读访问', 'Read-write access':'读写访问',
-            'Files and directories that AdGuard Home should have read-only or read-write access to.':'允许 AdGuard Home 读取或修改的文件与目录。',
-            'Go environment variables that tune garbage collector and memory management.':'用于调整垃圾回收与内存管理的 Go 环境变量。',
-            'Modify at your own risk.':'请谨慎修改。',
-            "Tunes the garbage collector's aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers.":'设置触发下一次垃圾回收前允许的堆内存增长百分比。',
-            'The maximum number of operating system threads that can execute user-level Go code simultaneously.':'可同时执行用户级 Go 代码的操作系统线程数上限。',
-            'A soft memory cap for the Go runtime, allowing the garbage collector to run more frequently as usage approaches the limit to prevent Out-of-Memory (OOM) kills.':'Go 运行时的内存软上限。接近上限时会加快垃圾回收，降低进程因内存不足被终止的风险。',
-            'unset and 100':'默认值 100', 'unset and matching the number of CPUs':'与 CPU 数量相同的默认值',
-            'unset':'默认设置', 'unknown version':'未知版本'
-        } : {
-            'Argon theme configuration':'Argon 设置', 'Theme configuration':'主题外观',
-            'Here you can set the blur and transparency of the login page of argon theme, and manage the background pictures and videos. Chrome is recommended.':'调整 Argon 登录页的模糊程度和透明度，管理背景图片与视频。建议使用 Chrome。',
-            'Wallpaper source':'壁纸来源', 'Built-in':'内置', 'Theme mode':'外观模式',
-            'Follow system':'跟随系统', 'Light mode':'浅色', 'Dark mode':'深色',
-            '[Light mode] Primary Color':'浅色主色', '[Dark mode] Primary Color':'深色主色',
-            'A HEX color (default: #5e72e4).':'十六进制颜色值，默认为 #5e72e4。',
-            'A HEX Color (default: #483d8b).':'十六进制颜色值，默认为 #483d8b。',
-            'valid HEX color value':'有效的十六进制颜色值', 'Expecting: %s':'请输入%s',
-            '[Light mode] Transparency':'浅色透明度', '[Dark mode] Transparency':'深色透明度',
-            '0 transparent - 1 opaque (suggest: transparent: 0 or translucent preset: 0.5).':'0 表示完全透明，1 表示不透明。建议使用 0 或 0.5。',
-            '0 transparent - 1 opaque (suggest: black translucent preset: 0.5).':'0 表示完全透明，1 表示不透明。建议使用 0.5 的半透明黑色。',
-            '[Light mode] Frosted Glass Radius':'浅色模糊半径', '[Dark mode] Frosted Glass Radius':'深色模糊半径',
-            'Larger value will more blurred (suggest: clear: 1 or blur preset: 10).':'数值越大越模糊。清晰效果建议设为 1，模糊效果建议设为 10。',
-            'Save settings':'保存设置', 'Save current settings':'保存当前设置',
-            'Upload background (available space: %1024.2mB)':'上传背景（可用空间 %1024.2mB）',
-            'You can upload files such as gif/jpg/mp4/png/webm/webp files, to change the login page background.':'可上传 GIF、JPG、MP4、PNG、WebM 或 WebP 文件作为登录页背景。',
-            'Upload background':'上传背景', 'Files will be uploaded to <code>%s</code>.':'文件将上传到 <code>%s</code>。',
-            'Upload...':'上传…', 'Failed to upload file: %s.':'文件 %s 上传失败。',
-            'Modified date':'修改日期', 'No files found.':'暂无文件。', 'Background file list':'背景文件'
-        };
-        const catalogue=window.TR || (window.TR={});
-        for (const [original,translated] of Object.entries(labels)) {
-            const key=window.sfh(original.trim().replace(/[ \t\n]+/g,' '));
-            if (!catalogue[key] || catalogue[key]===original) catalogue[key]=translated;
+    // Only fill untranslated stock labels in these two legacy plugins.
+    // No writes to LuCI's shared dictionary, option values or filenames.
+    function localizePluginLabels(map) {
+        const adguard=map.id==='cbi-adguardhome';
+        const labels=new Map(adguard ? [
+            ['File System Access', _('File System Access','Clair')],
+            ['Configuration file', _('Configuration file','Clair')],
+            ['Working directory', _('Working directory','Clair')],
+            ['Service user', _('Service user','Clair')],
+            ['Service group', _('Service group','Clair')],
+            ['Verbose logging', _('Verbose logging','Clair')],
+            ['Configuration file must be stored in its own directory, and not in \'/etc\'.', _('Configuration file must be stored in its own directory, and not in \'/etc\'.','Clair')],
+            ['Parent directory will be owned by the service user.', _('Parent directory will be owned by the service user.','Clair')],
+            ['If empty, defaults to', _('If empty, defaults to','Clair')],
+            ['Directory where filters, logs, and statistics are stored.', _('Directory where filters, logs, and statistics are stored.','Clair')],
+            ['Will be owned by the service user.', _('Will be owned by the service user.','Clair')],
+            ['User the service runs under.', _('User the service runs under.','Clair')],
+            ['Group the service runs under.', _('Group the service runs under.','Clair')],
+            ['Read-only access', _('Read-only access','Clair')],
+            ['Read-write access', _('Read-write access','Clair')],
+            ['Files and directories that AdGuard Home should have read-only or read-write access to.', _('Files and directories that AdGuard Home should have read-only or read-write access to.','Clair')],
+            ['Go environment variables that tune garbage collector and memory management.', _('Go environment variables that tune garbage collector and memory management.','Clair')],
+            ['Modify at your own risk.', _('Modify at your own risk.','Clair')],
+            ['Tunes the garbage collector\'s aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers.', _('Tunes the garbage collector\'s aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers.','Clair')],
+            ['The maximum number of operating system threads that can execute user-level Go code simultaneously.', _('The maximum number of operating system threads that can execute user-level Go code simultaneously.','Clair')],
+            ['A soft memory cap for the Go runtime, allowing the garbage collector to run more frequently as usage approaches the limit to prevent Out-of-Memory (OOM) kills.', _('A soft memory cap for the Go runtime, allowing the garbage collector to run more frequently as usage approaches the limit to prevent Out-of-Memory (OOM) kills.','Clair')],
+            ['unset and 100', _('unset and 100','Clair')],
+            ['unset and matching the number of CPUs', _('unset and matching the number of CPUs','Clair')],
+            ['unset', _('unset','Clair')],
+            ['unknown version', _('unknown version')]
+        ] : [
+            ['Argon theme configuration', _('Argon theme configuration','Clair')],
+            ['Theme configuration', _('Theme configuration','Clair')],
+            ['Here you can set the blur and transparency of the login page of argon theme, and manage the background pictures and videos. Chrome is recommended.', _('Here you can set the blur and transparency of the login page of argon theme, and manage the background pictures and videos. Chrome is recommended.','Clair')],
+            ['Wallpaper source', _('Wallpaper source','Clair')],
+            ['Built-in', _('Built-in','Clair')],
+            ['Theme mode', _('Theme mode','Clair')],
+            ['Follow system', _('Follow system','Clair')],
+            ['Light mode', _('Light mode','Clair')],
+            ['Dark mode', _('Dark mode','Clair')],
+            ['[Light mode] Primary Color', _('[Light mode] Primary Color','Clair')],
+            ['[Dark mode] Primary Color', _('[Dark mode] Primary Color','Clair')],
+            ['A HEX color (default: #5e72e4).', _('A HEX color (default: #5e72e4).','Clair')],
+            ['A HEX Color (default: #483d8b).', _('A HEX Color (default: #483d8b).','Clair')],
+            ['[Light mode] Transparency', _('[Light mode] Transparency','Clair')],
+            ['[Dark mode] Transparency', _('[Dark mode] Transparency','Clair')],
+            ['0 transparent - 1 opaque (suggest: transparent: 0 or translucent preset: 0.5).', _('0 transparent - 1 opaque (suggest: transparent: 0 or translucent preset: 0.5).','Clair')],
+            ['0 transparent - 1 opaque (suggest: black translucent preset: 0.5).', _('0 transparent - 1 opaque (suggest: black translucent preset: 0.5).','Clair')],
+            ['[Light mode] Frosted Glass Radius', _('[Light mode] Frosted Glass Radius','Clair')],
+            ['[Dark mode] Frosted Glass Radius', _('[Dark mode] Frosted Glass Radius','Clair')],
+            ['Larger value will more blurred (suggest: clear: 1 or blur preset: 10).', _('Larger value will more blurred (suggest: clear: 1 or blur preset: 10).','Clair')],
+            ['Save settings', _('Save settings','Clair')],
+            ['Save current settings', _('Save current settings','Clair')],
+            ['You can upload files such as gif/jpg/mp4/png/webm/webp files, to change the login page background.', _('You can upload files such as gif/jpg/mp4/png/webm/webp files, to change the login page background.','Clair')],
+            ['Upload background', _('Upload background','Clair')],
+            ['Upload...', _('Upload...','Clair')],
+            ['Modified date', _('Modified date','Clair')],
+            ['No files found.', _('No files found.','Clair')],
+            ['Background file list', _('Background file list','Clair')]
+        ]);
+        if (adguard) {
+            const output=one(map,'[data-name="_status"] output');
+            if (output) {
+                const localize=() => {
+                    const span=one(output,'span');
+                    if (!span || span.children.length) return;
+                    if (span.textContent==='Running') span.textContent=_('Running','Clair');
+                    else if (span.textContent==='Not running') span.textContent=_('Not running','Clair');
+                };
+                localize();
+                observe(output,localize);
+            }
+        }
+        for (const label of all(map, 'h2,h3,th,.cbi-value-title,.cbi-tabmenu a,.cbi-map-descr,.cbi-section-descr,.cbi-value-description,.cbi-tab-descr,.cbi-button,#cbi-filelist tr.placeholder em,[data-name="_version"] output')) {
+            for (const node of label.childNodes) {
+                if (node.nodeType!==Node.TEXT_NODE) continue;
+                const raw=node.data.trim();
+                let text=labels.get(raw);
+                if (!text && adguard && label.matches('.cbi-value-description,.cbi-tab-descr')) {
+                    // These hints contain multiple sentences and literal default paths.
+                    text=raw;
+                    for (const [source,translation] of labels)
+                        if (source.length>20 || source.startsWith('unset'))
+                            text=text.replace(source,()=>translation);
+                }
+                if (!text && !adguard && label.matches('h3')) {
+                    const match=/^Upload background \(available space: ([\d., ]+[a-z]+)\)$/i.exec(raw);
+                    if (match) text=_('Upload background (available space: %s)','Clair').replace('%s',match[1]);
+                }
+                if (text && text!==raw) node.data=node.data.replace(raw,()=>text);
+            }
+        }
+        if (!adguard) for (const option of all(map,'[data-name="online_wallpaper"] option,[data-name="mode"] option')) {
+            const label=labels.get(option.label);
+            if (label && option.label!==label) option.label=label;
         }
     }
 
@@ -365,8 +403,8 @@
                 value.append(part);
             }
         }
-        const nameOfTag=words('Tags','标签');
-        const selectImage=words('Select image','选择镜像');
+        const nameOfTag=_('Tags');
+        const selectImage=_('Select image','Clair');
         if (type==='image') {
             const header=table.tHead?.rows[0];
             if (header) {
@@ -381,9 +419,9 @@
             actions.classList.add('cl-docker-actions');
             for (const button of all(actions,'button[title]')) {
                 let label=button.title.replace(/ this container$/i,'').replace(/(?:此|该|这个)容器$/,'');
-                if (button.classList.contains('kill')) label=words('Kill','强制终止');
-                if (button.matches('.important.remove')) label=words('Force remove','强制删除');
-                if (button.matches('.remove:not(.important)')) label=words('Remove','删除');
+                if (button.classList.contains('kill')) label=_('Kill');
+                if (button.matches('.important.remove')) label=_('Force remove','Clair');
+                if (button.matches('.remove:not(.important)')) label=_('Remove');
                 dockerButton(button,label);
             }
             for (const cell of Array.from(row.cells).slice(0,-1)) {
@@ -399,7 +437,7 @@
             }
         }
         const add=one(section,':scope > .cbi-section-create > button');
-        if (add) dockerButton(add,type==='image'?words('Upload','上传'):words('Create','创建'));
+        if (add) dockerButton(add,type==='image'?_('Upload'):_('Create'));
     }
 
     function dockerPage(view,kind) {
@@ -424,18 +462,14 @@
             const filters=start?.closest('.cbi-section-node');
             if (!filters) return;
             filters.classList.add('cl-event-controls');
-            for (const action of all(filters,'input[type=datetime-local] + button')) {
-                if (/^zh[-_]?(cn|hans)?$/i.test(document.documentElement.lang) && /^(立刻|Now)$/.test(action.textContent.trim()))
-                    action.textContent='当前时间';
-            }
             for (const input of all(filters,'select[id], input[type=datetime-local]')) {
                 const label=one(input.closest('.cbi-value'),'.cbi-value-title');
                 if (label && !label.htmlFor) label.htmlFor=input.id;
             }
             const zero=start.parentElement.lastElementChild;
             if (zero.matches('button') && zero.textContent.trim()==='0') {
-                zero.textContent=words('From 1970','从 1970 年起');
-                zero.title=words('Reset start to 1970-01-01 00:00','将起始时间设为 1970-01-01 00:00');
+                zero.textContent=_('From 1970','Clair');
+                zero.title=_('Reset start to 1970-01-01 00:00','Clair');
             }
             return;
         }
@@ -446,15 +480,13 @@
             const name=section.id.replace('cbi-json-','');
             if (!['pull','push','build','import','prune'].includes(name)) continue;
             section.dataset.clDockerTool=name;
-            const title=one(section,':scope > h3');
-            if (name==='import' && title?.textContent==='导入配置信息') title.textContent='导入镜像';
             const table=one(section,':scope > table');
             if (table) table.dataset.clNativeTable='docker';
             const actions={
-                _pull:words('Pull','拉取'),_push:words('Push','推送'),_build:words('Build','构建'),
-                _import:words('Import','导入'),_delete_cache:words('Clean build cache','清理构建缓存'),
-                _prune:kind==='containers'?words('Prune stopped containers','清理已停止容器'):words('Prune','清理未使用项'),
-                _export:words('Save locally','保存到本地')
+                _pull:_('Pull','Clair'),_push:_('Push','Clair'),_build:_('Build','Clair'),
+                _import:_('Import','Clair'),_delete_cache:_('Clean build cache','Clair'),
+                _prune:kind==='containers'?_('Prune stopped containers','Clair'):_('Prune','Clair'),
+                _export:_('Save locally','Clair')
             };
             for (const cell of all(section,'td[data-name]')) {
                 const action=one(cell,'output > button');
@@ -467,7 +499,6 @@
     }
 
     function graphControls(view) {
-        const chinese=/^zh/i.test(document.documentElement.lang);
         for(const select of all(view,'p.controls > .nowrap > select:is([data-name=host],[data-name=timespan],[data-name=refresh])')) {
             const action=select.nextElementSibling;
             if (!action?.matches('button')) continue;
@@ -478,20 +509,27 @@
             if (select.dataset.name!=='timespan') continue;
             // LuCI reads option.value from its text node. Change only the
             // visible label of known RRD periods and keep custom spans intact.
-            const units={minute:'分钟',hour:'小时',day:'天',week:'周',month:'个月',year:'年'};
             for (const option of select.options) {
                 if (option.hasAttribute('label')) continue;
                 const m=/^(\d+)(minute|hour|day|week|month|year)s?$/.exec(option.value);
-                if (m && (chinese || /^en/i.test(document.documentElement.lang)))
-                    option.label=m[1]+' '+(chinese ? units[m[2]] : m[2]+(m[1]==='1'?'':'s'));
+                if (!m) continue;
+                try {
+                    const fmt=new Intl.NumberFormat(document.documentElement.lang.replace(/_/g,'-'),{
+                        style:'unit', unit:m[2], unitDisplay:'long', useGrouping:false
+                    });
+                    option.label=fmt.format(Number(m[1])).replace(/(\d)(?=[\u3400-\u9fff])/u,'$1 ');
+                } catch (_) { /* Keep the native value in browsers without unit formatting. */ }
             }
         }
     }
     function prepare() {
         const b = document.body;
         const path = b?.dataset.route || b?.dataset.page || '';
-        if (!b?.classList.contains('cl-app') || /^admin-status(?:-|$)/.test(path) ||
-            (/^admin-network(?:-|$)/.test(path) && path!=='admin-network-firewall-forwards') ||
+        // Exempt the pages with dedicated layouts, not whole categories.
+        // A new plugin can register the same form under any LuCI menu.
+        if (!b?.classList.contains('cl-app') ||
+            /^admin-status-(?:overview|routesj?|processes|iptables|nftables|logs|realtime|ap-monitor|betterdpi)(?:-|$)/.test(path) ||
+            /^admin-network-(?:network|interfaces|dhcp|dns|diagnostics|firewall(?:-(?:zones|rules|snats|ipsets|custom))?)$/.test(path) ||
             /^admin-system-(?:system|package-manager)$/.test(path)) return;
         const view = document.getElementById('view');
         if (!view) return;
@@ -505,7 +543,6 @@
         }
         for (const map of all(view, ':scope > .cbi-map[id^="cbi-"]')) configure(map);
     }
-    pluginLanguage(document.body?.dataset.route || document.body?.dataset.page);
     document.addEventListener('luci-loaded',prepare);
     document.addEventListener('clair-preview-ready',prepare);
     prepare();

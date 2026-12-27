@@ -16,8 +16,6 @@
         if (text) n.textContent = text;
         return n;
     };
-    const chinese = /^zh/i.test(root.lang);
-    const tr = (en, zh) => chinese ? zh : _(en);
     const plain = s => String(s ?? '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').trim();
     const nameOf = node => plain(_(node.title));
     const compact = matchMedia('(max-width: 850px)');
@@ -69,7 +67,7 @@
             side.removeAttribute('aria-modal');
         }
         toggle.setAttribute('aria-expanded', String(open));
-        toggle.title = open ? tr('Hide sidebar', '隐藏侧栏') : tr('Show sidebar', '显示侧栏');
+        toggle.title = open ? _('Hide sidebar', 'Clair') : _('Show sidebar', 'Clair');
         toggle.setAttribute('aria-label', toggle.title);
         if (moveFocus) (drawerOpen ? close : toggle).focus({ preventScroll: true });
     }
@@ -83,12 +81,12 @@
     toggle.addEventListener('click', () => sidebar(toggle.getAttribute('aria-expanded') !== 'true', true));
     close.addEventListener('click', () => sidebar(false, true));
     dim.addEventListener('click', () => sidebar(false, true));
-    byId('cl-skip').textContent = tr('Skip to content', '跳到正文');
-    close.setAttribute('aria-label', tr('Close', '关闭'));
-    side.setAttribute('aria-label', tr('Menu', '菜单'));
-    nav.setAttribute('aria-label', tr('Menu', '菜单'));
-    search.placeholder = tr('Search', '搜索');
-    search.setAttribute('aria-label', tr('Search menu', '搜索菜单'));
+    byId('cl-skip').textContent = _('Skip to content');
+    close.setAttribute('aria-label', _('Close'));
+    side.setAttribute('aria-label', _('Menu'));
+    nav.setAttribute('aria-label', _('Menu'));
+    search.placeholder = _('Search');
+    search.setAttribute('aria-label', _('Search menu', 'Clair'));
     window.addEventListener('pageshow', e => { if (e.persisted && drawerOpen) sidebar(false); });
 
     // Do not repeat the router's identity twice on the status view.
@@ -183,6 +181,18 @@
         return row;
     };
 
+    // LuCI filters and sorts the menu, but resolves aliases to the target's
+    // children. A link under the alias must use its own registered subtree.
+    // E.g. firewall points to zones yet has other pages alongside zones.
+    function registeredChildren(menu,node) {
+        return menu.getChildren(node).map(child => {
+            const declared=node.children?.[child.name];
+            return declared && declared.children!==child.children ?
+                {...child,children:declared.children} : child;
+        });
+    }
+    const hasView = node => ['view','template','cbi','form'].includes(node?.action?.type);
+
     // Menu search never turns an arbitrary action such as logout into the
     // default Enter target. Result links are the same URLs as the normal menu.
     const index = [];
@@ -192,7 +202,7 @@
         const label = nameOf(node);
         const next = trail.concat(label);
         index.push({ path, label, trail, text: [...next, node.title, ...path.slice(1)].join(' ').toLowerCase() });
-        for (const child of menu.getChildren(node)) {
+        for (const child of registeredChildren(menu,node)) {
             if (child !== node) indexPage(child, path.concat(child.name), next, menu);
         }
     }
@@ -209,7 +219,7 @@
             const list = el('ul', 'tabs');
             const path = route.slice(0, i + 1);
             const selected = route[i + 1];
-            const own = ['view', 'template', 'cbi', 'form'].includes(node.action?.type);
+            const own = hasView(node);
             if (own && node.title) {
                 if (children.length === 1) list.classList.add('cl-pair');
                 const self = li(anchor(path, nameOf(node), !selected));
@@ -255,11 +265,11 @@
             for (const mode of modes) switcher.append(li(anchor([mode.name], nameOf(mode), mode === activeMode)));
             switcher.hidden = false;
         }
-        for (const group of menu.getChildren(activeMode)) {
+        for (const group of registeredChildren(menu,activeMode)) {
             const path = rootPath.concat(group.name);
             const current = group.name === route[1];
             const label = nameOf(group);
-            const items = menu.getChildren(group);
+            const items = registeredChildren(menu,group);
             if (!items.length) {
                 const link = anchor(path, label, current);
                 link.prepend(icon(group.name));
@@ -275,6 +285,13 @@
             sub.id = 'cl-group-' + groups.length;
             button.setAttribute('aria-controls', sub.id);
             if (current) container.classList.add('cl-current');
+            // A plugin can register its own landing view and later gain
+            // child pages. Keep that original route reachable as well.
+            const landing = activeMode.children[group.name];
+            if (hasView(landing) && !landing.action.post && !landing.post) {
+                sub.append(li(anchor(path, _('Overview'), current && !route[2])));
+                indexPage({...group,children:{}}, path, [], menu);
+            }
             for (const item of items) {
                 const active = current && item.name === route[2];
                 const itemPath = path.concat(item.name);
@@ -340,7 +357,7 @@
             results.append(li(link));
         }
         if (!matches.length) {
-            empty.textContent = tr('No results', '没有匹配的菜单');
+            empty.textContent = _('No matching menus', 'Clair');
             empty.hidden = false;
         }
         nav.scrollTop = 0;
@@ -476,8 +493,8 @@
         for (const item of all(clickable, indicators)) {
             let label;
             if (item.matches(pollButton)) {
-                label = item.dataset.style === 'inactive' ? tr('Resume auto refresh', '继续自动刷新') :
-                    tr('Pause auto refresh', '暂停自动刷新');
+                label = item.dataset.style === 'inactive' ? _('Resume auto refresh', 'Clair') :
+                    _('Pause auto refresh', 'Clair');
             }
             buttonRole(item, label);
         }
@@ -656,7 +673,7 @@
                 }
                 port.dataset.clLink = state;
                 port.toggleAttribute('data-cl-poe', !!link[1]);
-                const connected = state === 'up' ? tr('Connected', '已连接') : tr('Not connected', '未连接');
+                const connected = state === 'up' ? _('Connected') : _('Not connected');
                 symbol.setAttribute('aria-label', name + ' ' + connected + (link[1] ? ' PoE' : ''));
                 const speed = icon.parentElement;
                 for (const n of Array.from(speed.childNodes)) {
@@ -675,7 +692,7 @@
                     const arrow = el('span', 'cl-direction', up ? '↑' : '↓');
                     arrow.setAttribute('aria-hidden','true');
                     item.append(arrow, document.createTextNode(counter[2]));
-                    item.title = up ? tr('Upload','上行') : tr('Download','下行');
+                    item.title = up ? _('Upload', 'Clair') : _('Download', 'Clair');
                     n.replaceWith(item);
                 }
             }
@@ -746,7 +763,7 @@
             for (const node of Array.from(group.childNodes)) {
                 if (node.nodeType === Node.TEXT_NODE &&
                     /^\[object HTMLDivElement\](,\[object HTMLDivElement\])*$/.test(node.textContent.trim())) {
-                    const missing = el('div', 'apm-label', tr('Not provided', '未提供'));
+                    const missing = el('div', 'apm-label', _('Not provided', 'Clair'));
                     group.replaceChild(missing, node);
                 }
             }
@@ -947,7 +964,7 @@
         // A route or menu failure must leave the current page and its own
         // controls usable. The standard LuCI error remains visible.
         console.warn('Clair: menu', error);
-        const retry = el('button', 'btn', tr('Retry', '重试'));
+        const retry = el('button', 'btn', _('Retry', 'Clair'));
         retry.type = 'button';
         retry.addEventListener('click', () => location.reload());
         top.replaceChildren(li(retry));

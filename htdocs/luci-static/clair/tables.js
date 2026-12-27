@@ -38,8 +38,7 @@
         if (!headings.length) { clearOrder(table); return; }
         let picker=orders.get(table);
         if (!picker) {
-            const text=/^zh/i.test(document.documentElement.lang)?'排序':
-                typeof window._==='function'?window._('Sort'):'Sort';
+            const text=_('Sort', 'Clair');
             picker=document.createElement('select');
             picker.className='cl-table-order';
             picker.setAttribute('aria-label',text);
@@ -188,13 +187,13 @@
                 const kind=i===plan.primary?'primary':plan.columns[i].type;
                 role(field,'cell');
                 set(field,'col',kind);
-                const neutral=kind==='flag' && /^(已启用|已啟用|Enabled)$/i.test(heading);
-                const caption=neutral ? (/^已/.test(heading)?heading.slice(1):'Enable') : heading;
+                const neutral=kind==='flag' && [_('Enabled'),'Enabled'].includes(heading);
+                const caption=neutral ? _('Enable') : heading;
                 set(field,'label',caption||null);
                 // The Collectd summary refers to the initial UCI section,
                 // not a draft checkbox. Keep the original status verbatim.
                 if (field.dataset.name==='_dummy' && field.closest('#cbi-luci_statistics')) {
-                    set(field,'initial',/^zh/i.test(document.documentElement.lang)?'原配置':'Original setting');
+                    set(field,'initial',_('Original setting', 'Clair'));
                 }
                 if (neutral) {
                     const toggle=field.querySelector('input[type="checkbox"]');

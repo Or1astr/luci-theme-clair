@@ -13,8 +13,6 @@
         if (text) el.textContent = text;
         return el;
     };
-    const local = (en, zh) => /^zh/i.test(document.documentElement.lang)
-        ? zh : (typeof window._ === 'function' ? window._(en) : en);
     const seen = new WeakSet();
     const watch = (target, refresh, subtree = false) => {
         if (!target || seen.has(target)) return;
@@ -41,7 +39,7 @@
             });
             group = node('div', 'cl-tools-tabs');
             group.setAttribute('role', 'tablist');
-            group.setAttribute('aria-label', local('Diagnostics','网络诊断'));
+            group.setAttribute('aria-label', _('Diagnostics'));
             group.style.setProperty('--cl-tools-count', String(cells.length));
             cells.forEach((cell, i) => {
                 const name = names[i];
@@ -62,10 +60,10 @@
                 const field = one(cell, ':scope > input, :scope > select');
                 if (field && !field.hasAttribute('aria-label')) {
                     field.setAttribute('aria-label', name + ' · ' +
-                        (field.tagName === 'SELECT' ? local('Device','设备') : local('Host','主机')));
+                        (field.tagName === 'SELECT' ? _('Device') : _('Host')));
                 }
                 if (actions[i].tagName === 'BUTTON') {
-                    const run = local('Run', '运行');
+                    const run = _('Run','Clair');
                     actions[i].dataset.clRun = run;
                     actions[i].setAttribute('aria-label', run + ' ' + name);
                 }
@@ -73,7 +71,7 @@
             });
             table.before(group);
             table.setAttribute('role','presentation');
-            output.setAttribute('aria-label', local('Command output','命令输出'));
+            output.setAttribute('aria-label', _('Command output','Clair'));
         }
         map.classList.add('cl-tools-map');
     }
@@ -129,42 +127,50 @@
         const name=one(map,'[data-name=name] input')?.value.trim();
         if(title?.matches('h4') && name && !title.hasAttribute('data-cl-zone-caption')){
             title.dataset.clZoneCaption='';
-            title.textContent=local('Zone settings','区域设置')+' · '+name;
+            title.textContent=_('Zone settings','Clair')+' · '+name;
         }
         policyLabels(map);
         for (const row of many(map, '[data-name="_generalinfo"]'))
-            fold(row, local('Zone policies','区域策略'));
+            fold(row, _('Zone policies','Clair'));
         for (const row of many(map, '[data-name="_forwardinfo"]'))
-            fold(row, local('Inter-zone forwarding','区域间转发'));
+            fold(row, _('Inter-zone forwarding','Clair'));
         for (const row of many(map, '[data-name="_advancedinfo"]'))
-            fold(row, local('Forwarding policies','转发策略'));
+            fold(row, _('Forwarding policies','Clair'));
     }
 
     // Keep LuCI's original fields, sorting keys, and policy option values.
+    function originalCaption(source,translated) {
+        if (!source || source===translated) return true;
+        return /^zh/i.test(document.documentElement.lang) && !/^[\x00-\x7f]+$/.test(translated);
+    }
     function policyLabels(scope) {
-        if(!/^zh(-cn|-hans)?$/i.test(document.documentElement.lang))return;
-        const names={input:'入站',output:'出站',forward:scope.classList.contains('cl-zone-defaults')?'转发':'区内转发',masq:'IPv4 地址伪装',out:'允许转发到',in:'允许从这些区域转入'};
+        const names={
+            input:_('Input'), output:_('Output'),
+            forward:scope.classList.contains('cl-zone-defaults') ? _('Forward') : _('Intra-zone forwarding','Clair'),
+            masq:_('IPv4 masquerading','Clair'), out:_('Forward to','Clair'), in:_('Allow forwarding from','Clair')
+        };
         for(const label of many(scope,'.cbi-value[data-name] > label.cbi-value-title')){
             const caption=names[label.parentElement.dataset.name];
-            if(typeof caption==='string' && caption!==label.textContent.trim() && !one(label,'input,select,a,button'))
+            if(typeof caption==='string' && caption!==label.textContent.trim() &&
+                originalCaption(label.textContent.trim(),caption) && !one(label,'input,select,a,button'))
                 label.textContent=caption;
         }
     }
 
     function zoneRows(section) {
-        const cn=/^zh(-cn|-hans)?$/i.test(document.documentElement.lang);
-        const columns={input:'入站',output:'出站',forward:'区内转发',masq:'IPv4 地址伪装',_info:'来源与跨区转发'};
+        const columns={input:_('Input'),output:_('Output'),forward:_('Intra-zone forwarding','Clair'),masq:_('IPv4 masquerading','Clair'),_info:_('Source and forwarding','Clair')};
         for (const row of many(section, '.cbi-section-table-row[data-sid]')) {
             const name = one(row, '.zone-src strong')?.textContent.trim();
             const dest=one(row,'.zone-dest');
             if(dest){
                 const named=one(dest,'.zonebadge:not(.zonebadge-empty)');
-                dest.dataset.clDirection=named?local('Forward to','允许转发到'):local('Cross-zone','跨区转发');
+                dest.dataset.clDirection=named?_('Forward to','Clair'):_('Cross-zone','Clair');
             }
-            if(cn)for(const cell of many(row,':scope > td[data-name]')){
+            for(const cell of many(row,':scope > td[data-name]')){
                 const key=columns[cell.dataset.name];
                 if(typeof key!=='string')continue;
                 const th=section.querySelector('.cbi-section-table-titles')?.cells[cell.cellIndex];
+                if (!originalCaption(th?.textContent.trim() || cell.dataset.title,key)) continue;
                 if (th && !th.children.length && th.textContent!==key)th.textContent=key;
                 cell.dataset.title=key;
             }
@@ -178,9 +184,10 @@
             // pages. Localize its presentation without changing the table data.
             for (const label of many(row, '.zone-dest .zonebadge-empty > strong')) {
                 const m = /^(ACCEPT|REJECT|DROP)( all others)?$/.exec(label.textContent.trim());
-                if (!m || !/^zh/i.test(document.documentElement.lang)) continue;
-                const policy = {ACCEPT:'接受', REJECT:'拒绝', DROP:'丢弃'}[m[1]];
-                label.dataset.clPolicy = m[2] ? '其余' + policy : policy;
+                if (!m) continue;
+                label.dataset.clPolicy = (m[2] ? {
+                    ACCEPT:_('Accept all others','Clair'), REJECT:_('Reject all others','Clair'), DROP:_('Drop all others','Clair')
+                } : { ACCEPT:_('Accept','Clair'), REJECT:_('Reject','Clair'), DROP:_('Drop','Clair') })[m[1]];
                 label.title = label.textContent.trim();
             }
         }
@@ -199,13 +206,13 @@
             const heading = one(map, ':scope > h2');
             const tab = document.querySelector('#tabmenu .tabmenu-item-zones a');
             if (h3 && tab && h3.textContent.trim() === tab.textContent.trim()) {
-                h3.textContent = local('Default policies','默认策略');
+                h3.textContent = _('Default policies','Clair');
             }
             if (desc && h3 && !one(defaults, '.cl-zone-help')) {
                 const help = node('details','cl-disclosure cl-help cl-zone-help');
                 const button = node('summary','','i');
                 help.dataset.clPopup = '';
-                button.setAttribute('aria-label', heading?.textContent.trim() || local('Help','帮助'));
+                button.setAttribute('aria-label', heading?.textContent.trim() || _('Help','Clair'));
                 help.append(button,desc);
                 h3.after(help);
             }
@@ -220,7 +227,7 @@
             if (table && one(table, 'thead [data-sortable-row]')) {
                 // Keep LuCI's own sort targets and any filter row in the table.
                 const sort = node('details','cl-zone-sort');
-                sort.append(node('summary','',local('Sort','排序')));
+                sort.append(node('summary','',_('Sort','Clair')));
                 bar.append(sort);
             }
             const add = one(zones, ':scope > .cbi-section-create');

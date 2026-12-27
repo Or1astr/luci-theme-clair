@@ -1,0 +1,632 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgctxt "Clair"
+msgid "(less than 1 minute, %d second interval)"
+msgstr "(menos de 1 minuto, intervalo de %d s)"
+
+msgctxt "Clair"
+msgid "0 transparent - 1 opaque (suggest: black translucent preset: 0.5)."
+msgstr "0 indica transparencia total y 1, opacidad total. Para el negro translúcido se recomienda 0.5."
+
+msgctxt "Clair"
+msgid "0 transparent - 1 opaque (suggest: transparent: 0 or translucent preset: 0.5)."
+msgstr "0 indica transparencia total y 1, opacidad total. Se recomienda 0 o 0.5."
+
+msgctxt "Clair"
+msgid "A HEX Color (default: #483d8b)."
+msgstr "Color hexadecimal. Valor predeterminado #483d8b."
+
+msgctxt "Clair"
+msgid "A HEX color (default: #5e72e4)."
+msgstr "Color hexadecimal. Valor predeterminado #5e72e4."
+
+msgctxt "Clair"
+msgid "A soft memory cap for the Go runtime, allowing the garbage collector to run more frequently as usage approaches the limit to prevent Out-of-Memory (OOM) kills."
+msgstr "Límite flexible de memoria para el entorno de ejecución de Go. Al acercarse al límite, aumenta la frecuencia de recolección de basura para evitar que el sistema finalice el proceso por falta de memoria (OOM)."
+
+msgctxt "Clair"
+msgid "About Tailscale"
+msgstr "Acerca de Tailscale"
+
+msgctxt "Clair"
+msgid "Accept"
+msgstr "Aceptar"
+
+msgctxt "Clair"
+msgid "Accept all others"
+msgstr "Aceptar el resto"
+
+msgctxt "Clair"
+msgid "Access and DNS"
+msgstr "Acceso y DNS"
+
+msgctxt "Clair"
+msgid "Access and sessions"
+msgstr "Acceso y sesiones"
+
+msgctxt "Clair"
+msgid "Access points"
+msgstr "Puntos de acceso"
+
+msgctxt "Clair"
+msgid "Address or interface"
+msgstr "Dirección o interfaz"
+
+msgctxt "Clair"
+msgid "Allow forwarding from"
+msgstr "Permitir reenvío desde"
+
+msgctxt "Clair"
+msgid "Argon theme configuration"
+msgstr "Configuración de Argon"
+
+msgctxt "Clair"
+msgid "Available as exit node"
+msgstr "Disponible como nodo de salida"
+
+msgctxt "Clair"
+msgid "Background file list"
+msgstr "Archivos de fondo"
+
+msgctxt "Clair"
+msgid "Build"
+msgstr "Construir"
+
+msgctxt "Clair"
+msgid "Built-in"
+msgstr "Integrado"
+
+msgctxt "Clair"
+msgid "Clean build cache"
+msgstr "Limpiar caché de construcción"
+
+msgctxt "Clair"
+msgid "Click to Log out account on this device."
+msgstr "Cerrar la sesión de la cuenta en este dispositivo."
+
+msgctxt "Clair"
+msgid "Click to get a login URL for this device."
+msgstr "Obtener un enlace de inicio de sesión para este dispositivo."
+
+msgctxt "Clair"
+msgid "Client notes"
+msgstr "Notas de clientes"
+
+msgctxt "Clair"
+msgid "Command output"
+msgstr "Salida del comando"
+
+msgctxt "Clair"
+msgid "Configuration file"
+msgstr "Archivo de configuración"
+
+msgctxt "Clair"
+msgid "Configuration file must be stored in its own directory, and not in '/etc'."
+msgstr "Guarde el archivo de configuración en un directorio propio. Evite guardarlo directamente en /etc."
+
+msgctxt "Clair"
+msgid "Connection"
+msgstr "Conexión"
+
+msgctxt "Clair"
+msgid "Cross-zone"
+msgstr "Entre zonas"
+
+msgctxt "Clair"
+msgid "Dark mode"
+msgstr "Oscuro"
+
+msgctxt "Clair"
+msgid "Data collection"
+msgstr "Recopilación de datos"
+
+msgctxt "Clair"
+msgid "Default policies"
+msgstr "Políticas predeterminadas"
+
+msgctxt "Clair"
+msgid "Details"
+msgstr "Detalles"
+
+msgctxt "Clair"
+msgid "Details and actions"
+msgstr "Detalles y acciones"
+
+msgctxt "Clair"
+msgid "Device and logs"
+msgstr "Dispositivo y registros"
+
+msgctxt "Clair"
+msgid "Directory where filters, logs, and statistics are stored."
+msgstr "Directorio donde se guardan los filtros, registros y estadísticas."
+
+msgctxt "Clair"
+msgid "Disconnect from Tailscale and expire current node key."
+msgstr "Se desconectará de Tailscale y caducará la clave de nodo actual."
+
+msgctxt "Clair"
+msgid "Docker daemon"
+msgstr "Demonio de Docker"
+
+msgctxt "Clair"
+msgid "Download"
+msgstr "Bajada"
+
+msgctxt "Clair"
+msgid "Drop"
+msgstr "Descartar"
+
+msgctxt "Clair"
+msgid "Drop all others"
+msgstr "Descartar el resto"
+
+msgctxt "Clair"
+msgid "Exclude matching text"
+msgstr "Excluir coincidencias"
+
+msgctxt "Clair"
+msgid "File System Access"
+msgstr "Acceso al sistema de archivos"
+
+msgctxt "Clair"
+msgid "Files and directories"
+msgstr "Archivos y directorios"
+
+msgctxt "Clair"
+msgid "Files and directories that AdGuard Home should have read-only or read-write access to."
+msgstr "Archivos y directorios a los que AdGuard Home puede acceder en modo de solo lectura o de lectura y escritura."
+
+msgctxt "Clair"
+msgid "Filters"
+msgstr "Filtros"
+
+msgctxt "Clair"
+msgid "Filters applied"
+msgstr "Filtros activos"
+
+msgctxt "Clair"
+msgid "Follow system"
+msgstr "Seguir al sistema"
+
+msgctxt "Clair"
+msgid "For example, {0} matches requests whose option 93 architecture list includes 6. You can assign them the {1} tag."
+msgstr "Por ejemplo, {0} coincide con las solicitudes que incluyen el valor 6 en la lista de arquitecturas de la opción 93. Puede asignarles la etiqueta {1}."
+
+msgctxt "Clair"
+msgid "Force remove"
+msgstr "Forzar eliminación"
+
+msgctxt "Clair"
+msgid "Forward to"
+msgstr "Reenviar a"
+
+msgctxt "Clair"
+msgid "Forwarding policies"
+msgstr "Políticas de reenvío"
+
+msgctxt "Clair"
+msgid "From 1970"
+msgstr "Desde 1970"
+
+msgctxt "Clair"
+msgid "Go environment variables that tune garbage collector and memory management."
+msgstr "Variables de entorno de Go para ajustar la recolección de basura y la gestión de memoria."
+
+msgctxt "Clair"
+msgid "Group the service runs under."
+msgstr "Grupo con el que se ejecuta el servicio."
+
+msgctxt "Clair"
+msgid "Help"
+msgstr "Ayuda"
+
+msgctxt "Clair"
+msgid "Here you can set the blur and transparency of the login page of argon theme, and manage the background pictures and videos. Chrome is recommended."
+msgstr "Ajuste el desenfoque y la transparencia de la página de inicio de sesión de Argon y gestione las imágenes y vídeos de fondo. Se recomienda Chrome."
+
+msgctxt "Clair"
+msgid "Hide sidebar"
+msgstr "Ocultar barra lateral"
+
+msgctxt "Clair"
+msgid "How tags match"
+msgstr "Cómo se aplican las etiquetas"
+
+msgctxt "Clair"
+msgid "IPv4 masquerading"
+msgstr "Enmascaramiento IPv4"
+
+msgctxt "Clair"
+msgid "If empty, defaults to"
+msgstr "Si se deja en blanco, se usará"
+
+msgctxt "Clair"
+msgid "If the timeout is displayed, you can refresh the page and click Login again."
+msgstr "Si se agota el tiempo de espera, actualice la página y vuelva a seleccionar Iniciar sesión."
+
+msgctxt "Clair"
+msgid "If you are using custom login server but not providing an Auth Key, will redirect to the login page without pre-filling the key."
+msgstr "Si utiliza un servidor de inicio de sesión propio y omite la clave de autenticación, se abrirá la página de inicio de sesión sin rellenar la clave."
+
+msgctxt "Clair"
+msgid "Import"
+msgstr "Importar"
+
+msgctxt "Clair"
+msgid "Inter-zone forwarding"
+msgstr "Reenvío entre zonas"
+
+msgctxt "Clair"
+msgid "Intra-zone forwarding"
+msgstr "Reenvío dentro de la zona"
+
+msgctxt "Clair"
+msgid "Larger value will more blurred (suggest: clear: 1 or blur preset: 10)."
+msgstr "A mayor valor, mayor desenfoque. Se recomienda 1 para una imagen nítida o 10 para difuminarla."
+
+msgctxt "Clair"
+msgid "Lease details"
+msgstr "Detalles de la concesión"
+
+msgctxt "Clair"
+msgid "Leave blank for default Tailscale control plane."
+msgstr "Deje el campo en blanco para usar el servidor de control predeterminado de Tailscale."
+
+msgctxt "Clair"
+msgid "Left"
+msgstr "Restante"
+
+msgctxt "Clair"
+msgid "Light mode"
+msgstr "Claro"
+
+msgctxt "Clair"
+msgid "Listener"
+msgstr "Escucha"
+
+msgctxt "Clair"
+msgid "Matching syntax and examples"
+msgstr "Sintaxis de coincidencia y ejemplos"
+
+msgctxt "Clair"
+msgid "Modified date"
+msgstr "Fecha de modificación"
+
+msgctxt "Clair"
+msgid "Modify at your own risk."
+msgstr "Modifique estos valores bajo su responsabilidad."
+
+msgctxt "Clair"
+msgid "No files found."
+msgstr "No se encontraron archivos."
+
+msgctxt "Clair"
+msgid "No matching entries"
+msgstr "No hay entradas coincidentes"
+
+msgctxt "Clair"
+msgid "No matching menus"
+msgstr "No hay menús coincidentes"
+
+msgctxt "Clair"
+msgid "No results"
+msgstr "Sin resultados"
+
+msgctxt "Clair"
+msgid "Not provided"
+msgstr "Sin especificar"
+
+msgctxt "Clair"
+msgid "Not running"
+msgstr "Detenido"
+
+msgctxt "Clair"
+msgid "Option syntax: {0}."
+msgstr "La opción tiene el formato {0}."
+
+msgctxt "Clair"
+msgid "Optional: Specify a custom control server URL (e.g., a Headscale instance, https://example.com)."
+msgstr "Puede indicar la URL de un servidor de control propio, por ejemplo una instancia de Headscale en https://example.com."
+
+msgctxt "Clair"
+msgid "Optional: Specify an authentication key for the custom control server. Leave blank if not required."
+msgstr "Puede indicar una clave de autenticación para el servidor de control propio. Deje el campo en blanco si no se necesita."
+
+msgctxt "Clair"
+msgid "Original setting"
+msgstr "Ajuste original"
+
+msgctxt "Clair"
+msgid "Parent directory will be owned by the service user."
+msgstr "El usuario del servicio será el propietario del directorio superior."
+
+msgctxt "Clair"
+msgid "Pause auto refresh"
+msgstr "Pausar actualización automática"
+
+msgctxt "Clair"
+msgid "Process actions"
+msgstr "Acciones del proceso"
+
+msgctxt "Clair"
+msgid "Process, PID or user"
+msgstr "Proceso, PID o usuario"
+
+msgctxt "Clair"
+msgid "Prune"
+msgstr "Eliminar elementos sin usar"
+
+msgctxt "Clair"
+msgid "Prune stopped containers"
+msgstr "Eliminar contenedores detenidos"
+
+msgctxt "Clair"
+msgid "Pull"
+msgstr "Descargar"
+
+msgctxt "Clair"
+msgid "Push"
+msgstr "Subir"
+
+msgctxt "Clair"
+msgid "RAM"
+msgstr "RAM"
+
+msgctxt "Clair"
+msgid "Read-only access"
+msgstr "Solo lectura"
+
+msgctxt "Clair"
+msgid "Read-write access"
+msgstr "Lectura y escritura"
+
+msgctxt "Clair"
+msgid "Reject"
+msgstr "Rechazar"
+
+msgctxt "Clair"
+msgid "Reject all others"
+msgstr "Rechazar el resto"
+
+msgctxt "Clair"
+msgid "Remote logging"
+msgstr "Registro remoto"
+
+msgctxt "Clair"
+msgid "Reset start to 1970-01-01 00:00"
+msgstr "Restablecer el inicio a 1970-01-01 00:00"
+
+msgctxt "Clair"
+msgid "Resume auto refresh"
+msgstr "Reanudar actualización automática"
+
+msgctxt "Clair"
+msgid "Retry"
+msgstr "Reintentar"
+
+msgctxt "Clair"
+msgid "Routes and exit node"
+msgstr "Rutas y nodo de salida"
+
+msgctxt "Clair"
+msgid "Run"
+msgstr "Ejecutar"
+
+msgctxt "Clair"
+msgid "Running"
+msgstr "En ejecución"
+
+msgctxt "Clair"
+msgid "Save current settings"
+msgstr "Guardar ajustes actuales"
+
+msgctxt "Clair"
+msgid "Save locally"
+msgstr "Guardar localmente"
+
+msgctxt "Clair"
+msgid "Save settings"
+msgstr "Guardar ajustes"
+
+msgctxt "Clair"
+msgid "Search log"
+msgstr "Buscar en el registro"
+
+msgctxt "Clair"
+msgid "Search menu"
+msgstr "Buscar en el menú"
+
+msgctxt "Clair"
+msgid "Search settings"
+msgstr "Buscar ajustes"
+
+msgctxt "Clair"
+msgid "Select image"
+msgstr "Seleccionar imagen"
+
+msgctxt "Clair"
+msgid "Select “%s” to create a rule."
+msgstr "Seleccione «%s» para crear una regla."
+
+msgctxt "Clair"
+msgid "Select “%s” to create a tag."
+msgstr "Seleccione «%s» para crear una etiqueta."
+
+msgctxt "Clair"
+msgid "Send DHCP options to clients with the specified tag. An invalid combination of options may cause dnsmasq to exit silently."
+msgstr "Envía opciones DHCP a los clientes con la etiqueta indicada. Si la combinación de opciones no es válida, dnsmasq podría cerrarse sin avisar."
+
+msgctxt "Clair"
+msgid "Service"
+msgstr "Servicio"
+
+msgctxt "Clair"
+msgid "Service group"
+msgstr "Grupo del servicio"
+
+msgctxt "Clair"
+msgid "Service user"
+msgstr "Usuario del servicio"
+
+msgctxt "Clair"
+msgid "Set an alphanumeric tag based on the DHCP option and optional value sent by the client."
+msgstr "Asigne una etiqueta alfanumérica según la opción DHCP enviada por el cliente y su valor opcional."
+
+msgctxt "Clair"
+msgid "Severity"
+msgstr "Gravedad"
+
+msgctxt "Clair"
+msgid "Show sidebar"
+msgstr "Mostrar barra lateral"
+
+msgctxt "Clair"
+msgid "Sort"
+msgstr "Ordenar"
+
+msgctxt "Clair"
+msgid "Source and forwarding"
+msgstr "Origen y reenvío"
+
+msgctxt "Clair"
+msgid "Static leases"
+msgstr "Concesiones estáticas"
+
+msgctxt "Clair"
+msgid "Sync"
+msgstr "Sincronizar"
+
+msgctxt "Clair"
+msgid "Syntax"
+msgstr "Sintaxis"
+
+msgctxt "Clair"
+msgid "Tags identify clients or requests using letters and numbers. A rule must reference a tag for it to take effect. Prefix a tag with {0} to match clients without it."
+msgstr "Las etiquetas identifican clientes o solicitudes mediante letras y números. Solo surten efecto si una regla las utiliza. Anteponer {0} a una etiqueta permite seleccionar clientes que no la tengan."
+
+msgctxt "Clair"
+msgid "Terminal"
+msgstr "Terminal"
+
+msgctxt "Clair"
+msgid "The maximum number of operating system threads that can execute user-level Go code simultaneously."
+msgstr "Número máximo de hilos del sistema operativo que pueden ejecutar simultáneamente código Go en el espacio de usuario."
+
+msgctxt "Clair"
+msgid "Theme configuration"
+msgstr "Apariencia del tema"
+
+msgctxt "Clair"
+msgid "Theme mode"
+msgstr "Modo de apariencia"
+
+msgctxt "Clair"
+msgid "Time left"
+msgstr "Tiempo restante"
+
+msgctxt "Clair"
+msgid "Time zone & format"
+msgstr "Zona horaria y formato"
+
+msgctxt "Clair"
+msgid "Tunes the garbage collector's aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers."
+msgstr "Define el porcentaje de crecimiento permitido del montículo antes de iniciar el siguiente ciclo de recolección de basura."
+
+msgctxt "Clair"
+msgid "Upload"
+msgstr "Subida"
+
+msgctxt "Clair"
+msgid "Upload background"
+msgstr "Subir fondo"
+
+msgctxt "Clair"
+msgid "Upload background (available space: %s)"
+msgstr "Subir fondo (espacio disponible %s)"
+
+msgctxt "Clair"
+msgid "Upload..."
+msgstr "Subir…"
+
+msgctxt "Clair"
+msgid "Use a {0} rule to match an option. Syntax: {1}. Named options use the {2} or {3} prefix. Use {4} as a wildcard."
+msgstr "Use una regla {0} para buscar coincidencias con una opción. La sintaxis es {1}. Las opciones con nombre usan el prefijo {2} o {3}. Use {4} como comodín."
+
+msgctxt "Clair"
+msgid "User the service runs under."
+msgstr "Usuario con el que se ejecuta el servicio."
+
+msgctxt "Clair"
+msgid "Verbose logging"
+msgstr "Registro detallado"
+
+msgctxt "Clair"
+msgid "Wallpaper source"
+msgstr "Origen del fondo"
+
+msgctxt "Clair"
+msgid "Web access"
+msgstr "Acceso web"
+
+msgctxt "Clair"
+msgid "Will be owned by the service user."
+msgstr "El usuario del servicio será el propietario."
+
+msgctxt "Clair"
+msgid "Working directory"
+msgstr "Directorio de trabajo"
+
+msgctxt "Clair"
+msgid "You can upload files such as gif/jpg/mp4/png/webm/webp files, to change the login page background."
+msgstr "Para cambiar el fondo de la página de inicio de sesión, suba un archivo GIF, JPG, MP4, PNG, WebM o WebP."
+
+msgctxt "Clair"
+msgid "Zone policies"
+msgstr "Políticas de zona"
+
+msgctxt "Clair"
+msgid "Zone settings"
+msgstr "Ajustes de zona"
+
+msgctxt "Clair"
+msgid "[Dark mode] Frosted Glass Radius"
+msgstr "Radio de desenfoque en modo oscuro"
+
+msgctxt "Clair"
+msgid "[Dark mode] Primary Color"
+msgstr "Color principal en modo oscuro"
+
+msgctxt "Clair"
+msgid "[Dark mode] Transparency"
+msgstr "Transparencia en modo oscuro"
+
+msgctxt "Clair"
+msgid "[Light mode] Frosted Glass Radius"
+msgstr "Radio de desenfoque en modo claro"
+
+msgctxt "Clair"
+msgid "[Light mode] Primary Color"
+msgstr "Color principal en modo claro"
+
+msgctxt "Clair"
+msgid "[Light mode] Transparency"
+msgstr "Transparencia en modo claro"
+
+msgctxt "Clair"
+msgid "and"
+msgstr "y"
+
+msgctxt "Clair"
+msgid "unset"
+msgstr "sin definir"
+
+msgctxt "Clair"
+msgid "unset and 100"
+msgstr "sin definir (100)"
+
+msgctxt "Clair"
+msgid "unset and matching the number of CPUs"
+msgstr "sin definir (igual al número de CPU)"

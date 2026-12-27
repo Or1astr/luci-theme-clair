@@ -15,8 +15,6 @@
     const watched = new WeakSet();
     const one = (node, q) => node.querySelector(q);
     const all = (node, q) => Array.from(node.querySelectorAll(q));
-    const zh = () => /^zh/i.test(document.documentElement.lang);
-    const tr = (en, cn) => zh() ? cn : typeof window._ === 'function' ? window._(en) : en;
     const el = (tag, cls, text) => {
         const n = document.createElement(tag);
         if (cls) n.className = cls;
@@ -104,11 +102,11 @@
         };
         const textLabel = find.previousElementSibling;
         if (textLabel?.tagName === 'LABEL') textLabel.classList.add('ci-caption');
-        const bar = tools(find,tr('Search log','搜索日志'));
+        const bar = tools(find,_('Search log', 'Clair'));
         field('logFacilitySelect', 'invertLogFacilitySearch');
         field('logFromTime', 'invertLogRangeTime');
         field('logSeveritySelect', one(box,'#invertSeverity') ? 'invertSeverity' : 'invertLogSeveritySearch',
-            tr('Severity','级别'));
+            _('Severity', 'Clair'));
         field('logMaxRows');
         field('invertLogTextSearch');
         field('invertAscendingSort');
@@ -116,9 +114,9 @@
         const exclude = one(panel,'#invertLogTextSearch');
         if (exclude) {
             const label = exclude.previousElementSibling;
-            if (label?.tagName === 'LABEL') label.textContent = tr('Exclude matching text','排除匹配的文本');
+            if (label?.tagName === 'LABEL') label.textContent = _('Exclude matching text', 'Clair');
         }
-        const filter = button('filter',tr('Filters','筛选'),'ci-filter');
+        const filter = button('filter',_('Filters', 'Clair'),'ci-filter');
         filter.id = 'cl-inspect-filter';
         filter.setAttribute('aria-controls',panel.id);
         filter.setAttribute('aria-expanded','false');
@@ -128,7 +126,7 @@
             control.setAttribute('aria-label', control.title);
             jumps.append(control);
         }
-        area.setAttribute('aria-label', one(box.closest('#view'), 'h2')?.textContent || tr('Log','日志'));
+        area.setAttribute('aria-label', one(box.closest('#view'), 'h2')?.textContent || _('Log'));
         bar.append(filter,jumps);
         box.insertBefore(bar,old[0] || area);
         bar.after(panel);
@@ -147,7 +145,7 @@
         const sheet=one(box,'.ci-records')||el('pre','ci-records');
         sheet.tabIndex=0;
         sheet.setAttribute('role','region');
-        sheet.setAttribute('aria-label',source.getAttribute('aria-label')||tr('System Log','系统日志'));
+        sheet.setAttribute('aria-label',source.getAttribute('aria-label')||_('System Log'));
         if(!sheet.isConnected)source.after(sheet);
         let seen;
         function refresh(){
@@ -205,17 +203,17 @@
         const changed = all(view,'.ci-filters input,.ci-filters select').some(n =>
             n.type === 'checkbox' ? n.checked : n.tagName === 'SELECT' ? n.selectedIndex > 0 : n.value !== '');
         filter.classList.toggle('ci-applied', changed);
-        const label = changed ? tr('Filters applied','筛选已启用') : tr('Filters','筛选');
+        const label = changed ? _('Filters applied', 'Clair') : _('Filters', 'Clair');
         filter.title = label;
         filter.setAttribute('aria-label',label);
         const excluding = one(view, '#invertLogTextSearch')?.checked;
         const input = one(view,'#logTextFilter');
-        input.placeholder = excluding ? tr('Exclude matching text','排除匹配的文本') : tr('Search log','搜索日志');
+        input.placeholder = excluding ? _('Exclude matching text', 'Clair') : _('Search log', 'Clair');
         input.setAttribute('aria-label',input.placeholder);
         const area = one(view,'#syslog');
         if (area && (!area.hasAttribute('placeholder') || area.dataset.ciHint != null)) {
             area.dataset.ciHint = '';
-            area.placeholder = changed || input.value ? tr('No matching entries','未找到匹配项') : '';
+            area.placeholder = changed || input.value ? _('No matching entries', 'Clair') : '';
         }
     }
 
@@ -223,8 +221,8 @@
         const columns = all(table, '.table-titles th');
         if (!columns.some(th => th.hasAttribute('data-sortable-row'))) return null;
         const sort = el('select','ci-sort');
-        sort.setAttribute('aria-label',tr('Sort by','排序依据'));
-        const first = el('option','',tr('Sort','排序'));
+        sort.setAttribute('aria-label',_('Sort', 'Clair'));
+        const first = el('option','',_('Sort', 'Clair'));
         first.disabled = true;
         first.selected = true;
         sort.append(first);
@@ -250,25 +248,27 @@
         section.append(h);
         const sort = sortControl(table);
         if (sort) {
-            sort.setAttribute('aria-label',name + ' · ' + tr('Sort by','排序依据'));
+            sort.setAttribute('aria-label',name + ' · ' + _('Sort', 'Clair'));
             section.append(sort);
         }
     }
     function prepareTable(table, kind) {
         let list = table.parentElement;
         if (list.classList.contains('ci-list')) return;
-        const columns = all(table, '.table-titles th').length;
+        const headers = all(table, '.table-titles th');
+        const columns = headers.length;
         if (kind === 'routes') heading(table);
         list = el('div','ci-list');
         table.before(list);
         list.append(table);
-        const empty = el('p','ci-empty',tr('No matching entries','未找到匹配项'));
+        const empty = el('p','ci-empty',_('No matching entries', 'Clair'));
         empty.hidden = true;
         empty.setAttribute('role','status');
         list.append(empty);
         const type = kind === 'processes' ? (columns === 6 ? 'process' : '') :
             ({4:'neighbor',7:'route',11:'rule'})[columns];
         if (type) table.dataset.ciType = type;
+        if (type === 'process') headers[4].dataset.ciMemory = _('RAM', 'Clair');
         table.setAttribute('role','table');
         const group = list.previousElementSibling?.querySelector('.ci-group');
         if (group) {
@@ -292,7 +292,7 @@
             if (cells.length !== columns[type]) continue;
             const target = command ? cells[5] : cells[1];
             const key = command ? 'PID ' + cells[0].textContent.trim() : cells[1].textContent.trim();
-            const label = command ? tr('Process actions','进程操作') : tr('Details','详细信息');
+            const label = command ? _('Process actions', 'Clair') : _('Details', 'Clair');
             const more = button('row',label + ' · ' + key,'ci-more');
             more.setAttribute('aria-expanded','false');
             if (command) {
@@ -339,7 +339,7 @@
         if (!one(view, '.ci-tools')) {
             const field = el('input');
             const bar = tools(field, kind === 'processes' ?
-                tr('Process, PID or user','搜索进程、PID 或用户') : tr('Address or interface','搜索地址或接口'));
+                _('Process, PID or user', 'Clair') : _('Address or interface', 'Clair'));
             if (kind === 'processes') {
                 const sort = sortControl(tables[0]);
                 if (sort) bar.append(sort);
@@ -445,18 +445,28 @@
     function showShortWindow(plot) {
         const node = plot.nextElementSibling?.querySelector('small:is([id="scale"],[id="scale2"])')?.firstChild;
         if (!node || node.nodeType !== Node.TEXT_NODE) return;
+        const source = '(%d minute window, %d second interval)';
+        const translated = _('(%d minute window, %d second interval)');
+        const brief = '(less than 1 minute, %d second interval)';
+        const localized = _('(less than 1 minute, %d second interval)', 'Clair');
         function update() {
-            const cn = /^（最近 0 分钟信息，每 ([1-9]\d*) 秒刷新）$/.exec(node.data);
-            const en = /^\(0 minute window, ([1-9]\d*) second interval\)$/.exec(node.data);
-            if (!cn && !en) return;
+            const stock = /^\(0 minute window, [1-9]\d* second interval\)$/.test(node.data) ? source : translated;
+            const pieces = stock.split('%d');
+            if (pieces.length !== 3) return;
+            const [before, middle, after] = pieces;
+            const start = before + '0' + middle;
+            if (!node.data.startsWith(start) || !node.data.endsWith(after)) return;
+            const interval = node.data.slice(start.length, node.data.length - after.length);
+            if (!/^[1-9]\d*$/.test(interval)) return;
             const points = one(plot,'svg > polyline[id]')?.points;
             const samples = points?.numberOfItems - 3;
             if (!(samples > 0 && samples < 60)) return;
             const end = points.getItem(samples + 2);
             if (Math.floor(end.x/5) !== samples || points.getItem(samples+1).x !== end.x ||
                 points.getItem(0).x !== 0 || points.getItem(0).y !== end.y) return;
-            node.data = cn ? '（最近不足 1 分钟，每 ' + cn[1] + ' 秒刷新）' :
-                '(less than 1 minute, ' + en[1] + ' second interval)';
+            const caption = stock === source && translated !== source ? brief :
+                localized === brief && stock !== source ? stock.replace('%d', '<1') : localized;
+            node.data = caption.replace('%d', interval);
         }
         new MutationObserver(update).observe(node, {characterData:true});
         update();
@@ -503,7 +513,7 @@
         if (!table || table.rows[0]?.cells.length !== 10) return;
         const sort = sortControl(table);
         if (!sort) return;
-        sort.setAttribute('aria-label',chain.dataset.chain + ' · ' + tr('Sort by','排序依据'));
+        sort.setAttribute('aria-label',chain.dataset.chain + ' · ' + _('Sort', 'Clair'));
         sort.addEventListener('change', () => {
             const th = table.rows[0]?.cells[Number(sort.value)];
             if (th?.hasAttribute('data-sortable-row')) th.click();
@@ -545,7 +555,7 @@
             const headings = table.rows[0]?.cells;
             if (headings?.length !== 2 || !headings[1].matches('th')) continue;
             table.dataset.ciRules = '';
-            if (one(table,'.nft-counter')) headings[0].dataset.ciTraffic = tr('Traffic','流量');
+            if (one(table,'.nft-counter')) headings[0].dataset.ciTraffic = _('Traffic');
             for (const row of table.rows) {
                 if (row.cells.length === 2 && row.cells[1].matches('td'))
                     row.cells[1].dataset.ciLabel = headings[1].textContent.trim();

@@ -11,6 +11,7 @@ import re
 import tarfile
 
 import apk_v3
+import catalogs
 
 ROOT = Path(__file__).resolve().parents[2]
 MAKEFILE = (ROOT / "Makefile").read_text()
@@ -52,6 +53,7 @@ def payload():
     paths = {f"{STATIC}/{file}": ROOT / "htdocs/luci-static/clair" / file for file in ASSETS}
     paths.update({f"{TEMPLATES}/{file}": ROOT / "ucode/template/themes/clair" / file for file in VIEWS})
     paths[HELPER] = ROOT / "root" / HELPER
+    paths.update(catalogs.check())
     files = {}
     for path, source in paths.items():
         if source.is_symlink() or not source.is_file() or not source.stat().st_size:

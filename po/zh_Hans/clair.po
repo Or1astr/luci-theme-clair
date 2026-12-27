@@ -1,0 +1,632 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+
+msgctxt "Clair"
+msgid "(less than 1 minute, %d second interval)"
+msgstr "（最近不足 1 分钟，每 %d 秒刷新）"
+
+msgctxt "Clair"
+msgid "0 transparent - 1 opaque (suggest: black translucent preset: 0.5)."
+msgstr "0 表示完全透明，1 表示不透明。建议使用 0.5 的半透明黑色。"
+
+msgctxt "Clair"
+msgid "0 transparent - 1 opaque (suggest: transparent: 0 or translucent preset: 0.5)."
+msgstr "0 表示完全透明，1 表示不透明。建议使用 0 或 0.5。"
+
+msgctxt "Clair"
+msgid "A HEX Color (default: #483d8b)."
+msgstr "十六进制颜色值，默认为 #483d8b。"
+
+msgctxt "Clair"
+msgid "A HEX color (default: #5e72e4)."
+msgstr "十六进制颜色值，默认为 #5e72e4。"
+
+msgctxt "Clair"
+msgid "A soft memory cap for the Go runtime, allowing the garbage collector to run more frequently as usage approaches the limit to prevent Out-of-Memory (OOM) kills."
+msgstr "Go 运行时的内存软上限。接近上限时会加快垃圾回收，降低进程因内存不足被终止的风险。"
+
+msgctxt "Clair"
+msgid "About Tailscale"
+msgstr "Tailscale 说明"
+
+msgctxt "Clair"
+msgid "Accept"
+msgstr "接受"
+
+msgctxt "Clair"
+msgid "Accept all others"
+msgstr "其余接受"
+
+msgctxt "Clair"
+msgid "Access and DNS"
+msgstr "访问控制与 DNS"
+
+msgctxt "Clair"
+msgid "Access and sessions"
+msgstr "访问与会话"
+
+msgctxt "Clair"
+msgid "Access points"
+msgstr "接入点"
+
+msgctxt "Clair"
+msgid "Address or interface"
+msgstr "搜索地址或接口"
+
+msgctxt "Clair"
+msgid "Allow forwarding from"
+msgstr "允许从这些区域转入"
+
+msgctxt "Clair"
+msgid "Argon theme configuration"
+msgstr "Argon 设置"
+
+msgctxt "Clair"
+msgid "Available as exit node"
+msgstr "可作出口"
+
+msgctxt "Clair"
+msgid "Background file list"
+msgstr "背景文件"
+
+msgctxt "Clair"
+msgid "Build"
+msgstr "构建"
+
+msgctxt "Clair"
+msgid "Built-in"
+msgstr "内置"
+
+msgctxt "Clair"
+msgid "Clean build cache"
+msgstr "清理构建缓存"
+
+msgctxt "Clair"
+msgid "Click to Log out account on this device."
+msgstr "退出此设备上的账户。"
+
+msgctxt "Clair"
+msgid "Click to get a login URL for this device."
+msgstr "获取此设备的登录链接。"
+
+msgctxt "Clair"
+msgid "Client notes"
+msgstr "终端备注"
+
+msgctxt "Clair"
+msgid "Command output"
+msgstr "命令输出"
+
+msgctxt "Clair"
+msgid "Configuration file"
+msgstr "配置文件"
+
+msgctxt "Clair"
+msgid "Configuration file must be stored in its own directory, and not in '/etc'."
+msgstr "请将配置文件放在独立目录中，不能直接放在 /etc 下。"
+
+msgctxt "Clair"
+msgid "Connection"
+msgstr "连接"
+
+msgctxt "Clair"
+msgid "Cross-zone"
+msgstr "跨区转发"
+
+msgctxt "Clair"
+msgid "Dark mode"
+msgstr "深色"
+
+msgctxt "Clair"
+msgid "Data collection"
+msgstr "数据采集"
+
+msgctxt "Clair"
+msgid "Default policies"
+msgstr "默认策略"
+
+msgctxt "Clair"
+msgid "Details"
+msgstr "详细信息"
+
+msgctxt "Clair"
+msgid "Details and actions"
+msgstr "详情与操作"
+
+msgctxt "Clair"
+msgid "Device and logs"
+msgstr "设备与日志"
+
+msgctxt "Clair"
+msgid "Directory where filters, logs, and statistics are stored."
+msgstr "过滤规则、日志和统计数据的存放位置。"
+
+msgctxt "Clair"
+msgid "Disconnect from Tailscale and expire current node key."
+msgstr "这会断开 Tailscale 连接，使当前节点密钥失效。"
+
+msgctxt "Clair"
+msgid "Docker daemon"
+msgstr "守护进程"
+
+msgctxt "Clair"
+msgid "Download"
+msgstr "下行"
+
+msgctxt "Clair"
+msgid "Drop"
+msgstr "丢弃"
+
+msgctxt "Clair"
+msgid "Drop all others"
+msgstr "其余丢弃"
+
+msgctxt "Clair"
+msgid "Exclude matching text"
+msgstr "排除匹配的文本"
+
+msgctxt "Clair"
+msgid "File System Access"
+msgstr "文件访问权限"
+
+msgctxt "Clair"
+msgid "Files and directories"
+msgstr "文件与目录"
+
+msgctxt "Clair"
+msgid "Files and directories that AdGuard Home should have read-only or read-write access to."
+msgstr "允许 AdGuard Home 读取或修改的文件与目录。"
+
+msgctxt "Clair"
+msgid "Filters"
+msgstr "筛选"
+
+msgctxt "Clair"
+msgid "Filters applied"
+msgstr "筛选已启用"
+
+msgctxt "Clair"
+msgid "Follow system"
+msgstr "跟随系统"
+
+msgctxt "Clair"
+msgid "For example, {0} matches requests whose option 93 architecture list includes 6. You can assign them the {1} tag."
+msgstr "例如，{0} 匹配客户端选项 93 的架构列表中含 6 的请求，可为其设置 {1} 标签。"
+
+msgctxt "Clair"
+msgid "Force remove"
+msgstr "强制删除"
+
+msgctxt "Clair"
+msgid "Forward to"
+msgstr "允许转发到"
+
+msgctxt "Clair"
+msgid "Forwarding policies"
+msgstr "转发策略"
+
+msgctxt "Clair"
+msgid "From 1970"
+msgstr "从 1970 年起"
+
+msgctxt "Clair"
+msgid "Go environment variables that tune garbage collector and memory management."
+msgstr "用于调整垃圾回收与内存管理的 Go 环境变量。"
+
+msgctxt "Clair"
+msgid "Group the service runs under."
+msgstr "运行此服务的用户组。"
+
+msgctxt "Clair"
+msgid "Help"
+msgstr "帮助"
+
+msgctxt "Clair"
+msgid "Here you can set the blur and transparency of the login page of argon theme, and manage the background pictures and videos. Chrome is recommended."
+msgstr "调整 Argon 登录页的模糊程度和透明度，管理背景图片与视频。建议使用 Chrome。"
+
+msgctxt "Clair"
+msgid "Hide sidebar"
+msgstr "隐藏侧栏"
+
+msgctxt "Clair"
+msgid "How tags match"
+msgstr "如何匹配标签"
+
+msgctxt "Clair"
+msgid "IPv4 masquerading"
+msgstr "IPv4 地址伪装"
+
+msgctxt "Clair"
+msgid "If empty, defaults to"
+msgstr "留空时使用"
+
+msgctxt "Clair"
+msgid "If the timeout is displayed, you can refresh the page and click Login again."
+msgstr "如果超时，请刷新页面后重新登录。"
+
+msgctxt "Clair"
+msgid "If you are using custom login server but not providing an Auth Key, will redirect to the login page without pre-filling the key."
+msgstr "使用自定义服务器时，若留空，登录页不会预填密钥。"
+
+msgctxt "Clair"
+msgid "Import"
+msgstr "导入"
+
+msgctxt "Clair"
+msgid "Inter-zone forwarding"
+msgstr "区域间转发"
+
+msgctxt "Clair"
+msgid "Intra-zone forwarding"
+msgstr "区内转发"
+
+msgctxt "Clair"
+msgid "Larger value will more blurred (suggest: clear: 1 or blur preset: 10)."
+msgstr "数值越大越模糊。清晰效果建议设为 1，模糊效果建议设为 10。"
+
+msgctxt "Clair"
+msgid "Lease details"
+msgstr "租约详情"
+
+msgctxt "Clair"
+msgid "Leave blank for default Tailscale control plane."
+msgstr "留空使用 Tailscale 默认控制服务器。"
+
+msgctxt "Clair"
+msgid "Left"
+msgstr "剩余"
+
+msgctxt "Clair"
+msgid "Light mode"
+msgstr "浅色"
+
+msgctxt "Clair"
+msgid "Listener"
+msgstr "监听"
+
+msgctxt "Clair"
+msgid "Matching syntax and examples"
+msgstr "匹配语法与示例"
+
+msgctxt "Clair"
+msgid "Modified date"
+msgstr "修改日期"
+
+msgctxt "Clair"
+msgid "Modify at your own risk."
+msgstr "请谨慎修改。"
+
+msgctxt "Clair"
+msgid "No files found."
+msgstr "暂无文件。"
+
+msgctxt "Clair"
+msgid "No matching entries"
+msgstr "未找到匹配项"
+
+msgctxt "Clair"
+msgid "No matching menus"
+msgstr "没有匹配的菜单"
+
+msgctxt "Clair"
+msgid "No results"
+msgstr "没有匹配的设置"
+
+msgctxt "Clair"
+msgid "Not provided"
+msgstr "未提供"
+
+msgctxt "Clair"
+msgid "Not running"
+msgstr "未运行"
+
+msgctxt "Clair"
+msgid "Option syntax: {0}."
+msgstr "选项格式为 {0}。"
+
+msgctxt "Clair"
+msgid "Optional: Specify a custom control server URL (e.g., a Headscale instance, https://example.com)."
+msgstr "可填写自建控制服务器（如 Headscale）的网址，例如 https://example.com。"
+
+msgctxt "Clair"
+msgid "Optional: Specify an authentication key for the custom control server. Leave blank if not required."
+msgstr "填写自定义控制服务器的认证密钥。无需密钥时留空。"
+
+msgctxt "Clair"
+msgid "Original setting"
+msgstr "原配置"
+
+msgctxt "Clair"
+msgid "Parent directory will be owned by the service user."
+msgstr "上级目录将归运行用户所有。"
+
+msgctxt "Clair"
+msgid "Pause auto refresh"
+msgstr "暂停自动刷新"
+
+msgctxt "Clair"
+msgid "Process actions"
+msgstr "进程操作"
+
+msgctxt "Clair"
+msgid "Process, PID or user"
+msgstr "搜索进程、PID 或用户"
+
+msgctxt "Clair"
+msgid "Prune"
+msgstr "清理未使用项"
+
+msgctxt "Clair"
+msgid "Prune stopped containers"
+msgstr "清理已停止容器"
+
+msgctxt "Clair"
+msgid "Pull"
+msgstr "拉取"
+
+msgctxt "Clair"
+msgid "Push"
+msgstr "推送"
+
+msgctxt "Clair"
+msgid "RAM"
+msgstr "内存"
+
+msgctxt "Clair"
+msgid "Read-only access"
+msgstr "只读访问"
+
+msgctxt "Clair"
+msgid "Read-write access"
+msgstr "读写访问"
+
+msgctxt "Clair"
+msgid "Reject"
+msgstr "拒绝"
+
+msgctxt "Clair"
+msgid "Reject all others"
+msgstr "其余拒绝"
+
+msgctxt "Clair"
+msgid "Remote logging"
+msgstr "远程日志"
+
+msgctxt "Clair"
+msgid "Reset start to 1970-01-01 00:00"
+msgstr "将起始时间设为 1970-01-01 00:00"
+
+msgctxt "Clair"
+msgid "Resume auto refresh"
+msgstr "继续自动刷新"
+
+msgctxt "Clair"
+msgid "Retry"
+msgstr "重试"
+
+msgctxt "Clair"
+msgid "Routes and exit node"
+msgstr "路由与出口节点"
+
+msgctxt "Clair"
+msgid "Run"
+msgstr "运行"
+
+msgctxt "Clair"
+msgid "Running"
+msgstr "正在运行"
+
+msgctxt "Clair"
+msgid "Save current settings"
+msgstr "保存当前设置"
+
+msgctxt "Clair"
+msgid "Save locally"
+msgstr "保存到本地"
+
+msgctxt "Clair"
+msgid "Save settings"
+msgstr "保存设置"
+
+msgctxt "Clair"
+msgid "Search log"
+msgstr "搜索日志"
+
+msgctxt "Clair"
+msgid "Search menu"
+msgstr "搜索菜单"
+
+msgctxt "Clair"
+msgid "Search settings"
+msgstr "搜索设置"
+
+msgctxt "Clair"
+msgid "Select image"
+msgstr "选择镜像"
+
+msgctxt "Clair"
+msgid "Select “%s” to create a rule."
+msgstr "点按「%s」新建规则。"
+
+msgctxt "Clair"
+msgid "Select “%s” to create a tag."
+msgstr "点按「%s」新建标签。"
+
+msgctxt "Clair"
+msgid "Send DHCP options to clients with the specified tag. An invalid combination of options may cause dnsmasq to exit silently."
+msgstr "为带有指定标签的客户端下发 DHCP 选项。选项组合无效可能导致 dnsmasq 无提示退出。"
+
+msgctxt "Clair"
+msgid "Service"
+msgstr "服务"
+
+msgctxt "Clair"
+msgid "Service group"
+msgstr "运行用户组"
+
+msgctxt "Clair"
+msgid "Service user"
+msgstr "运行用户"
+
+msgctxt "Clair"
+msgid "Set an alphanumeric tag based on the DHCP option and optional value sent by the client."
+msgstr "根据客户端发送的 DHCP 选项及其可选值，设置由字母和数字组成的标签。"
+
+msgctxt "Clair"
+msgid "Severity"
+msgstr "级别"
+
+msgctxt "Clair"
+msgid "Show sidebar"
+msgstr "显示侧栏"
+
+msgctxt "Clair"
+msgid "Sort"
+msgstr "排序"
+
+msgctxt "Clair"
+msgid "Source and forwarding"
+msgstr "来源与跨区转发"
+
+msgctxt "Clair"
+msgid "Static leases"
+msgstr "静态租约"
+
+msgctxt "Clair"
+msgid "Sync"
+msgstr "同步"
+
+msgctxt "Clair"
+msgid "Syntax"
+msgstr "匹配语法"
+
+msgctxt "Clair"
+msgid "Tags identify clients or requests using letters and numbers. A rule must reference a tag for it to take effect. Prefix a tag with {0} to match clients without it."
+msgstr "标签由字母和数字组成，用于标记客户端或本次请求。规则引用标签时才会生效。在标签前加 {0} 可匹配没有该标签的客户端。"
+
+msgctxt "Clair"
+msgid "Terminal"
+msgstr "终端"
+
+msgctxt "Clair"
+msgid "The maximum number of operating system threads that can execute user-level Go code simultaneously."
+msgstr "可同时执行用户级 Go 代码的操作系统线程数上限。"
+
+msgctxt "Clair"
+msgid "Theme configuration"
+msgstr "主题外观"
+
+msgctxt "Clair"
+msgid "Theme mode"
+msgstr "外观模式"
+
+msgctxt "Clair"
+msgid "Time left"
+msgstr "剩余有效期"
+
+msgctxt "Clair"
+msgid "Time zone & format"
+msgstr "时区与格式"
+
+msgctxt "Clair"
+msgid "Tunes the garbage collector's aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers."
+msgstr "设置触发下一次垃圾回收前允许的堆内存增长百分比。"
+
+msgctxt "Clair"
+msgid "Upload"
+msgstr "上行"
+
+msgctxt "Clair"
+msgid "Upload background"
+msgstr "上传背景"
+
+msgctxt "Clair"
+msgid "Upload background (available space: %s)"
+msgstr "上传背景（可用空间 %s）"
+
+msgctxt "Clair"
+msgid "Upload..."
+msgstr "上传…"
+
+msgctxt "Clair"
+msgid "Use a {0} rule to match an option. Syntax: {1}. Named options use the {2} or {3} prefix. Use {4} as a wildcard."
+msgstr "使用 {0} 规则匹配选项，格式为 {1}。命名选项使用 {2} 或 {3} 前缀，可用 {4} 作为通配符。"
+
+msgctxt "Clair"
+msgid "User the service runs under."
+msgstr "运行此服务的用户。"
+
+msgctxt "Clair"
+msgid "Verbose logging"
+msgstr "详细日志"
+
+msgctxt "Clair"
+msgid "Wallpaper source"
+msgstr "壁纸来源"
+
+msgctxt "Clair"
+msgid "Web access"
+msgstr "网页访问"
+
+msgctxt "Clair"
+msgid "Will be owned by the service user."
+msgstr "此目录将归运行用户所有。"
+
+msgctxt "Clair"
+msgid "Working directory"
+msgstr "工作目录"
+
+msgctxt "Clair"
+msgid "You can upload files such as gif/jpg/mp4/png/webm/webp files, to change the login page background."
+msgstr "可上传 GIF、JPG、MP4、PNG、WebM 或 WebP 文件作为登录页背景。"
+
+msgctxt "Clair"
+msgid "Zone policies"
+msgstr "区域策略"
+
+msgctxt "Clair"
+msgid "Zone settings"
+msgstr "区域设置"
+
+msgctxt "Clair"
+msgid "[Dark mode] Frosted Glass Radius"
+msgstr "深色模糊半径"
+
+msgctxt "Clair"
+msgid "[Dark mode] Primary Color"
+msgstr "深色主色"
+
+msgctxt "Clair"
+msgid "[Dark mode] Transparency"
+msgstr "深色透明度"
+
+msgctxt "Clair"
+msgid "[Light mode] Frosted Glass Radius"
+msgstr "浅色模糊半径"
+
+msgctxt "Clair"
+msgid "[Light mode] Primary Color"
+msgstr "浅色主色"
+
+msgctxt "Clair"
+msgid "[Light mode] Transparency"
+msgstr "浅色透明度"
+
+msgctxt "Clair"
+msgid "and"
+msgstr "和"
+
+msgctxt "Clair"
+msgid "unset"
+msgstr "默认设置"
+
+msgctxt "Clair"
+msgid "unset and 100"
+msgstr "默认值 100"
+
+msgctxt "Clair"
+msgid "unset and matching the number of CPUs"
+msgstr "与 CPU 数量相同的默认值"

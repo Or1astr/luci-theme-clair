@@ -7,8 +7,6 @@
     const tables = 'table#status_leases.leases, table#status_leases6.leases6, #cbi-dhcp table#lease_status_table, #cbi-dhcp table#lease6_status_table';
     const mounted = new WeakSet();
     const keys = new WeakMap();
-    const label = (en, cn) => /^zh/i.test(document.documentElement.lang) ? cn :
-        typeof window._ === 'function' ? window._(en) : en;
     const missing = value => !value || /^[-–—]$/.test(value.trim());
     const field = (row, name) => row.querySelector('[data-cl-lease-field="' + name + '"]');
     const cellText = cell => Array.from(cell.childNodes, n =>
@@ -30,7 +28,7 @@
         if (cols.length !== fields.length) return null;
         const address = cols[fields.indexOf('address')].textContent.trim();
         if (!(six ? /ipv6/i : /ipv4/i).test(address) &&
-            address !== (six ? label('IPv6 addresses','IPv6 地址') : label('IPv4 address','IPv4 地址'))) return null;
+            address !== (six ? _('IPv6 addresses') : _('IPv4 address'))) return null;
         const rows = Array.from(table.rows).filter(row => row !== head && !row.classList.contains('placeholder'));
         if (!rows.every(row => row.cells.length === cols.length)) return null;
         return {cols,rows,fields};
@@ -57,14 +55,14 @@
         if (!select) {
             select = document.createElement('select');
             select.className = 'cl-lease-sort';
-            const prompt = new Option(label('Sort','排序'), '', true, true);
+            const prompt = new Option(_('Sort', 'Clair'), '', true, true);
             prompt.disabled = true;
             select.append(prompt);
             for (const col of sortable) select.append(new Option(col.textContent.trim(), String(col.cellIndex)));
             head.append(select);
         }
         const active = sortable.find(th => th.dataset.sortDirection || th.hasAttribute('aria-sort'));
-        const sortTitle = name + ' · ' + label('Sort by','排序依据') + (active ? ' · ' + active.textContent.trim() : '');
+        const sortTitle = name + ' · ' + _('Sort', 'Clair') + (active ? ' · ' + active.textContent.trim() : '');
         select.title = sortTitle;
         select.setAttribute('aria-label', sortTitle);
         for (const col of sortable) {
@@ -134,8 +132,9 @@
         row.setAttribute('data-cl-lease','');
         row.setAttribute('role','row');
         if (/\d/.test(values.time)) {
-            cells.time.dataset.clRemaining=/^zh/i.test(document.documentElement.lang)?'剩余':
-                /^en/i.test(document.documentElement.lang)?'Left':cells.time.dataset.title;
+            const remaining = _('Left', 'Clair');
+            cells.time.dataset.clRemaining = remaining === 'Left' && !/^en\b/i.test(document.documentElement.lang)
+                ? cells.time.dataset.title : remaining;
         } else delete cells.time.dataset.clRemaining;
         row.toggleAttribute('data-cl-anonymous', !values.host && !!values.address);
         if (!row.querySelector('.cl-lease-toggle')) {
@@ -154,7 +153,7 @@
             toggle.type = 'button';
             toggle.className = 'cl-lease-toggle';
             const who = values.host || values.address.split('\n')[0] || values.mac || values.duid || '';
-            toggle.setAttribute('aria-label', [label('Lease details','租约详情'), who].filter(Boolean).join(' · '));
+            toggle.setAttribute('aria-label', [_('Lease details', 'Clair'), who].filter(Boolean).join(' · '));
             cells.time.append(toggle);
         }
         const actionable = oneAction(row);

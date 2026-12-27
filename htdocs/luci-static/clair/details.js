@@ -5,8 +5,6 @@
     'use strict';
     const one=(s,scope=document)=>scope.querySelector(s);
     const many=(s,scope=document)=>Array.from(scope.querySelectorAll(s));
-    const label=(en,zh)=>/^zh/i.test(document.documentElement.lang)?zh:
-        typeof window._==='function'?window._(en):en;
     const create=(tag,cls,text)=>{
         const n=document.createElement(tag);
         n.className=cls;
@@ -57,13 +55,13 @@
             face.append(dial,copy);field.prepend(face);
             const buttons=one(':scope > .control-group',field);
             if(buttons&&buttons.children.length>1){
-                const box=disclosure(label('Sync','同步'),'cl-sync',buttons);
+                const box=disclosure(_('Sync', 'Clair'),'cl-sync',buttons);
                 field.append(box);
             }
         }
         row.classList.add('cl-time-band','cl-rounded-surface');
         clock.tabIndex=-1;
-        clock.setAttribute('aria-label',one('.cbi-value-title',row)?.textContent.trim()||label('Local Time','本地时间'));
+        clock.setAttribute('aria-label',one('.cbi-value-title',row)?.textContent.trim()||_('Local Time'));
         if(!attached.has(clock)) {
             attached.add(clock);clock.addEventListener('clair-clock',updateClock);
         }
@@ -84,17 +82,17 @@
         const description=one(':scope > .cbi-map-descr',map);
         const heading=one(':scope > h3',section);
         if(description && !one(':scope > .cl-help',section)){
-            const info=disclosure(heading?.textContent||label('Help','帮助'),'cl-help',description,'i');
+            const info=disclosure(heading?.textContent||_('Help', 'Clair'),'cl-help',description,'i');
             tabs.before(info);
         }
         const rules={
             general:[
-                [label('Device','设备'),['hostname','description','notes'],'identity'],
-                [label('Time zone & format','时区与格式'),['zonename','timezone','clock_timestyle','clock_hourcycle'],'zone']
+                [_('Device'),['hostname','description','notes'],'identity'],
+                [_('Time zone & format', 'Clair'),['zonename','timezone','clock_timestyle','clock_hourcycle'],'zone']
             ],
             logging:[
-                [label('System log','系统日志'),['log_size','log_file','conloglevel','cronloglevel'],'logging'],
-                [label('Remote logging','远程日志'),['log_ip','log_port','log_proto'],'remote']
+                [_('System Log'),['log_size','log_file','conloglevel','cronloglevel'],'logging'],
+                [_('Remote logging', 'Clair'),['log_ip','log_port','log_proto'],'remote']
             ],
             timesync:[
                 ['', ['enabled','enable_server','interface','use_dhcp'],'sync-settings'],
@@ -135,7 +133,7 @@
             button.setAttribute('aria-expanded','false');
             const input=create('input','cl-topic-search');
             input.type='search';input.autocomplete='off';
-            input.placeholder=label('Search settings','搜索设置');input.setAttribute('aria-label',input.placeholder);
+            input.placeholder=_('Search settings', 'Clair');input.setAttribute('aria-label',input.placeholder);
             const list=create('ul','cl-topic-results');
             list.hidden=true;
             bar.append(button,input,list);
@@ -184,7 +182,7 @@
                     const item=create('li','');item.append(link);results.append(item);
                 }
             }
-            if(!results.children.length)results.append(create('li','cl-no-setting',label('No results','没有匹配的设置')));
+            if(!results.children.length)results.append(create('li','cl-no-setting',_('No results', 'Clair')));
             results.hidden=false;
         }
         trigger.addEventListener('click',()=>{reset();toggle(!holder.classList.contains('cl-topics-open'));});
@@ -210,7 +208,7 @@
 
     function foldHelp(body){
         if(body.closest('details')||body.querySelector('input,button,textarea,select')||body.textContent.trim().length<78)return;
-        const heading=create('summary','',label('Details','详细说明'));
+        const heading=create('summary','',_('Details', 'Clair'));
         const more=create('details','cl-field-help');
         body.before(more);
         more.append(heading,body);
@@ -229,11 +227,11 @@
         if(map.id==='cbi-dhcp'){
             for(const tabs of many('#cbi-dhcp-dnsmasq > .cbi-tabmenu',map))longTabs(tabs);
             for(const body of many('#cbi-dhcp-dnsmasq .cbi-value-description, #cbi-dhcp-host > .cbi-section-descr',map))foldHelp(body);
-            titleWithAction(one('#cbi-dhcp-host',map),label('Static leases','静态租约'));
+            titleWithAction(one('#cbi-dhcp-host',map),_('Static leases', 'Clair'));
         }
         if(map.id==='cbi-ap_monitor'){
-            titleWithAction(one('#cbi-ap_monitor-ap',map),label('Access points','接入点'));
-            titleWithAction(one('#cbi-ap_monitor-client',map),label('Client notes','终端备注'));
+            titleWithAction(one('#cbi-ap_monitor-ap',map),_('Access points', 'Clair'));
+            titleWithAction(one('#cbi-ap_monitor-client',map),_('Client notes', 'Clair'));
         }
         if(!observed.has(map)){
             observed.add(map);
