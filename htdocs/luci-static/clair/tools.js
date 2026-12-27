@@ -72,6 +72,7 @@
             table.before(group);
             table.setAttribute('role','presentation');
             output.setAttribute('aria-label', _('Command output','Clair'));
+            if (!output.placeholder) output.placeholder = _('Command output','Clair');
         }
         map.classList.add('cl-tools-map');
     }

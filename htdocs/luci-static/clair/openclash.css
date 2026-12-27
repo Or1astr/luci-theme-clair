@@ -124,7 +124,7 @@
     color:var(--text); text-align:start; min-height:0; margin:0; overflow-wrap:anywhere;
 }
 #maincontent .oc .sub_div {width:100%; min-width:0; max-width:100%; margin:0; gap:.42rem; flex-wrap:wrap}
-#maincontent .oc .sub_tab {min-width:min(100%,13rem);flex:1 0 min(100%,13rem);max-width:100%}
+#maincontent .oc :is(.sub_tab,.sub_tab_show) {min-width:min(100%,13rem);flex:1 0 min(100%,13rem);max-width:100%}
 #maincontent .oc .progress_bar_bg {min-width:0; border-radius:.8rem; height:auto; container-type:inline-size}
 #maincontent .oc .progress_bar_fill {min-height:52px; height:auto; min-width:0; overflow:visible}
 #maincontent .oc .progress_bar_text {position:relative; top:auto; width:100cqi; transform:none; padding:.45rem; overflow-wrap:anywhere}
@@ -256,13 +256,11 @@
     text-align:center; line-height:1.45; white-space:normal; overflow-wrap:anywhere;
 }
 #maincontent .oc .addr-list-scroll .ver-text > a {font-size:.845rem;overflow-wrap:anywhere}
-#maincontent .oc .sub_div:has(.sub_tab) {
-    display:grid; grid-template-columns:repeat(3,44px); justify-content:center;
+#maincontent .oc .sub_div:has(> :is(.sub_tab,.sub_tab_show)) {
+    display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.75fr) minmax(0,1fr);
+    align-items:stretch; justify-items:center; gap:.55rem;
 }
-#maincontent .oc .sub_div .sub_tab {grid-column:1/-1; width:100%;min-width:0}
-@supports (width:1cqi) {
-    #maincontent .oc .sub_div:has(.sub_tab) {grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center}
-}
+#maincontent .oc .sub_div > :is(.sub_tab,.sub_tab_show) {grid-column:1/-1; width:100%;min-width:0}
 #maincontent .oc .sub_div .sub_setting {width:44px}
 #maincontent .oc .progress_bar_bg {flex-wrap:nowrap; overflow:hidden}
 #maincontent .oc .progress_bar_text .text_show {font-size:.875rem!important; vertical-align:middle; max-width:100%}
@@ -275,4 +273,61 @@
     #maincontent .oc .select-popup-status-bar > :is(.select-popup-tip,.select-popup-status) {
         display:block; flex:auto; width:100%; max-width:none; text-align:start; white-space:normal;
     }
+}
+
+/* Use the plugin's localized commands on touch screens. Leave its live
+ * version choices, configuration switches and click handlers untouched. */
+#maincontent .oc .config-file-bottom .card-actions:has(> #switch_config) {
+    display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.45rem;
+}
+#maincontent .oc .config-file-bottom .card-actions > button.icon-btn[title],
+#maincontent .oc .sub_div .sub_setting[title] {
+    display:flex; align-items:center; justify-content:center; gap:.42rem;
+    height:auto; width:100%; max-width:100%; min-height:44px; min-width:0;
+    border-radius:1.2rem; padding:.54rem .34rem; color:var(--accent);
+    white-space:normal; overflow-wrap:anywhere;
+}
+#maincontent .oc .config-file-bottom .card-actions > button.icon-btn { grid-column:span 2; }
+#maincontent .oc .config-file-bottom .card-actions > :is(#edit_subscribe,#upload_config) { grid-column:span 3; }
+#maincontent .oc .config-file-bottom .card-actions > button.icon-btn[title]::after,
+#maincontent .oc .sub_div .sub_setting[title]::after {
+    content:attr(title); font:510 .9rem/1.3 var(--font-sans); text-align:center; text-wrap:balance;
+}
+#maincontent .oc .sub_div .sub_setting[title] svg { display:none; }
+#maincontent .oc .config-grid .oc-option-text {
+    overflow:visible; white-space:normal; overflow-wrap:anywhere; text-overflow:clip; line-height:1.38;
+}
+#maincontent .oc .config-grid :is(.config-item,.oc-option-title) { min-width:0; height:auto; }
+#maincontent .oc .config-grid .ver-value { min-height:44px; display:flex; align-items:center; justify-content:center; }
+@media(max-width:370px) {
+    #maincontent .oc .config-grid { grid-template-columns:minmax(0,1fr); }
+    #maincontent .oc .config-file-bottom .card-actions > button.icon-btn[title] svg { display:none; }
+}
+
+/* Keep restart distinct from the refresh command next to subscriptions. */
+#maincontent .oc .core-control-buttons #restart_core[title] {
+    width:auto; padding-inline:.92rem; border-radius:99px; gap:.42rem;
+    height:auto; min-height:44px; color:var(--text);
+}
+#maincontent .oc #restart_core[title]::after,
+#maincontent .oc .core-status-row .card-actions > button[id^=go_][title]::after {
+    content:attr(title); font:500 .9rem/1.36 var(--font-sans); white-space:normal; overflow-wrap:anywhere;
+}
+#maincontent .oc .core-status-row .card-actions:has(> .cl-oc-more) {
+    display:flex; align-items:stretch; gap:.35rem; flex-wrap:wrap;
+}
+#maincontent .oc .core-status-row .card-actions > .cl-oc-more {
+    min-height:44px; padding:.35rem .65rem; font-size:.9rem; color:var(--accent); border-radius:1.3rem;
+}
+#maincontent .oc .core-status-row .card-actions > #theme-toggle { width:44px; min-width:44px; }
+#maincontent .oc .core-status-row .card-actions:has(.cl-oc-more) > #logo_btn { margin-inline-start:auto; padding:.32rem; }
+#maincontent .oc .core-status-row .card-actions > button[id^=go_][title] {
+    width:auto; flex:1 0 42%; height:auto; min-height:44px; gap:.45rem;
+    padding:.36rem; border-radius:.8rem; color:var(--accent); background:var(--fill);
+}
+#maincontent .oc .core-status-row .card-actions > .cl-oc-more[aria-expanded=false] ~ button[id^=go_][title] { display:none; }
+#maincontent .oc .core-status-row .card-actions > .cl-oc-more[aria-expanded=true] { margin-inline-end:40%; }
+#maincontent .oc .sub_div > button.sub_setting[title] { align-self:stretch; margin:0; }
+#maincontent .oc .sub_div > button.sub_setting[title]::after {
+    text-wrap:balance; white-space:normal; overflow-wrap:anywhere; word-break:normal;
 }

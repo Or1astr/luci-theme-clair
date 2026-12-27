@@ -39,6 +39,7 @@ async function check(engine){
      }
      if(route==='config-subscribe'){
        const area=document.querySelector('.sub_tab');
+       area.className='sub_tab_show';
        area.style.opacity='1';
        area.innerHTML='<div class="progress_bar_bg"><div class="progress_bar_fill progress_bar_low" style="width:8%"><div class="progress_bar_text"><small class="text_show" style="font-size:8px">8.2 GB / 100 GB (8%)<div class="progress_bar_expire">2027-03-15 (剩余 79 天)</div></small></div></div></div>';
      }
@@ -66,6 +67,13 @@ async function check(engine){
        }
        if(route==='client'){
          const help=one('#usage-help-float'),upl=one('#upload_config');
+         for(const b of document.querySelectorAll('.config-file-bottom .card-actions button[title],#restart_core')){
+           verify(!['none','normal','""'].includes(getComputedStyle(b,'::after').content),'missing visible name '+b.id);
+         }
+         const more=one('.cl-oc-more'),wiki=one('#go_wiki');
+         verify(more && !wiki.offsetWidth,'links initially collapsed');
+         more.click();verify(wiki.offsetWidth>0 && more.getAttribute('aria-expanded')==='true','links expand');
+         more.click();verify(!wiki.offsetWidth,'links collapse');
          verify(help.closest('.core-status-row')&&getComputedStyle(help).position!=='fixed','floating help');
          verify(parseFloat(getComputedStyle(one('.oc .card-title')).fontSize)>=15,'heading');
          verify(parseFloat(getComputedStyle(one('#edit_overwrite .btn-text')).fontSize)>=14,'overwrite label');

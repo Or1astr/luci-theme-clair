@@ -350,6 +350,9 @@ body.cl-app:has(#view > .cl-tools-map) { --content:52rem; }
     background:var(--soft); color:var(--text); border:0; border-radius:1.48rem;
     padding:1.25rem 1.4rem; margin:0; overflow:auto; resize:vertical; white-space:pre;
 }
+#view .cl-tools-map #command-output textarea:placeholder-shown:not(:focus) {
+    height:5rem; min-height:0;
+}
 @container tools (max-width:35rem) {
     #view .cl-tools-tabs { width:100%; }
     #view .cl-tools-tabs > button { font-size:.883rem; flex:1 0 auto; padding-inline:.75rem; }
@@ -473,3 +476,4 @@ body[data-route^="admin-network-firewall"] #tabmenu {container:cl-fw-tabs / inli
 #modal_overlay .cl-zone-editor [data-tab-active=true] > :is([data-name=in],[data-name=out]) > label {font-weight:530;}
 #modal_overlay .cl-zone-editor .cbi-dropdown:not([open]) .zonebadge:has(> strong) > .ifacebadge {display:none}
 #modal_overlay .cl-zone-editor .cbi-dropdown:not([open]) .zonebadge > strong {border:none;padding-inline:0}
+#view .cl-tools-map #command-output textarea[readonly]:placeholder-shown:not(:focus) { resize:none; }

@@ -234,16 +234,41 @@
             }
             container.append(list);
             container.style.display = '';
+            // If a long single strip overflows, let touch and keyboard users
+            // jump straight to a registered tab, including offscreen siblings.
+            let chooser;
+            const links=all(':scope > li > a',list);
+            const fitTabs=()=>{
+                if (links.length<3 || !container.clientWidth) return;
+                const needed=list.scrollWidth>container.clientWidth+1 &&
+                    container.querySelectorAll(':scope > ul').length===1;
+                if (needed && !chooser) {
+                    chooser=el('select','cl-tab-picker');
+                    chooser.setAttribute('aria-label',_('Menu'));
+                    for (const [i,link] of links.entries())
+                        chooser.add(new Option(link.textContent,String(i),false,link.hasAttribute('aria-current')));
+                    chooser.addEventListener('change',()=>links[chooser.selectedIndex]?.click());
+                    list.after(chooser);
+                } else if (!needed && chooser) {
+                    chooser.remove();
+                    chooser=null;
+                }
+            };
             // The selected page can be outside the strip after rotation,
             // or when an extension adds another tab. Scroll only the strip.
             const revealCurrent = () => {
+                fitTabs();
                 const active = list.querySelector('li.active');
                 if (!active || !list.clientWidth || list.scrollWidth<=list.clientWidth) return;
                 const box=list.getBoundingClientRect(), item=active.getBoundingClientRect();
                 if(item.left<box.left+2 || item.right>box.right-2)
                     list.scrollLeft+=item.left-box.left-(box.width-item.width)/2;
             };
-            if (typeof ResizeObserver==='function') new ResizeObserver(revealCurrent).observe(list);
+            if (typeof ResizeObserver==='function') {
+                const sizes=new ResizeObserver(revealCurrent);
+                sizes.observe(list);
+                sizes.observe(container);
+            }
             else requestAnimationFrame(revealCurrent);
         }
     }
@@ -759,6 +784,13 @@
     // builder. In that case there are no usable link readings in the view.
     // Keep real rows untouched and do not infer a link speed from a name.
     function formatAPLinks(scope) {
+        for (const clients of all('.apm-card > .apm-clients-button',scope)) {
+            const details=clients.nextElementSibling;
+            if (!details?.matches('.apm-details-button')) continue;
+            const pair=el('div','cl-ap-links');
+            clients.before(pair);
+            pair.append(clients,details);
+        }
         for (const group of all('.apm-ethernet', scope)) {
             for (const node of Array.from(group.childNodes)) {
                 if (node.nodeType === Node.TEXT_NODE &&
@@ -768,6 +800,101 @@
                 }
             }
         }
+    }
+    // The plugin draws a curve through the centres of its sample buttons.
+    // Keep the full window in view while providing a larger, precise way to
+    // step through tightly spaced points. All values come from native clicks.
+    function trendSteps(content) {
+        const plot=one('.ns-trend-plot',content);
+        const chart=plot?.closest('.ns-trend-chart');
+        const reading=chart?.nextElementSibling;
+        if (!reading?.matches('.ns-trend-selection') || !one('svg.ns-trend-curves',plot)) return;
+        const samples=all(':scope > button.ns-trend-group[title]',plot);
+        let current=samples.findIndex(sample=>sample.title===reading.textContent);
+        if (current<0 || samples.length<2) return;
+        const line=el('div','cl-trend-readout');
+        const arrows=[-1,1].map(step=>{
+            const button=el('button','cl-trend-step');
+            button.type='button';
+            button.addEventListener('click',()=>{
+                const target=samples[current+step];
+                if (!target) return;
+                target.click();
+                const strip=plot.parentElement;
+                const box=strip.getBoundingClientRect(), pos=target.getBoundingClientRect();
+                if (pos.left<box.left || pos.right>box.right)
+                    strip.scrollLeft+=pos.left-box.left-(box.width-pos.width)/2;
+            });
+            return button;
+        });
+        function mark(index) {
+            samples[current].removeAttribute('aria-current');
+            current=index;
+            samples[index].setAttribute('aria-current','true');
+            arrows.forEach((button,n)=>{
+                const target=samples[index+(n?1:-1)];
+                button.disabled=!target;
+                button.setAttribute('aria-label',target?.title || (n ? _('Next') : _('Previous')));
+            });
+        }
+        plot.addEventListener('click',e=>{
+            const i=samples.indexOf(e.target.closest('button'));
+            if (i>=0) mark(i);
+        });
+        mark(current);
+        reading.before(line);
+        line.append(arrows[0],reading,arrows[1]);
+        plot.classList.add('cl-steppable');
+    }
+    function trafficControls(bar) {
+        if (one('.cl-traffic-filter',bar)) return;
+        const ids=['ns-device-search','ns-search','ns-sort','ns-order'];
+        const fields=ids.map(id=>one('#'+id,bar));
+        if (!fields.every(field=>field?.parentElement.matches('.ns-field') &&
+            field.parentElement.parentElement===bar)) return;
+        const toggle=el('button','cl-traffic-filter');
+        toggle.type='button';
+        toggle.setAttribute('aria-controls',ids.join(' '));
+        const changed=()=>fields.some(control=>control.matches('select') ?
+            control.selectedIndex>0 : control.value.trim().length>0);
+        toggle.setAttribute('aria-expanded',String(changed()));
+        const update=()=>{
+            const label=changed() ? _('Filters applied','Clair') :
+                [_('Filters','Clair'),_('Sort','Clair')].join(' · ');
+            if (toggle.textContent!==label) toggle.textContent=label;
+        };
+        for (const input of fields) input.parentElement.setAttribute('data-cl-traffic-extra','');
+        for (const input of all('.ns-field > select[id]',bar)) {
+            const label=one('label',input.parentElement);
+            if (label && !label.htmlFor) label.htmlFor=input.id;
+        }
+        toggle.addEventListener('click',()=>{
+            toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
+            update();
+        });
+        bar.addEventListener('input',update);
+        bar.addEventListener('change',update);
+        const notice=one('.ns-filter-notice',bar.parentElement);
+        if (notice) new MutationObserver(update).observe(notice,{childList:true});
+        const dashboard=one('#ns-content',bar.parentElement);
+        if (dashboard) {
+            trendSteps(dashboard);
+            new MutationObserver(()=>trendSteps(dashboard)).observe(dashboard,{childList:true});
+        }
+        update();
+        fields[0].parentElement.before(toggle);
+    }
+    function groupWeights(section) {
+        const weights=one('.ap-settings > .ap-weights',section);
+        const note=weights?.nextElementSibling;
+        if (!weights || !note?.matches('p') ||
+            all('input[type=number]',weights).length!==5) return;
+        const group=el('details','cl-weight-group');
+        group.open=weights.matches(':has(:invalid)') || !compact.matches;
+        group.append(el('summary','',_('Weight')));
+        weights.before(group);
+        group.append(weights,note);
+        group.addEventListener('invalid',()=>{ group.open=true; },true);
     }
     const watched = new WeakSet();
     function prepareContent() {
@@ -797,13 +924,22 @@
             const parts = ['system','memory','storage'].map(k => one(':scope > [data-cl-section="' + k + '"]', view));
             view.classList.toggle('cl-paired', parts.every(n => n && n.style.display !== 'none'));
         }
+        const traffic=one('#view > .ns-root > .ns-toolbar',content);
+        if (traffic) trafficControls(traffic);
+        const scoring=one('#view > .ap-root .ap-card .ap-settings',content)?.parentElement;
+        if (scoring && !watched.has(scoring)) {
+            watched.add(scoring);
+            groupWeights(scoring);
+            new MutationObserver(()=>groupWeights(scoring)).observe(scoring,{childList:true});
+        }
         const ap = one('#view > .apm-page', content);
         if (ap && !watched.has(ap)) {
             watched.add(ap);
             formatAPLinks(ap);
             new MutationObserver(records=>{
                 for (const record of records) for (const added of record.addedNodes)
-                    if (added.nodeType===Node.ELEMENT_NODE && added.querySelector('.apm-ethernet'))
+                    if (added.nodeType===Node.ELEMENT_NODE &&
+                        (added.matches('.apm-card') || added.querySelector('.apm-card,.apm-ethernet')))
                         formatAPLinks(added);
             }).observe(ap, {childList:true, subtree:true});
         }

@@ -206,11 +206,11 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
 @media (max-width:850px) {
     body.cl-app { background:var(--canvas); }
     body.cl-app::before {
-        height: 26rem; opacity:.26;
+        height: 24rem; opacity:.17;
         mask-image:linear-gradient(#000,transparent 92%);
         -webkit-mask-image:linear-gradient(#000,transparent 92%);
     }
-    [data-darkmode="true"] body.cl-app::before { opacity: .5; }
+    [data-darkmode="true"] body.cl-app::before { opacity:.29; }
     #cl-workspace { background: linear-gradient(to bottom,transparent,var(--canvas) 23rem); }
     /* WebKit can flatten backdrop filters on a moving layer. Blur the
        content once, below the actual drawer, while the document is inert. */

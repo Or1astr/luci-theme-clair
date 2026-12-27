@@ -23,11 +23,11 @@ Clair 是为 OpenWrt 路由器设计的响应式 LuCI 主题。手机和电脑�
 
 系统和插件使用各自的翻译。Clair 为侧栏搜索、列表排序等自有文字提供英文原文及简体中文、繁体中文、日语、德语、法语、西班牙语、阿拉伯语译文。其他语言同样可以选择，缺少译文的文字会回退到原文。
 
-新插件由 LuCI 菜单与权限系统发现。使用标准表单、选项卡、列表和弹窗的页面会继承通用布局。自绘图表、独立网页和 iframe 的内部样式由插件控制。详见[多语言与插件验证](docs/REVIEW-0.1.12.md)。
+新插件由 LuCI 菜单与权限系统发现。使用标准表单、选项卡、列表和弹窗的页面会继承通用布局。自绘图表、独立网页和 iframe 的内部样式由插件控制。详见[多语言与插件验证](docs/REVIEW-0.1.12.md)和[应用界面复查](docs/REVIEW-0.1.13.md)。
 
 ## 安装与启用
 
-当前版本为 **0.1.12-r1**，适用于使用 ucode 模板的 LuCI。已在 OpenWrt 25.12.5 环境验证 APK 安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
+当前版本为 **0.1.13-r1**，适用于使用 ucode 模板的 LuCI。已在 OpenWrt 25.12.5 环境验证 APK 安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
 
 先保留一个可用的备用主题，处理好 LuCI 中尚未应用的改动。使用 Python 3.9 或以上版本，在源码根目录构建并检查安装包。
 
@@ -42,16 +42,16 @@ python3 -B tools/package/check.py
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.12-r1.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.12-r1.apk
+grep '  luci-theme-clair-0.1.13-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.13-r1.apk
 ```
 
 **使用 opkg 的设备**
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.12-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.12-r1_all.ipk
+grep '  luci-theme-clair_0.1.13-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.13-r1_all.ipk
 ```
 
 安装只注册主题。在 LuCI 的系统设置中选择 Clair 并应用，或通过 SSH 运行以下命令。

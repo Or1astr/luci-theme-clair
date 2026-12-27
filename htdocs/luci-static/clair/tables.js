@@ -226,7 +226,7 @@
         const registry=owner.classList.contains('cl-registry-editor');
         const scroll=!registry && (mode==='scroll' || mode==='empty-controls' || mode==='wide');
         if (mode==='list') decorate(plan);
-        if (registry && width && width<=58*box.rem) {
+        if ((registry || plan.docker) && width && width<= (plan.docker?53:58)*box.rem) {
             const head=table.querySelector('thead > tr.cbi-section-table-titles:not(.cbi-section-table-filter)');
             if (head && !head.querySelector('input,select,button,a')) {
                 set(head,'head','sort');
@@ -270,13 +270,14 @@
                 }
             }
             for (const table of dirty) {
-                if (!root.contains(table) || table.closest(specialized) || table.parentElement.closest(candidate)) continue;
+                const docker=table.matches('[data-cl-docker-list] > table[data-cl-native-table="docker"]');
+                if (!root.contains(table) || (!docker && table.closest(specialized)) || table.parentElement.closest(candidate)) continue;
                 const owner=table.parentElement;
                 if (!plans.has(table)) {
                     owners.set(owner,(owners.get(owner)||0)+1);
                     if (owners.get(owner)===1) resize?.observe(owner);
                 }
-                plans.set(table,{owner,plan:inspect(table,emptyOnly)});
+                plans.set(table,{owner,plan:docker ? {mode:'native',docker:true} : inspect(table,emptyOnly)});
             }
             dirty.clear();
             if (!plans.size) return;
@@ -308,7 +309,7 @@
             if (removed||dirty.size) schedule();
         });
         observer.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,
-            attributeFilter:['data-sortable-row','data-sort-direction','colspan','rowspan','draggable','hidden']});
+            attributeFilter:['data-sortable-row','data-sort-direction','data-cl-native-table','colspan','rowspan','draggable','hidden']});
         if (!resize) window.addEventListener('resize',schedule,{passive:true});
         find(root);
         if (dirty.size) schedule();

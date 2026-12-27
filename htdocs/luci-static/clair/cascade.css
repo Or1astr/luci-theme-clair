@@ -1909,3 +1909,110 @@ body.cl-auth::before {
         display:grid; grid-template-columns:6.92rem minmax(0,1fr); align-items:center; column-gap:.75rem;
     }
 }
+
+/* The original links remain scrollable. Only show the picker when there
+ * are off-screen tabs. Its options use the actual menu translations. */
+#tabmenu:has(> .cl-tab-picker) {
+    /* WebKit may count the select's longest option as scrollable width.
+       Only the sibling tab list should scroll, never the surrounding page. */
+    display:flex; gap:.45rem; align-items:flex-start; overflow:clip;
+}
+#tabmenu:has(> .cl-tab-picker) > ul.tabs { flex:1 1 auto; min-width:0; }
+#tabmenu > select.cl-tab-picker {
+    flex:none; width:44px; height:44px; min-width:0; margin:.2rem 0 0; padding:0;
+    appearance:none; -webkit-appearance:none; border:0; border-radius:50%;
+    background:var(--fill) var(--select-mark) no-repeat center / 1.25rem;
+    font-size:16px; color:transparent; cursor:pointer;
+}
+#tabmenu > select.cl-tab-picker option { color:var(--text); background:var(--surface); }
+#tabmenu > select.cl-tab-picker:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
+@media (forced-colors:active) {
+    #tabmenu > select.cl-tab-picker { appearance:auto; color:ButtonText; }
+}
+
+/* Keep the AP, client and settings controls distinct from status readings. */
+#view .apm-page .apm-toolbar .apm-actions .btn {
+    border-radius:99px; min-height:44px; box-shadow:none; padding:.48rem .92rem;
+}
+#view .apm-page .apm-toolbar .apm-actions a.btn { color:var(--secondary); background:none; }
+#view .apm-page .apm-toolbar .apm-actions button.cbi-button-action:not(:disabled) {
+    background:var(--primary); color:var(--on-primary);
+}
+#view .apm-page .apm-card .cl-ap-links {
+    display:flex; align-items:stretch; gap:.55rem; margin-block-start:auto; padding-top:.8rem;
+}
+#view .apm-page .apm-card .cl-ap-links > .btn {
+    width:auto; flex:1 1 0; margin:0!important; min-width:0; min-height:44px;
+    border:0; border-radius:99px; box-shadow:none; padding:.52rem .6rem;
+    line-height:1.25; font-size:.94rem; white-space:normal; overflow-wrap:anywhere;
+}
+#view .apm-page .apm-card .cl-ap-links > .apm-clients-button:not(:disabled) { color:var(--accent); background:var(--fill); }
+#view .apm-page .apm-card .cl-ap-links > .apm-details-button { color:var(--accent); background:none; }
+@media (max-width:670px) {
+    #view .apm-page .apm-toolbar .apm-actions .btn { font-size:.91rem; }
+    #view .apm-page .apm-toolbar .apm-actions { gap:.36rem .68rem; }
+    #view .apm-page .apm-card .apm-metrics { padding:1rem 0 .92rem; }
+    #view .apm-page .apm-card .apm-label { font-size:.86rem; opacity:1; color:var(--secondary); }
+    #view .apm-page .apm-card .apm-address { font-size:.86rem; opacity:1; color:var(--secondary); }
+    #view .ns-root .ns-storage-settings > .ns-controls { display:flex; flex-wrap:wrap; gap:.68rem; align-items:center; }
+    #view .ns-root .ns-storage-settings > .ns-controls label { display:flex; align-items:center; flex:1 1 100%; justify-content:space-between; }
+    #view .ns-root .ns-storage-settings > .ns-controls button { margin:0; min-height:44px; flex:1 1 auto; }
+    #view .ns-root .ns-storage-settings > .ns-controls input { min-height:44px; font-size:1rem; }
+    #view .ns-root .ns-toolbar .ns-field label { font-size:.875rem; }
+    #view .ns-root .ns-toolbar input[type=search] { font-size:1rem; }
+}
+#view .ns-root .cl-traffic-filter { display:none; }
+@media (max-width:670px) {
+    #view .ns-root .cl-traffic-filter {
+        grid-column:1/-1; display:flex; justify-content:space-between; align-items:center;
+        gap:.7rem; text-align:start; padding:.45rem .26rem; border-radius:0;
+        color:var(--accent); font-size:.925rem; min-height:44px; border-top:1px solid var(--line);
+    }
+    .cl-traffic-filter::after {
+        content:""; width:.48rem; height:.48rem; flex:none; margin-inline-end:.32rem;
+        border:solid currentColor; border-width:0 1.65px 1.65px 0; transform:rotate(45deg);
+    }
+    .cl-traffic-filter[aria-expanded=true]::after { transform:rotate(225deg); }
+    #view .ns-root .ns-toolbar .cl-traffic-filter[aria-expanded=false] ~ .ns-field[data-cl-traffic-extra] { display:none; }
+    #view .ns-root .ns-toolbar .ns-field:has(input[type=search]) {
+        display:flex; align-items:stretch; flex-direction:column; gap:.32rem;
+    }
+    #view .ns-root .ns-trend-plot { width:max-content; min-width:100%!important; }
+    #view .ns-root button.ns-trend-group { min-width:24px!important; }
+}
+#view .ap-root .ap-settings > .cl-weight-group {
+    grid-column:1/-1; min-width:0; border-top:1px solid var(--line);
+}
+#view .ap-root .cl-weight-group > summary {
+    display:list-item; padding-block:.78rem; min-height:44px; color:var(--accent); font-weight:540;
+}
+#view .ap-root .cl-weight-group .ap-weights { border:0; padding-block-start:.3rem; }
+#view .ap-root .cl-weight-group > p {
+    margin:.8rem 0 0; font-size:.86rem; line-height:1.5; color:var(--secondary);
+}
+.cl-trend-readout { display:contents; }
+.cl-trend-step { display:none; }
+@media (max-width:670px) {
+    #view .ns-root .ns-trend-plot.cl-steppable:not(:has(button:nth-of-type(33))) { width:100%; }
+    #view .ns-root .ns-trend-plot.cl-steppable:not(:has(button:nth-of-type(33))) button.ns-trend-group {
+        min-width:0!important;
+    }
+    #view .ns-root .ns-trend-group[aria-current] .ns-trend-hit { opacity:.5; }
+    #view .ns-root .cl-trend-readout {
+        display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center;
+        border-radius:1.12rem; background:var(--field); margin-block:.85rem;
+    }
+    #view .ns-root .cl-trend-readout .ns-trend-selection {
+        background:none; padding:.65rem 0; margin:0; font-size:.84rem; line-height:1.52; text-align:center;
+    }
+    .cl-trend-step {
+        display:grid; place-items:center; width:44px; height:44px; border-radius:100%; color:var(--accent);
+    }
+    .cl-trend-step::before {
+        content:""; border:solid currentColor; border-width:0 1.8px 1.8px 0;
+        width:.55rem; height:.55rem; transform:rotate(135deg);
+    }
+    .cl-trend-step:last-child::before, [dir=rtl] .cl-trend-step:first-child::before { transform:rotate(-45deg); }
+    [dir=rtl] .cl-trend-step:last-child::before { transform:rotate(135deg); }
+    .cl-trend-step:disabled { opacity:.36; color:var(--secondary); }
+}

@@ -147,6 +147,23 @@ async function test(browser,engine) {
                         return bad;
                     },{name,kind});
                     if(problems.length)errors.push(w+' '+JSON.stringify(problems.slice(0,5)));
+                    if (kind && w<=393) {
+                        const group=p.locator('#cbi-json-'+kind);
+                        const picker=group.locator('select.cl-table-order');
+                        await picker.waitFor({timeout:1800});
+                        const key=await picker.evaluate(s=>s.options[1].value);
+                        await picker.selectOption(key);
+                        await group.locator('th[data-sort-direction]').first().waitFor({state:'attached'});
+                        if (kind==='container') {
+                            const toggle=group.locator('.cl-docker-more').first();
+                            assert.equal(await group.locator('button.kill:visible,button.remove:visible').count(),0);
+                            await toggle.click();
+                            assert.equal(await group.locator('button.kill:visible,button.remove:visible').count(),3);
+                            assert(await group.locator('button.export').first().isVisible());
+                            await toggle.press('Escape');
+                            assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+                        }
+                    }
                 }
                 if(!capture&&kind){
                     const header=p.locator('#cbi-json-'+kind+' th[data-sortable-row]').first();

@@ -345,6 +345,7 @@
             const label=labels.get(option.label);
             if (label && option.label!==label) option.label=label;
         }
+        if (!adguard) pageHeadings(map.parentElement);
     }
 
     function pageHeadings(view) {
@@ -375,6 +376,32 @@
         if (!button || !name) return;
         button.dataset.clOp=name;
         if (!button.hasAttribute('aria-label')) button.setAttribute('aria-label',name);
+    }
+    // Only the known DockerMan container toolbar gets a disclosure. Native
+    // buttons retain their parent, listeners, enabled state and confirmations.
+    const expandedContainers=new Set();
+    function containerActions(cell) {
+        const bar=one(cell,':scope > div');
+        if (!bar || one(bar,'.cl-docker-more')) return;
+        const buttons=all(bar,':scope > button[title]');
+        if (buttons.length<5 || !buttons[0].matches('.view') || !buttons[1].matches('.edit')) return;
+        const more=document.createElement('button');
+        more.type='button';
+        more.className='cl-docker-more';
+        const id=one(cell.parentElement,'td[data-name=cid] a[href*="container/"]')?.getAttribute('href');
+        const expand=open=>{
+            more.setAttribute('aria-expanded',String(open));
+            more.textContent=open ? _('Hide') : _('More…');
+            if (id) open ? expandedContainers.add(id) : expandedContainers.delete(id);
+        };
+        expand(expandedContainers.has(id));
+        more.addEventListener('click',()=>expand(more.getAttribute('aria-expanded')!=='true'));
+        bar.addEventListener('keydown',event=>{
+            if (event.key!=='Escape' || more.getAttribute('aria-expanded')!=='true') return;
+            expand(false);
+            more.focus({preventScroll:true});
+        });
+        buttons[2].before(more);
     }
     function dockerRows(section,type) {
         const table=one(section,':scope > table');
@@ -424,6 +451,7 @@
                 if (button.matches('.remove:not(.important)')) label=_('Remove');
                 dockerButton(button,label);
             }
+            if (type==='container') containerActions(actions);
             for (const cell of Array.from(row.cells).slice(0,-1)) {
                 const output=one(cell,'output');
                 if (cell.dataset.name==='RepoTags') cell.dataset.title=nameOfTag;

@@ -115,8 +115,8 @@
         // darkest details to a single tone. Keep chroma from the source.
         for(let i=0;i<src.length;i+=4) {
             const luma=Math.sqrt(.213*src[i]**2+.715*src[i+1]**2+.072*src[i+2]**2);
-            const a=dark ? (side ? .51 : .17)+(side ? .25 : .49)*luma/255
-                         : (side ? .83 : .63)*(1-luma/395);
+            const a=dark ? (side ? .63 : .17)+(side ? .16 : .49)*luma/255
+                         : (side ? .87 : .63)*(1-luma/(side?530:395));
             for(let k=0;k<3;k++) src[i+k]=src[i+k]*(1-a)+tint[k]*a;
             src[i+3]=255;
         }
