@@ -19,7 +19,7 @@ async function run(engine) {
     p.on('pageerror', error => errors.push(error.message));
     let dumps = 0, tx = 100, rx = 500, reply = () => totals(tx,rx);
     const isWAN = q => q.params?.[1] === 'network.device' && q.params[2] === 'status' &&
-        ['pppoe-wan','wan-a','wan-b'].includes(q.params[3]?.name);
+        ['eth0','wan-a','wan-b'].includes(q.params[3]?.name);
     await p.addInitScript(() => {
         window.rateTime = 1000000;
         Object.defineProperty(performance,'now',{value:()=>window.rateTime});
@@ -31,8 +31,19 @@ async function run(engine) {
         const batch=[].concat(req.postDataJSON());
         if(batch.some(q=>q.params?.[2]==='getRealtimeStats'))errors.push('Unexpected history query');
         dumps+=batch.filter(q=>q.params?.[1]==='network.interface'&&q.params[2]==='dump').length;
-        if(!batch.some(isWAN))return route.continue();
+        if (batch.some(q=>q.params?.[1]==='network.device' && q.params[3]?.name==='pppoe-wan'))
+            errors.push('The upper PPP counter was read');
+        // The native 29_ports module queries all ports together for PoE.
+        const ports=batch.some(q=>q.params?.[3]?.name==='eth1');
+        const list=batch.find(q=>q.params?.[2]==='getNetworkDevices');
+        if (!list && (ports || !batch.some(isWAN)))return route.continue();
         const response=await route.fetch(),json=await response.json();
+        if (list) {
+            const devices=[].concat(json).find(row=>row.id===list.id).result[1];
+            Object.assign(devices.eth0.stats,{tx_bytes:tx,rx_bytes:rx});
+            Object.assign(devices['pppoe-wan'].stats,{tx_bytes:1234567890,rx_bytes:2222222222});
+        }
+        if (ports) return route.fulfill({response,json});
         for (const q of batch.filter(isWAN)) {
             const name=q.params[3].name;
             calls.push(name);
@@ -49,7 +60,7 @@ async function run(engine) {
     };
     try {
         await p.goto(status+'overview?field=1');
-        await p.waitForSelector('#view > .cl-rates:first-child[title*="pppoe-wan"]');
+        await p.waitForSelector('#view > .cl-rates:first-child[title*="eth0"]');
         await p.evaluate(()=>{
             clearInterval(L.Poll.timer);
             const tasks=L.Poll.queue.filter(e=>e.fn.name==='pollWAN');
@@ -59,7 +70,8 @@ async function run(engine) {
         const initialDumps=dumps;
         await unavailable();
         assert.deepEqual(await amounts(),['100 B','500 B'],'totals are available immediately');
-        assert.deepEqual(calls,['pppoe-wan'],'shared IPv4/IPv6 device');
+        assert.deepEqual(calls,['eth0'],'shared IPv4/IPv6 physical device');
+        assert.equal(await p.locator('.cl-rate-source').textContent(),'eth0');
         assert.deepEqual(await p.locator('.cl-rate-label').allTextContents(),['上传','下载']);
         assert.deepEqual(await p.locator('.cl-rate-total span').allTextContents(),['累计','累计']);
         assert.equal(await p.locator('.cl-rates [style]').count(),0);
@@ -103,25 +115,49 @@ async function run(engine) {
         // Keep both directions unavailable if even one egress is missing.
         await p.evaluate(async()=>{
             const net=await L.require('network');
-            const original=[net.getWANNetworks,net.getWAN6Networks];
-            window.restoreWAN=()=>{[net.getWANNetworks,net.getWAN6Networks]=original};
+            const original=[net.getWANNetworks,net.getWAN6Networks,net.getNetworks];
+            window.restoreWAN=()=>{[net.getWANNetworks,net.getWAN6Networks,net.getNetworks]=original};
             const iface=(name,up=true)=>({isUp:()=>up,getL3Device:()=>name?{getName:()=>name}:null});
             window.setWans=(v4,v6)=>{
                 net.getWANNetworks=async()=>[...v4.map(n=>iface(n)),iface('down',false)];
                 net.getWAN6Networks=async()=>v6.map(n=>iface(n));
             };
-            window.setWans(['wan-a'],['wan-b','wan-a']);
+            // The WAN must not depend on a route being IPv4, a device
+            // being called eth0, or the address families arriving in order.
+            const port={getName:()=>'wan-a',getType:()=>'switch',getParent:()=>{throw Error('CPU parent')}};
+            const tunnel={getName:()=>'pppoe-dial',getType:()=>'tunnel'};
+            const vlan={getName:()=>'wan-a.35',getType:()=>'vlan',getParent:()=>port};
+            const owner={isUp:()=>true,getL3Device:()=>tunnel,getL2Device:()=>vlan};
+            const child={...owner,getL2Device:()=>tunnel};
+            net.getWANNetworks=async()=>[];
+            net.getWAN6Networks=async()=>[child];
+            net.getNetworks=async()=>[child,owner,iface('wan-b')];
+            window.reverseWAN=()=>{
+                net.getWANNetworks=async()=>[child];
+                net.getWAN6Networks=async()=>[owner];
+            };
         });
+        reply=()=>totals(1024,1024**2);
+        await sample();await unavailable();
+        assert.equal(await p.locator('.cl-rate-source').textContent(),'wan-a');
+        assert.deepEqual(await amounts(),['1024 B','1024.0 KiB']);
+        await p.evaluate(()=>reverseWAN());
+        reply=()=>totals(2048,2*1024**2);
+        await sample();
+        assert.deepEqual(await amounts(),['2.0 KiB','2.0 MiB']);
+        assert.deepEqual(calls.slice(-2),['wan-a','wan-a']);
+        assert.deepEqual(await values(),['512 B/s','512 KiB/s']);
+        await p.evaluate(()=>setWans(['wan-a'],['wan-b','wan-a']));
         let a=8000,b=6000;
         reply=name=>name==='wan-a'?totals(a,500):totals(b,800);
         await sample();await unavailable();
-        assert.deepEqual(await amounts(),['13.67 KiB','1.27 KiB'],'one total per distinct L3 device');
+        assert.deepEqual(await amounts(),['13.7 KiB','1.3 KiB'],'one total per distinct L3 device');
         a+=2000;b+=4000;
         await sample();
         assert.deepEqual(calls.slice(-2),['wan-a','wan-b']);
         assert.deepEqual(await values(),['2.93 KiB/s','0 B/s']);
         a=1;b+=99999;await sample();await unavailable();
-        assert.deepEqual(await amounts(),['107.42 KiB','1.27 KiB'],'reset one device only');
+        assert.deepEqual(await amounts(),['107.4 KiB','1.3 KiB'],'reset one device only');
         reply=name=>name==='wan-b'?[4]:totals(123,456);
         await sample();await unavailable();
         assert.deepEqual(await amounts(),['—','—'],'never display partial totals');

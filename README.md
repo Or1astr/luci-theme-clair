@@ -12,8 +12,8 @@ Clair 是为 OpenWrt 路由器设计的响应式 LuCI 主题。手机和电脑�
 
 ## 功能
 
-- 概览先显示外网带宽。上传、下载分两行，每行显示实时速率和当前出口累计流量。曲线可见时每 2 秒更新一次，保留最近 30 秒的趋势。端口位于系统、内存和存储之后，沿用 LuCI 的刷新间隔。
-- 内存条按占用构成分段。存储共用一条容量轴，点按卷名即可切换，其他卷的用量仍然可见。详见[概览与容量显示](docs/REVIEW-0.1.18.md)。
+- 概览的外网带宽标出实际计数端口。PPPoE 使用底层网口的累计收发量和实时速率，双栈共用的端口只计一次。图表可见时每 2 秒采样，显示最近 30 秒的趋势。
+- 内存在一条容量轴上标出已用量、缓存和缓冲区。存储按独立空间分别展示，点设备名可查看合并的挂载路径。网络区把同一上游的 IPv4 和 IPv6 并排展示，窄屏改为上下排列。详见[物理 WAN、存储与网络](docs/REVIEW-0.1.19.md)。
 - 如果系统在「架构」下提供可识别的主频读数，点「采样时主频」可测量约 3 秒的 CPU 使用率。硬件和现有权限允许时还会显示封装功耗和深度空闲占比。详见[概览采样与性能复查](docs/REVIEW-0.1.17.md)。
 - 从侧栏搜索菜单，使用手机时可展开设备详情和配置表单。重载同一页面时，等内容就绪后恢复阅读位置。
 - 针对防火墙、统计、Tailscale、OpenClash 和 BetterDPI 等页面调整布局。插件独立安装，内嵌的第三方管理界面保留自身样式。
@@ -31,7 +31,7 @@ Clair 是为 OpenWrt 路由器设计的响应式 LuCI 主题。手机和电脑�
 
 ## 安装与启用
 
-当前版本为 **0.1.18-r1**，适用于使用 ucode 模板的 LuCI。已在 OpenWrt 25.12.5 环境验证 APK 安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
+当前版本为 **0.1.19-r1**，适用于使用 ucode 模板的 LuCI。已在 OpenWrt 25.12.5 环境验证 APK 安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
 
 先保留一个可用的备用主题，处理好 LuCI 中尚未应用的改动。使用 Python 3.9 或以上版本，在源码根目录构建并检查安装包。
 
@@ -46,16 +46,16 @@ python3 -B tools/package/check.py
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.18-r1.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.18-r1.apk
+grep '  luci-theme-clair-0.1.19-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.19-r1.apk
 ```
 
 **使用 opkg 的设备**
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.18-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.18-r1_all.ipk
+grep '  luci-theme-clair_0.1.19-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.19-r1_all.ipk
 ```
 
 安装只注册主题。在 LuCI 的系统设置中选择 Clair 并应用，或通过 SSH 运行以下命令。

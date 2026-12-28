@@ -22,6 +22,10 @@
     display:flex; width:100%; min-height:44px; align-items:center; justify-content:space-between; gap:1rem;
     font:inherit; color:inherit; line-height:1.35; letter-spacing:inherit; text-align:start; border-radius:.86rem;
 }
+.cl-rate-toggle .cl-rate-source {
+    margin-inline-end:auto; font-size:.86rem; color:var(--cl-section-ink); font-weight:460;
+    letter-spacing:normal; overflow-wrap:anywhere;
+}
 .cl-rate-toggle::after {
     content:""; width:.51rem; height:.51rem; margin-inline-end:.45rem; flex:none;
     border:solid var(--secondary); border-width:0 2px 2px 0; transform:rotate(45deg) translate(-1px,-1px);

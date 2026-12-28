@@ -6,21 +6,22 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname,'..');
-const work = path.join(root,'.work/v0118'), out = path.join(work,'matrix');
+const work = path.join(root,'.work/v0119'), out = path.join(work,'matrix');
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(root,'.work/browsers');
 const pw = require('playwright');
 const origin = 'http://127.0.0.1:8743';
 const bank = '#view > [data-cl-section="port-status"]';
 const before = process.argv.includes('--before');
-const wan = before ? bank+' > .cl-rates' : '#view > section.cl-rates:first-child';
+const wan = '#view > section.cl-rates:first-child';
+const source = before ? 'pppoe-wan' : 'eth0';
 const capture = before || process.argv.includes('--capture');
 if (capture) fs.mkdirSync(out,{recursive:true});
 const unknown = '/luci-static/resources/icons/port_vendor.svg';
-const MiB = 1024 ** 2;
-const rate = {tx:1336934,rx:12058624};
+const MiB = 1024 ** 2, GiB=1024*MiB;
+const rates = {eth0:{tx:1336934,rx:5*MiB},'pppoe-wan':{tx:3*MiB,rx:1.75*MiB}};
 
-// The lab normally injects the working tree's LMO. A frozen 0.1.17 view
-// also needs its matching labels, including the retired WAN title.
+// The lab normally injects the working tree's LMO. Use the matching
+// translations for the frozen 0.1.18 build.
 function frozenCatalog() {
     const data=fs.readFileSync(path.join(work,'base/root/usr/lib/lua/luci/i18n/clair.zh-cn.lmo'));
     const end=data.length-4, labels={};
@@ -59,20 +60,23 @@ function fixture(count,samples) {
         pse.eth3 = {'c33-power-status':'delivering','c33-actual-power':3400};
     }
     if (count===8) {
+        pse.eth0 = {'c33-power-status':'delivering','c33-actual-power':4700};
         pse.eth4 = {'c33-power-status':'searching'};
         pse.eth5 = {'c33-power-status':'disabled'};
         devices.eth6.link = {carrier:true}; // link with no negotiated rate available
     }
     const members = ports.slice(1).map(port=>port.device);
     const board = {network:{lan:{ports:members},wan:{device:'eth0'}}};
-    // The bridge ports and the shared IPv4/IPv6 PPPoE device have different
-    // counters. Advance the latter in real time, including during slow polls.
+    // Both native status and WAN sampling read eth0. Time advances its
+    // counters, never the number of RPCs. Give the tunnel a different slope
+    // and totals so that even a partial mix of the two layers is detectable.
     const start = performance.now();
-    function bytes(seconds) {
-        return {tx_bytes:572*MiB + Math.round(seconds*rate.tx),
-                rx_bytes:3892*MiB + Math.round(seconds*rate.rx)};
+    function counters(name) {
+        const seconds=(performance.now()-start)/1000;
+        const tx=name==='eth0'?37.88*GiB:572*MiB, rx=name==='eth0'?62.97*GiB:3892*MiB;
+        return {tx_bytes:Math.round(tx+seconds*rates[name].tx),
+                rx_bytes:Math.round(rx+seconds*rates[name].rx)};
     }
-    const counters = () => bytes((performance.now()-start)/1000);
     return (q,reply)=>{
         const [,obj,method,args] = q.params || [];
         const data = reply.result?.[1];
@@ -88,16 +92,18 @@ function fixture(count,samples) {
             for (const name of Object.keys(data)) if (/^eth\d+$/.test(name)) delete data[name];
             Object.assign(data,devices);
             data['br-lan'].ports=members;
-            Object.assign(data['pppoe-wan'].stats,counters());
+            for(const name of ['eth0','pppoe-wan']) Object.assign(data[name].stats,counters(name));
             break;
-        case 'network.device.status':
-            if (args.name==='pppoe-wan') {
-                const statistics=counters();
-                samples.push(statistics);
-                reply.result=[0,{present:true,up:true,carrier:true,statistics}];
+        case 'network.device.status': {
+            const {name}=args;
+            const statistics=rates[name]?counters(name):devices[name]?.stats;
+            samples.push({name,statistics});
+            if (name==='pppoe-wan'||devices[name]) {
+                reply.result=[0,{present:true,up:true,carrier:devices[name]?.link.carrier??true,
+                    statistics,pse:pse[name]}];
             }
-            if (devices[args.name]) reply.result=[0,{...devices[args.name],pse:pse[args.name]}];
             break;
+        }
         case 'uci.get':
             if(args.config==='network') data.values.cfg001.ports=members;
             break;
@@ -108,14 +114,17 @@ function fixture(count,samples) {
 async function routeFixture(page,count,errors) {
     const samples=[],apply=fixture(count,samples);
     // Observe the first painted totals without delaying a subsequent RPC.
-    if (!before) await page.addInitScript(()=>{
+    await page.addInitScript(()=>{
         const observer=new MutationObserver(()=>{
             const panel=document.querySelector('#view > section.cl-rates');
             if (!panel) return;
             const totals=['tx','rx'].map(d=>panel.querySelector(
                 '[data-direction="'+d+'"].cl-rate .cl-rate-total bdi')?.textContent);
             if (!totals.every(t=>t && /\d/.test(t))) return;
+            const eth0=[...document.querySelectorAll('.cl-port-list .ifacebox')].find(row=>
+                row.querySelector('.ifacebox-head')?.textContent.trim()==='eth0');
             window.firstBandwidth={totals,lines:panel.querySelectorAll('.cl-rate-line[d]').length,
+                physical:['tx','rx'].map(d=>eth0?.querySelector('.cl-total[data-direction='+d+']')?.lastChild.data),
                 values:[...panel.querySelectorAll('.cl-rate-value b')].map(el=>el.textContent)};
             observer.disconnect();
         });
@@ -149,8 +158,14 @@ async function routeFixture(page,count,errors) {
     return samples;
 }
 
-function verifyTotals(texts,sample) {
-    assert(sample,'Missing named L3 sample');
+async function verifyTotals(page,texts,sample) {
+    assert(sample,'Missing WAN sample');
+    if (!before) {
+        const native=await page.evaluate(bytes=>[bytes.tx_bytes,bytes.rx_bytes].map(
+            n=>String.format('%1024.1mB',n)),sample);
+        assert.deepEqual(texts,native,'WAN totals must use the native one-decimal port format');
+        return;
+    }
     for (const [i,dir] of ['tx','rx'].entries()) {
         const value=/^(\d+(?:\.\d{1,2})?)\s*(B|[KMGTP]iB)$/.exec(texts[i]?.trim());
         assert(value,'Invalid '+dir+' total '+texts[i]);
@@ -165,14 +180,15 @@ async function foldPorts(page) {
     // polling. Activate it without scrolling the WAN out of the viewport.
     const toggle=page.locator(bank+' .cbi-title [data-clickable]');
     const chart=page.locator(wan);
-    const previous=await chart.locator('.cl-rate-total bdi').allTextContents();
+    const previous=await chart.locator('.cl-rate-line').evaluateAll(lines=>lines.map(n=>n.getAttribute('d')));
     await toggle.evaluate(el=>el.click());
     await page.locator(bank+' .cl-port-list').waitFor({state:'hidden'});
     assert(await chart.isVisible());
     await page.waitForFunction(old=>{
-        const totals=[...document.querySelectorAll('#view > .cl-rates .cl-rate-total bdi')];
-        return totals.length===2 && totals.every((n,i)=>n.textContent!==old[i]) &&
-            document.querySelectorAll('#view > .cl-rates .cl-rate-line[d]').length===2;
+        // Tens of GiB rounded to 0.1 GiB need not change every two seconds.
+        const lines=[...document.querySelectorAll('#view > .cl-rates .cl-rate-line[d]')];
+        return lines.length===2 && lines.every((n,i)=>n.getAttribute('d')!==old[i]) &&
+            document.querySelectorAll('#view > .cl-rates .cl-rate-value small:not(:empty)').length===2;
     },previous);
     await toggle.evaluate(el=>el.click());
     await page.locator(bank+' .cl-port-list').waitFor({timeout:10000});
@@ -200,7 +216,7 @@ async function nativeRows(page) {
 }
 
 async function inspect(page,expected,key) {
-    const issues=await page.locator(bank).evaluate((section,{expected,before,wan,rate,MiB})=>{
+    const issues=await page.locator(bank).evaluate((section,{expected,before,wan,source,rate,MiB})=>{
         const bad=[],q=(host,s)=>host.querySelector(s),all=(host,s)=>[...host.querySelectorAll(s)];
         const rect=el=>el.getBoundingClientRect();
         const compact=s=>s.replace(/[\s⚡\ufe0e\ufe0f]/g,'');
@@ -222,20 +238,29 @@ async function inspect(page,expected,key) {
         const plots=all(panel,'.cl-rate-plot'),lines=all(panel,'.cl-rate-line[d]');
         check([1,2].includes(plots.length) && lines.length===2 && lines.every(n=>n.getTotalLength()>0),'WAN charts');
         for (const plot of plots) inside(plot,panel,'WAN plot');
-        if (before) check(q(panel,'.cl-rate-title')?.textContent==='WAN 实时速率','legacy WAN title');
+        check(panel.title==='WAN · '+source,'WAN device '+panel.title);
+        const title=q(panel,'.cl-rate-title > .cl-rate-toggle');
+        check(title?.textContent.includes(_('WAN bandwidth','Clair')),'WAN title');
         if (!before) {
-            const system=['system','memory','storage'].map(key=>q(document,'#view > [data-cl-section="'+key+'"]'));
-            check(!section.contains(panel) && system.every(n=>n && rect(n).top>=rect(panel).bottom-1 &&
-                rect(n).bottom<=rect(section).top+1 && (n.compareDocumentPosition(section)&Node.DOCUMENT_POSITION_FOLLOWING)),
-                'WAN must precede system, memory and storage; ports must follow them');
-            check(q(panel,'.cl-rate-title')?.textContent===_('WAN bandwidth','Clair'),'WAN title');
+            const device=q(title,'bdi.cl-rate-source');
+            check(device?.textContent.trim()===source,'WAN source');
+            inside(device,title,'WAN source');
+            const port=expected.find(row=>row.name===source);
             for (const dir of ['tx','rx']) {
-                const card=q(panel,'.cl-rate[data-direction='+dir+']');
-                if (!card) { bad.push('missing '+dir);continue; }
-                check(q(card,'.cl-rate-label')?.textContent===(dir==='tx'?_('Upload'):_('Download')),dir+' label');
-                check(q(card,'.cl-rate-total')?.textContent.includes(_('Total','Clair')),dir+' cumulative label');
-                for (const s of ['.cl-rate-value','.cl-rate-total bdi']) inside(q(card,s),panel,dir+' '+s);
+                const sum=q(panel,'.cl-rate[data-direction='+dir+'] .cl-rate-total bdi');
+                check(sum?.textContent===port?.[dir],dir+' WAN/physical totals differ');
             }
+        }
+        const system=['system','memory','storage'].map(key=>q(document,'#view > [data-cl-section="'+key+'"]'));
+        check(!section.contains(panel) && system.every(n=>n && rect(n).top>=rect(panel).bottom-1 &&
+            rect(n).bottom<=rect(section).top+1 && (n.compareDocumentPosition(section)&Node.DOCUMENT_POSITION_FOLLOWING)),
+            'WAN must precede system, memory and storage; ports must follow them');
+        for (const dir of ['tx','rx']) {
+            const card=q(panel,'.cl-rate[data-direction='+dir+']');
+            if (!card) { bad.push('missing '+dir);continue; }
+            check(q(card,'.cl-rate-label')?.textContent===(dir==='tx'?_('Upload'):_('Download')),dir+' label');
+            check(q(card,'.cl-rate-total')?.textContent.includes(_('Total','Clair')),dir+' cumulative label');
+            for (const s of ['.cl-rate-value','.cl-rate-total bdi']) inside(q(card,s),panel,dir+' '+s);
         }
         const [sent,received]=values.map(el=>Number(q(el,'b')?.textContent));
         // Browser request midpoints and the fixture clock can differ by a
@@ -315,7 +340,7 @@ async function inspect(page,expected,key) {
             check(align.some(edge=>boxes.every(r=>Math.abs(edge(r)-edge(boxes[0]))<2)),dir+' column drifts');
         }
         return bad;
-    },{expected,before,wan,rate,MiB});
+    },{expected,before,wan,source,rate:rates[source],MiB});
     assert.deepEqual(issues,[],key+' '+JSON.stringify(issues));
 }
 
@@ -370,23 +395,29 @@ async function run(engine) {
                         document.querySelectorAll('.cl-rate-value small:not(:empty)').length===2;
                 },null,{timeout:10000});
                 assert.equal(await p.evaluate(()=>L.env.sessionid),'offline');
-                if (!before) {
-                    const first=await p.evaluate(()=>window.firstBandwidth);
-                    assert(first,'The first sample must show both cumulative values');
-                    verifyTotals(first.totals,samples[0]);
-                    assert.deepEqual(first.values,['—','—'],'speed before a second sample');
-                    assert.equal(first.lines,0,'history was prefilled');
-                    if (count===4) await foldPorts(p);
+                const first=await p.evaluate(()=>window.firstBandwidth);
+                assert(first,'The first sample must show both cumulative values');
+                if (before) await verifyTotals(p,first.totals,samples.find(s=>s.name===source)?.statistics);
+                else {
+                    assert.deepEqual(first.totals,first.physical,'first WAN totals differ from eth0');
+                    assert(!samples.some(s=>s.name==='pppoe-wan'),'upper tunnel queried alongside the physical port');
                 }
+                assert.deepEqual(first.values,['—','—'],'speed before a second sample');
+                assert.equal(first.lines,0,'history was prefilled');
+                if (count===4) await foldPorts(p);
                 await p.evaluate(()=>{clearInterval(L.Poll.timer);scrollTo(0,0);});
+                await p.waitForFunction(()=>L.Poll.queue.every(t=>t.r));
                 const expected=await nativeRows(p);
                 assert.equal(expected.length,count);
-                if (!before) {
-                    assert(samples.length>=2);
-                    const totals=await p.locator(wan).evaluate(panel=>['tx','rx'].map(dir=>
-                        panel.querySelector('.cl-rate[data-direction='+dir+'] .cl-rate-total bdi')?.textContent));
-                    verifyTotals(totals,samples.at(-1));
-                }
+                // 29_ports asks for status(eth0) too, even on single-port
+                // boards. Isolate one real WAN callback after its PSE reads.
+                await p.waitForTimeout(600);
+                const checkpoint=samples.length;
+                await p.evaluate(()=>L.Poll.queue.find(t=>t.fn.name==='pollWAN').fn());
+                assert.deepEqual(samples.slice(checkpoint).map(s=>s.name),[source],'one shared dual-stack WAN');
+                const totals=await p.locator(wan).evaluate(panel=>['tx','rx'].map(dir=>
+                    panel.querySelector('.cl-rate[data-direction='+dir+'] .cl-rate-total bdi')?.textContent));
+                await verifyTotals(p,totals,samples.at(-1).statistics);
                 for(const w of [width,mobile?320:768]) {
                     await p.setViewportSize({width:w,height:mobile?900:960});
                     for (const mode of ['light','dark']) {

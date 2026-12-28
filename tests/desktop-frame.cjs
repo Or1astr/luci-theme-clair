@@ -28,14 +28,18 @@ async function run(engine) {
       if(req.method()==='POST' && url.pathname.startsWith('/ubus')) {
          const calls=[].concat(req.postDataJSON());
          if(calls.some(q=>q.params?.[2]==='getRealtimeStats')) errors.push('Unexpected luci-bwc request');
-         const wan=calls.filter(({params:a})=>a?.[1]==='network.device' && a[2]==='status' && a[3]?.name==='pppoe-wan');
-         if(wan.length){
+         const reads=calls.filter(({params:a})=>a?.[2]==='getNetworkDevices' ||
+            (a?.[1]==='network.device' && a[2]==='status' && a[3]?.name==='eth0'));
+         if(reads.length){
             const res=await r.fetch({maxRedirects:0}),data=await res.json();
             const seconds=(performance.now()-start)/1000;
-            const statistics={tx_bytes:572*1024**2+Math.round(1336934*seconds),
-                              rx_bytes:3892*1024**2+Math.round(12058624*seconds)};
-            for(const {id} of wan)
-               [].concat(data).find(d=>d.id===id).result=[0,{present:true,up:true,carrier:true,statistics}];
+            const bytes={tx_bytes:Math.round(37.88*1024**3+1336934*seconds),
+                         rx_bytes:Math.round(62.97*1024**3+5242880*seconds)};
+            for(const {id,params} of reads){
+               const reply=[].concat(data).find(d=>d.id===id).result[1];
+               // Leave the native status metadata (including PSE) intact.
+               Object.assign(params[2]==='getNetworkDevices'?reply.eth0.stats:reply.statistics,bytes);
+            }
             return r.fulfill({response:res,json:data});
          }
       }
@@ -54,7 +58,7 @@ async function run(engine) {
    };
    const diff=(x,y)=>x.reduce((sum,c,i)=>sum+Math.abs(c-y[i]),0)/x.length;
    const waitForRates=async()=>{
-      await p.locator('.cl-rate-plot').waitFor();
+      await p.locator('.cl-rate-plot').first().waitFor();
       // The first two samples produce horizontal paths with no bounding
       // box height. Verify the painted chart and both lengths instead.
       await p.waitForFunction(()=>{
@@ -62,6 +66,8 @@ async function run(engine) {
          return lines.length===2 && lines.every(line=>line.getTotalLength()>0) &&
             document.querySelectorAll('.cl-rate-value small:not(:empty)').length===2;
       });
+      assert.equal(await p.locator('.cl-rate-toggle > .cl-rate-source').textContent(),'eth0');
+      assert.equal(await p.locator('.cl-rates').getAttribute('title'),'WAN · eth0');
    };
    const url=origin+'/cgi-bin/luci/admin/status/overview?field=1';
    await p.goto(url,{waitUntil:'domcontentloaded'});
@@ -88,7 +94,7 @@ async function run(engine) {
          const issues=await p.evaluate(()=>{
             const bad=[];
             const box=n=>n.getBoundingClientRect();
-            for(const n of document.querySelectorAll('.cl-rate,.cl-total,.cl-device-table .td:last-child,.cl-speed,.cl-rate-value')) {
+            for(const n of document.querySelectorAll('.cl-rate,.cl-rate-source,.cl-rate-total bdi,.cl-total,.cl-device-table .td:last-child,.cl-speed,.cl-rate-value')) {
                if(n.scrollWidth>n.clientWidth+2&&n.clientWidth>0) bad.push(['text',n.className,n.innerText]);
             }
             if (document.documentElement.scrollWidth>innerWidth+1)bad.push('overflow');

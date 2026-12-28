@@ -60,6 +60,7 @@ let example=0;
 const series=[['1.0','GiB'],['1023.9','MiB'],['57.6','KiB'],['0','B']];
 function displaySample(){
  for(const [i,cell] of [...document.querySelectorAll('#view .cl-total')].entries()){
+  if(wanPort.contains(cell))continue;
   const [v,u]=series[(i+example)%series.length];
   cell.lastChild.data=v+' '+u;
  }
@@ -69,6 +70,7 @@ const grid=document.querySelector('#view .cl-port-list');
 // the independent WAN section continues to receive its own samples.
 const ports=grid.closest('[data-cl-section="port-status"]');
 const listBody=grid.parentElement;
+let refreshWAN;
 const fold=document.createElement('button');
 fold.type='button';
 fold.dataset.clickable='true';
@@ -80,10 +82,16 @@ function foldPorts(hidden){
  fold.setAttribute('aria-expanded',String(!hidden));
  fold.setAttribute('aria-label',hidden?'展开端口状态':'收起端口状态');
 }
-fold.onclick=()=>foldPorts(!listBody.hidden);
+fold.onclick=()=>{
+ foldPorts(!listBody.hidden);
+ // Unlike LuCI, the standalone demo has no native grid redraw on reopen.
+ // Ask the production sampler to reconcile the newly visible port.
+ if(!listBody.hidden)refreshWAN?.();
+};
 ports.querySelector('.cbi-title h3').append(fold);
 foldPorts(false);
 const devices=Array.from(grid.querySelectorAll('.ifacebox'));
+const wanPort=devices.find(row=>row.querySelector('.ifacebox-head').textContent.trim()==='eth0');
 const extras=[['10 GbE','127.5 GiB','238.5 GiB'],['1 GbE','3.8 GiB','812.3 MiB'],
               ['100 M','12.3 MiB','21.6 MiB'],['未连接','0 B','0 B']];
 for (const [speed,tx,rx] of extras) {
@@ -116,18 +124,24 @@ cable.onclick=()=>{
 // Test-only LuCI interface. Supply cumulative sample counters to the same
 // renderer as the package without network access or stored router data.
 const _=s=>({Upload:'上传',Download:'下载','WAN bandwidth':'外网带宽',Total:'累计'})[s]||s;
-const wan={isUp:()=>true,getL3Device:()=>({getName:()=>'pppoe-wan'})};
-const network={getWANNetworks:async()=>[wan],getWAN6Networks:async()=>[wan]};
-const start=performance.now();
+const ethernet={getName:()=>'eth0',getType:()=>'ethernet'};
+const tunnel={getName:()=>'pppoe-wan',getType:()=>'tunnel'};
+const wan={isUp:()=>true,getL2Device:()=>ethernet,getL3Device:()=>tunnel};
+const wan6={...wan,getL2Device:()=>tunnel};
+const network={getWANNetworks:async()=>[wan],getWAN6Networks:async()=>[wan6]};
+let start;
 async function deviceStatus(name){
- if(name!=='pppoe-wan')return 2;
- // Positive slopes keep both cumulative counters monotonic. The package
- // derives the first rate from the next sample, just as on a live uplink.
+ if(name!=='eth0')return 2;
+ // Both views sample the same monotonically increasing physical counters.
+ // The manual reading presets apply only to the remaining ports.
+ start??=performance.now();
  const t=(performance.now()-start)/1000;
- return {present:true,up:true,carrier:true,statistics:{
-  rx_bytes:Math.round(680000000+6800000*t+8500000*Math.sin(t*.48)+940000*Math.cos(t*1.52)),
-  tx_bytes:Math.round(154000000+1540000*t+1650000*Math.sin(t*.61)+270000*Math.sin(t*1.72))
- }};
+ const GiB=1024**3, MiB=1024**2;
+ const statistics={
+  rx_bytes:Math.round(62.97*GiB+MiB*(154*t+80*Math.sin(t*.48)+16*Math.sin(t*1.52))),
+  tx_bytes:Math.round(37.88*GiB+MiB*(80*t+18*Math.sin(t*.61)+7*Math.sin(t*1.72)))
+ };
+ return {present:true,up:true,carrier:true,statistics};
 }
 let repeat;
 const L=window.L={env:{pollinterval:5,dispatchpath:['admin','status','overview']},
@@ -135,7 +149,8 @@ const L=window.L={env:{pollinterval:5,dispatchpath:['admin','status','overview']
   if(object!=='network.device'||method!=='status')throw new Error('Unsupported demo RPC');
   return deviceStatus;
  }},
- Poll:{active:()=>true,add:(fn,seconds)=>{repeat=setInterval(fn,seconds*1000)},remove:()=>clearInterval(repeat)}};
+ Poll:{active:()=>true,add:(fn,seconds)=>{refreshWAN=fn;repeat=setInterval(fn,seconds*1000)},
+  remove:()=>{clearInterval(repeat);refreshWAN=null;}}};
 /*RATES*/
 </script>
 </body></html>

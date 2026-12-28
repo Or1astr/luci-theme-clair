@@ -94,7 +94,6 @@
         if (['address','prefix','dns','gateway','mac'].includes(field)) {
             value.dir = 'ltr';
             value.classList.add('cl-up-address');
-            if (value.textContent.length > 17) row.classList.add('cl-up-long');
             segments(value);
         }
         return row;
@@ -155,79 +154,84 @@
         value.replaceChildren(type, ' ', name);
     }
 
-    function arrange(box, index) {
+    function arrange(box, groups) {
         const heading = box.querySelector(':scope > .ifacebox-head');
         const body = box.querySelector(':scope > .ifacebox-body');
         if (!heading || !body) return;
-        const key = index + '/' + heading.querySelector('strong')?.textContent;
-        if (box.classList.contains('cl-uplink')) {
-            const details = box.querySelector('.cl-up-stat');
-            if (details) retainStats(details, key);
-            return;
-        }
         const main = body.querySelector(':scope > span');
         const badge = body.querySelector(':scope > div > .ifacebadge');
         if (!main || !badge || !main.querySelector(':scope > span.nowrap')) return;
-        // Stay out of the way of vendor-specific panels with extra content.
+        // Leave nonstandard plugin content intact.
         if (body.childElementCount !== 2 || badge.parentElement.childElementCount !== 1 ||
             [...main.children].some(child => !child.matches('span.nowrap,br')) ||
             [...badge.children].some(child => !child.matches('img,span'))) return;
         const picture = badge.querySelector(':scope > img');
-        if (picture) {
-            picture.alt = '';
-            heading.prepend(picture);
-        }
         const fields = [
             ...main.querySelectorAll(':scope > span.nowrap'),
             ...badge.querySelectorAll(':scope > span > span.nowrap')
         ].map(prepare);
         const first = type => fields.find(row => row.dataset.up === type);
-        const address = first('address');
-        const device = first('device');
-        const protocol = first('protocol');
-        const stats = first('stats');
+        const family = heading.querySelector('strong')?.textContent.trim();
+        const address = first('address'), protocol = first('protocol'), device = first('device');
+        const mac = first('mac'), gateway = first('gateway'), stats = first('stats');
+        const connected = first('connected'), expires = first('expires');
         const dns = fields.filter(row => row.dataset.up === 'dns');
-        const time = fields.filter(row => ['connected','expires'].includes(row.dataset.up));
-        const secondary = fields.filter(row =>
-            ![address,device,protocol,stats,...dns,...time].includes(row));
-        if (protocol) heading.append(protocol);
-        if (device) {
-            deviceName(device);
-            const id = device.querySelector('.cl-up-interface')?.textContent || '';
-            if (picture && (/^pppoe[-._0-9]/i.test(id) || /pppoe/i.test(protocol?.textContent)))
-                picture.dataset.clDevice = 'pppoe';
-            heading.append(device);
-        }
-        if (address) address.classList.add('cl-up-primary');
-        const block = document.createDocumentFragment();
-        if (address) block.append(address);
-        const route = part('div', 'cl-up-route');
-        if (secondary.length) {
-            route.append(...secondary);
-            block.append(route);
-        }
-        if (dns.length) {
-            const servers = part('div', 'cl-up-servers');
-            for (const [i, row] of dns.entries()) {
-                // Preserve resolver order; never infer reachability or failover.
-                const label = row.querySelector(':scope > strong');
-                if (dns.length > 1 && label) {
-                    label.textContent += ' ' + (i + 1);
+        const others = fields.filter(row =>
+            ![address,device,protocol,mac,gateway,stats,connected,expires,...dns].includes(row));
+
+        // Only pair the two families of the very same link. Keep a vendor
+        // label we couldn't parse, a second WAN and conflicting MACs separate.
+        if (device) deviceName(device);
+        const id = device?.querySelector('.cl-up-interface')?.textContent;
+        const key = id && id + '\n' + (mac?.textContent || '');
+        let group = key && groups.get(key);
+        if (!group || group.family === family) {
+            const panel = part('div','cl-up-group');
+            box.before(panel);
+            group = { panel, family };
+            if (key) groups.set(key,group);
+            if (device || mac) {
+                const common = part('div','cl-up-link');
+                if (picture) {
+                    picture.alt = '';
+                    if (/^pppoe[-._0-9]/i.test(id) || /pppoe/i.test(protocol?.textContent))
+                        picture.dataset.clDevice = 'pppoe';
+                    common.append(picture);
                 }
-                servers.append(row);
+                if (device) common.append(device);
+                if (mac) {
+                    mac.querySelector('strong').textContent = _('MAC');
+                    common.append(mac);
+                }
+                panel.append(common);
             }
-            block.append(servers);
+        } else {
+            group.panel.classList.add('cl-up-pair');
+            groups.delete(key);
         }
-        const footer = part('div', 'cl-up-footer');
-        if (time.length) {
+
+        if (protocol) heading.append(protocol);
+        if (address) {
+            address.classList.add('cl-up-primary');
+            heading.after(address);
+        }
+        body.replaceChildren();
+        if (gateway) body.append(gateway);
+        body.append(...others);
+        for (const [i, row] of dns.entries()) {
+            const label = row.querySelector(':scope > strong');
+            if (dns.length > 1 && label) label.textContent += ' ' + (i + 1);
+            body.append(row);
+        }
+        if (expires) body.append(expires);
+        if (connected) {
             const times = part('div', 'cl-up-times');
-            times.append(...time);
-            footer.append(times);
+            times.append(connected);
+            box.append(times);
         }
-        if (stats) footer.append(statistics(stats, key));
-        body.replaceChildren(block);
-        if (footer.childElementCount) box.append(footer);
         box.classList.add('cl-uplink');
+        group.panel.append(box);
+        if (stats) group.panel.append(statistics(stats, 'dhcp/' + (id || family)));
     }
 
     function mountPath(cell) {
@@ -235,28 +239,12 @@
         const parts = /^(.+?) \((\/.*)\)$/.exec(cell.textContent.trim());
         if (!parts) return;
         const device = part('bdi','cl-up-storage-device');
-        const token = /\b[0-9a-f]{32,}\b/i.exec(parts[2]);
-        const path = part(token ? 'button' : 'bdi','cl-up-path');
+        const path = part('bdi','cl-up-path');
         device.dir = path.dir = 'ltr';
         device.textContent = parts[1];
         path.textContent = parts[2];
         segments(device, true);
-        if (token) {
-            // A Docker layer ID can occupy several lines on a phone. Clip
-            // only that token, leaving the original selectable path intact.
-            const key = 'mount/' + parts[2];
-            const id = part('span','cl-path-id');
-            id.textContent = token[0];
-            path.replaceChildren(parts[2].slice(0,token.index),id,parts[2].slice(token.index+token[0].length));
-            path.type = 'button';
-            path.title = parts[2];
-            path.setAttribute('aria-expanded',String(expanded.has(key)));
-            path.addEventListener('click', () => {
-                if (!expanded.delete(key)) expanded.add(key);
-                path.setAttribute('aria-expanded',String(expanded.has(key)));
-            });
-            retainFocus(path,key);
-        } else segments(path, true);
+        segments(path, true);
         cell.replaceChildren(device, ' ', path);
         cell.parentElement.classList.add('cl-up-mount');
     }
@@ -296,16 +284,16 @@
 
     function memoryScale(table, items) {
         const fields = new Map([
-            [_('Used'), 'used'], [_('Total Available'), 'available'],
+            [_('Used'), 'used'],
             [_('Cached'), 'cached'], [_('Buffered'), 'buffered'], [_('Swap free'), 'swap']
         ]);
         const parts = new Map(items.map(item => [fields.get(item.name),item]));
-        const used = parts.get('used'), available = parts.get('available');
-        if (!used || !available || parts.has(undefined) || parts.size !== items.length ||
+        const used = parts.get('used');
+        if (!used || parts.has(undefined) || parts.size !== items.length ||
             items.some(item => item !== parts.get('swap') && item.size !== used.size)) return;
 
         // In LuCI, used = total - free. Both cache and buffers are included
-        // in used. Available is an overlapping estimate, not a fourth slice.
+        // in used. Swap has a different denominator.
         const cached = parts.get('cached')?.percent || 0;
         const buffered = parts.get('buffered')?.percent || 0;
         const split = cached + buffered <= used.percent;
@@ -320,7 +308,6 @@
             scale.append(segment);
         }
         const labels = [
-            [available, _('Available (incl. reclaimable)', 'Clair'), 'Available (incl. reclaimable)', 'Total Available'],
             [parts.get('cached'), _('Cache'), 'Cache', 'Cached'],
             [parts.get('buffered'), _('Buffers', 'Clair'), 'Buffers', 'Buffered']
         ];
@@ -334,53 +321,76 @@
         }
     }
 
-    let selectedVolume;
     function storageScale(table, items) {
         table.classList.add('cl-capacity','cl-volumes');
-        const scale = part('div','cl-cap-axis');
-        scale.setAttribute('aria-hidden','true');
-        const fill = part('span', 'cl-cap-fill');
-        scale.append(fill);
-        // Bind mounts can expose a single disk more than once. Only combine
-        // identical readings for the same block device. Retain every path.
-        const blocks = new Map();
-        const volumes = [];
+        const mounts = [];
         for (const item of items) {
-            const device = item.label.querySelector('.cl-up-storage-device')?.textContent;
-            if (device?.startsWith('/dev/')) {
-                const key = device + '\n' + item.bar.title;
-                const other = blocks.get(key);
-                if (other) {
-                    other.append(' ',item.label.querySelector('.cl-up-path'));
-                    item.row.remove();
-                    continue;
+            const device = item.label.querySelector('.cl-up-storage-device');
+            const path = item.label.querySelector('.cl-up-path');
+            if (!device || !path) continue;
+            item.device = device.textContent;
+            item.mount = path.textContent;
+            item.paths = [path];
+            mounts.push(item);
+        }
+
+        // A nested container overlay reports the backing volume's usage.
+        // Only associate matching readings under the nearest mount. Two
+        // independent disks with identical sizes must remain separate.
+        const blocks = new Map(), paths = new Map(mounts.map(item => [item.mount, item]));
+        for (const item of mounts) {
+            let owner = item;
+            if (item.device === 'overlay') {
+                let parent, index = item.mount.lastIndexOf('/');
+                while (!parent && index > 0) {
+                    parent = paths.get(item.mount.slice(0,index));
+                    index = item.mount.lastIndexOf('/',index-1);
                 }
-                blocks.set(key,item.label);
+                if (parent?.device.startsWith('/dev/') && parent.bar.title === item.bar.title)
+                    owner = parent;
             }
+            if (!owner.device.startsWith('/dev/')) continue;
+            const key = owner.device + '\n' + owner.bar.title;
+            if (!blocks.has(key)) blocks.set(key, owner);
+            const target = blocks.get(key);
+            if (item === target) continue;
+            const path = item.paths[0];
+            if (item.device === 'overlay') path.dataset.layer = item.device;
+            target.paths.push(path);
+            item.row.remove();
+        }
+
+        for (const item of items) {
+            if (!table.contains(item.row)) continue;
             reading(item);
-            volumes.push(item);
-        }
-        // The axis belongs to the selected volume. Keep every value and
-        // path in place while switching between independent capacities.
-        const activate = chosen => {
-            selectedVolume = chosen.name;
-            fill.style.width = chosen.percent + '%';
-            chosen.bar.after(scale);
-            for (const item of volumes)
-                item.button.setAttribute('aria-pressed', String(item === chosen));
-        };
-        for (const item of volumes) {
-            const target = item.label.querySelector('.cl-up-storage-device') || item.label;
-            const button = part('button','cl-volume');
+            const axis = part('div','cl-cap-axis');
+            const fill = part('span','cl-cap-fill');
+            axis.setAttribute('aria-hidden','true');
+            fill.style.width = item.percent + '%';
+            axis.append(fill);
+            item.bar.after(axis);
+            if (!item.paths) continue;
+
+            const list = part('div','cl-mount-paths');
+            list.append(...item.paths);
+            item.label.append(list);
+            if (item.paths.length === 1 && item.mount.length < 48) continue;
+            const key = 'mount/' + item.device + '/' + item.mount;
+            const button = part('button','cl-mount-toggle');
             button.type = 'button';
-            button.setAttribute('aria-label', item.label.textContent.trim() + ' · ' + item.bar.title);
-            button.append(...target.childNodes);
-            target.replaceChildren(button);
-            item.button = button;
-            button.addEventListener('click', () => activate(item));
-            retainFocus(button,'volume/' + item.name);
+            button.append(item.label.querySelector('.cl-up-storage-device'));
+            item.label.prepend(button);
+            const show = open => {
+                list.hidden = !open;
+                button.setAttribute('aria-expanded',String(open));
+            };
+            show(expanded.has(key));
+            button.addEventListener('click', () => {
+                if (!expanded.delete(key)) expanded.add(key);
+                show(expanded.has(key));
+            });
+            retainFocus(button,key);
         }
-        activate(volumes.find(v => v.name === selectedVolume) || volumes[0]);
     }
 
     function capacity(section) {
@@ -388,16 +398,24 @@
         if (!table) return;
         if (section.matches(storage)) table.querySelectorAll('.tr > .td:first-child').forEach(mountPath);
         if (table.classList.contains('cl-capacity') || table.caption || !table.rows.length) return;
+        const volumes = section.matches(storage);
+        if (!volumes) {
+            for (const row of [...table.rows]) {
+                if (row.cells[0]?.textContent.trim() === _('Total Available')) row.remove();
+            }
+        }
         const items = Array.from(table.rows, gauge);
-        if (items.includes(null)) return;
-        if (section.matches(storage)) storageScale(table, items);
+        if (!items.length || items.includes(null)) return;
+        if (volumes) storageScale(table, items);
         else memoryScale(table, items);
     }
 
     function update(section) {
-        if (section.matches(network))
-            section.querySelectorAll('.network-status-table > .ifacebox').forEach(arrange);
-        else capacity(section);
+        if (!section.matches(network)) return capacity(section);
+        for (const table of section.querySelectorAll('.network-status-table')) {
+            const groups = new Map();
+            for (const box of table.querySelectorAll(':scope > .ifacebox')) arrange(box,groups);
+        }
     }
 
     function attach() {

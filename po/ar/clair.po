@@ -660,10 +660,6 @@ msgid "Total"
 msgstr "الإجمالي"
 
 msgctxt "Clair"
-msgid "Available (incl. reclaimable)"
-msgstr "المتاح (يشمل القابل للاسترداد)"
-
-msgctxt "Clair"
 msgid "Buffers"
 msgstr "المخازن المؤقتة"
 

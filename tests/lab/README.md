@@ -99,11 +99,13 @@ node tests/ports.cjs
 - `overview-layout` 检查曲线及读数同时更新，连续帧中没有移动过渡。`port-counts` 检查表头与端口名称对齐、图标间距和不同端口数量。
 - 页面样例根据 `header.ut` 中的加载条件选择主题资产。用 `tests/templates.uc` 在 LuCI 的 ucode 环境复核实际输出。
 
-## 0.1.18 外网、内存与存储
+## 0.1.19 物理 WAN 与概览分组
 
-启动 8732、8738、8743 三个本地样例服务，运行 `node tests/regression.cjs rates capacity overview-layout port-counts contrast`。
+启动 8732、8738、8743 三个本地样例服务，运行 `node tests/regression.cjs rates capacity overview-layout port-counts contrast uplinks`。
 
-- `rates` 分别检查第一份累计值和两次采样间的速率，并检查多出口汇总、重置、失效与快速收起再展开。
-- `capacity` 使用 LuCI 的内存和存储模块验证重叠的内存口径、独立的交换空间、磁盘、临时空间、多挂载点、长路径和缺失字段。切换存储卷时核对原有各行的位置，轮询换表后复查选中项和焦点。请求次数按原生概览刷新轮数核对。
-- `port-counts` 运行当前版本无需旧包。要作上一版的截图对照，先将 0.1.17 的 Git 归档解包到 `.work/v0118/base/`，再运行 `node tests/port-counts.cjs --before`。带 `--capture` 导出当前版本画面。
-- `node tests/ports.cjs` 用实际主题脚本生成离线的外网带宽与端口交互样例，使用模拟 WAN 字节计数器。端口和外网区域可分别折叠。
+- `rates` 区分 PPPoE 拨号设备和底层网口，覆盖双栈去重、单独 IPv6 默认路由、VLAN 父设备、多个出口、单位切换、计数重置、暂停与权限不足。
+- `desktop-navigation` 在原生端口列表和曲线以不同间隔刷新的情况下，逐帧对比同一物理口的累计值和布局。
+- `capacity` 验证内存构成、交换空间、每个文件系统的进度、同一块设备的多个挂载路径、嵌套 overlay 以及数值恰巧相同的独立卷。测试涵盖键盘展开路径、轮询换表和焦点恢复。
+- `uplinks` 与 `overview-layout` 检查双栈分组、IPv6 复制、多个 DNS、统计展开、网关与连接时间对齐。
+- `node tests/port-counts.cjs --capture` 用原生 LuCI 模块验证不同端口数量。当前版本无需旧包。可选的 `--before` 对照需要先把 0.1.18 源码解包到 `.work/v0119/base/`。
+- `node tests/ports.cjs` 导出带真实主题采样代码的离线演示，演示用合成物理口字节计数器。

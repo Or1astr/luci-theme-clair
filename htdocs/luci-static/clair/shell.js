@@ -695,6 +695,7 @@
         function paint() {
             const grid = one(':scope > div:has(> .ifacebox)', container);
             if (!grid) { previous.clear(); return; }
+            const replaced = !grid.classList.contains('cl-port-list');
             grid.classList.add('cl-port-list');
             grid.setAttribute('role', 'group');
             grid.setAttribute('aria-label', _('Total traffic', 'Clair'));
@@ -731,6 +732,7 @@
                 }
             }
             previous = current;
+            if (replaced) grid.dispatchEvent(new Event('clair-ports', { bubbles:true }));
         }
         paint();
         const observer = new MutationObserver(records => {

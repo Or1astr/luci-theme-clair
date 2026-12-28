@@ -660,10 +660,6 @@ msgid "Total"
 msgstr "Gesamt"
 
 msgctxt "Clair"
-msgid "Available (incl. reclaimable)"
-msgstr "Verfügbar (inkl. freigebbar)"
-
-msgctxt "Clair"
 msgid "Buffers"
 msgstr "Puffer"
 

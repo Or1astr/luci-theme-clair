@@ -27,7 +27,7 @@ async function check(engine) {
         const response = await r.fetch(), json = await response.json();
         for (const {id, params} of batch) {
             const item = [].concat(json).find(e => e.id === id);
-            if (params?.[1]==='network.device' && params[2]==='status' && params[3].name==='pppoe-wan') {
+            if (params?.[1]==='network.device' && params[2]==='status' && params[3].name==='eth0') {
                 tx+=step===2?3145728:16000;rx+=step===4?10240:1848576;
                 item.result=[0,{present:true,statistics:{tx_bytes:tx,rx_bytes:rx}}];
             }
@@ -109,6 +109,9 @@ async function check(engine) {
                         y:last.top-first.top, combined:first.right<=last.left+1, height:parseFloat(track.height)};
                 });
                 const foot=[...document.querySelectorAll('.cl-up-times')].map(box);
+                const dual=!!q('.cl-up-pair');
+                const rows=Array.from(document.querySelectorAll('.cl-uplink')).map(half=>
+                    ['.cl-up-primary','[data-up=gateway]','[data-up=connected]'].map(sel=>box(half.querySelector(sel)).top));
                 const axes=[...document.querySelectorAll('.cl-cap-axis')].map(n=>{
                     const edge=box(n.closest('.cbi-section')), axis=box(n);
                     return [axis.left-edge.left,axis.right-edge.right];
@@ -116,11 +119,11 @@ async function check(engine) {
                 return {x:document.documentElement.scrollWidth-innerWidth, axes,
                     ends:rates.bottom<=Math.min(sys.top,mem.top) && disk.top>=mem.bottom &&
                         ports.top>=Math.max(sys.bottom,disk.bottom) && ports.bottom<=section('network').top, meters,
-                    split:foot[0].x!==foot[1].x, lines:foot.map(f=>f.top),
+                    dual,rows,split:foot[0].x!==foot[1].x, lines:foot.map(f=>f.top),
                     narrow:[...document.querySelectorAll('.cl-rate-value, .cl-rate-ticks, .cl-rate')].some(n=>n.scrollWidth>n.clientWidth+1)};
             });
             assert(dims.x<=1 && !dims.narrow && dims.ends, width+' '+JSON.stringify(dims));
-            assert.equal(dims.axes.length,2,'one axis per capacity section');
+            assert.equal(dims.axes.length,4,'one memory axis plus each independent filesystem');
             for(const pair of dims.axes)for(const diff of pair)close(diff,0,'capacity edge '+width);
             assert(dims.meters.some(m=>m.section==='network'));
             for (const m of dims.meters) {
@@ -128,7 +131,11 @@ async function check(engine) {
                 close(m.height,5,'meter height');
                 if(m.combined && m.section==='network')close(m.y,0,'active connections baseline '+width,3);
             }
-            if (dims.split) close(dims.lines[0],dims.lines[1],'upstream footer '+width);
+            assert(dims.dual,'shared upstream missing');
+            if (dims.split) {
+                close(dims.lines[0],dims.lines[1],'upstream footer '+width);
+                for (let j=0;j<3;j++) close(dims.rows[0][j],dims.rows[1][j],'aligned upstream fields '+width);
+            }
         }
         await viewport(1440);
         const toggle = p.locator('[data-cl-section="port-status"] .cbi-title [data-clickable]');

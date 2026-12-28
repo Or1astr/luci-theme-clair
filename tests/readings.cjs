@@ -27,7 +27,7 @@ for(const w of [393,320,768,1440]){
  const res=await p.evaluate(async key=>{
  const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
  const text=(node,value)=>{
-    const old=[...node.childNodes].filter(n=>n.nodeType===3||n.matches?.('.cl-volume,.cl-thermals,.cl-elapsed,.cl-load-set,.cl-packets,.cl-ap-scalar,.cl-ap-clock'));
+    const old=[...node.childNodes].filter(n=>n.nodeType===3||n.matches?.('.cl-thermals,.cl-elapsed,.cl-load-set,.cl-packets,.cl-ap-scalar,.cl-ap-clock'));
     if(old.length){old[0].replaceWith(document.createTextNode(value));old.slice(1).forEach(n=>n.remove())}
     else node.append(value);
  };
@@ -74,7 +74,7 @@ for(const w of [393,320,768,1440]){
       if(range.getBoundingClientRect().width>6)problems.push('padded spaces');
     }
     if(getComputedStyle(q('[data-cl-section=network] .cbi-progressbar'),'::before').content==='none' ||
-       all('.cl-cap-axis').length!==2)problems.push('meter hidden');
+       all('.cl-ram .cl-cap-axis').length!==1 || all('.cl-volumes .cl-cap-axis').length!==all('.cl-volumes .tr').length)problems.push('meter hidden');
     if(q('[data-cl-field=uptime] td:last-child').textContent!==time||!q('.cl-sensors'))problems.push('missing');
   }
   if(!entries.length||document.documentElement.scrollWidth>innerWidth+1)problems.push(['page',document.documentElement.scrollWidth]);

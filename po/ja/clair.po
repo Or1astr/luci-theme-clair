@@ -660,10 +660,6 @@ msgid "Total"
 msgstr "累計"
 
 msgctxt "Clair"
-msgid "Available (incl. reclaimable)"
-msgstr "利用可能（回収可能分を含む）"
-
-msgctxt "Clair"
 msgid "Buffers"
 msgstr "バッファ"
 

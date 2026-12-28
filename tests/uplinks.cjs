@@ -99,26 +99,28 @@ async function scenario(browser,engine,width,height,mode,lang,field) {
         await widths();
         assert.equal(await page.locator(up+' .cl-up-primary:visible').count(),2);
         assert.equal(await page.locator(up+' [data-up=protocol]:visible').count(),2);
-        assert.equal(await page.locator(up+' [data-up=device]:visible').count(),2);
+        assert.equal(await page.locator(net+' .cl-up-pair').count(),1);
+        assert.equal(await page.locator(net+' [data-up=device]:visible').count(),1);
+        assert.equal(await page.locator(net+' .cl-up-link .cl-up-interface').textContent(),field?'pppoe-wan':'eth0');
         assert.equal(await page.locator(up+' [data-up=gateway]:visible').count(),2);
         assert.equal(await page.locator(up+' [data-up=connected]:visible').count(),2);
         assert.equal(await page.locator(up+' [data-up=dns]:visible').count(),field?2:3);
         if(!field){
-            assert.equal(await page.locator(up+' [data-up=mac]:visible').count(),2);
-            assert.equal(await page.locator(up+' .cl-up-stat').count(),0);
+            assert.equal(await page.locator(net+' [data-up=mac]:visible').count(),1);
+            assert.equal(await page.locator(net+' .cl-up-stat').count(),0);
         }else{
             const main6=page.locator(up).nth(1).locator('.cl-up-primary .cl-up-value');
             await verifyCopy(main6,ipv6);
             assert.equal(await page.locator(up+' [data-up=prefix]:visible').count(),1);
-            assert.equal(await page.locator(up+' img[data-cl-device="pppoe"]:visible').count(),2);
-            assert.equal(await page.locator(up+' .cl-up-chart:visible').count(),1);
+            assert.equal(await page.locator(net+' img[data-cl-device="pppoe"]:visible').count(),1);
+            assert.equal(await page.locator(net+' .cl-up-chart:visible').count(),1);
             assert(!/📊|📈/.test(await page.locator(net).innerText()));
             const labels=await page.locator(up).first().locator('[data-up=dns] > strong').allTextContents();
             assert.deepEqual(labels,['DNS 1','DNS 2']);
-            const summary=page.locator(up+' .cl-up-stat > summary');
+            const summary=page.locator(net+' .cl-up-stat > summary');
             assert((await summary.boundingBox()).height>=44);
             await summary.click();
-            const stats=page.locator(up+' .cl-up-stat[open] .cl-up-packets');
+            const stats=page.locator(net+' .cl-up-stat[open] .cl-up-packets');
             await stats.waitFor({state:'visible'});
             assert.equal(await stats.locator('.cl-up-field:visible').count(),5);
             assert((await stats.innerText()).includes('83'));

@@ -41,7 +41,16 @@ async function run(browser,engine,port) {
     const viewport=port===8732?{width:1280,height:660}:{width:1440,height:900};
     const ctx=await browser.newContext({viewport,locale:'zh-CN',colorScheme:port===8738?'dark':'light',serviceWorkers:'block'});
     const errors=[],samples=[];
-    let delayBoard, rateTick=0, portTick=0, wanBytes=0;
+    let delayBoard, rateTick=0;
+    const start=performance.now();
+    // The native port list and rate sampler read at different cadences.
+    // Integrate alternating two-second bursts once on the same physical link.
+    function eth0Stats() {
+        const seconds=(performance.now()-start)/1000;
+        const busy=Math.floor(seconds/4)*2+Math.min(seconds%4,2);
+        const rx=Math.round(busy*13*1024**2+(seconds-busy)*91);
+        return {rx_bytes:rx,tx_bytes:rx*3};
+    }
     await ctx.route('**/*',async r=>{
         const req=r.request(), u=new URL(req.url()), body=req.postData()||'';
         const block=why=>{errors.push('Blocked '+why);return r.abort()};
@@ -60,7 +69,7 @@ async function run(browser,engine,port) {
                     return block(object+'.'+method);
             }
             if(delayBoard && body.includes('"system","board"'))await delayBoard();
-            if(port===8732 && /getRealtimeStats|getNetworkDevices|network\.interface|pppoe-wan/.test(body)){
+            if(port===8732 && /getRealtimeStats|getNetworkDevices|get_proto_handlers|network\.(interface|device)/.test(body)){
                 const response=await r.fetch({maxRedirects:0}), json=await response.json();
                 for(const {id,params} of calls){
                     const result=[].concat(json).find(row=>row.id===id);
@@ -70,22 +79,22 @@ async function run(browser,engine,port) {
                         const now=Math.floor(Date.now()/1000), bytes=++rateTick%2?91:13*1024**2;
                         result.result=[0,{result:[[now-1,0,0,0,0],[now,bytes,0,bytes*3,0]]}];
                     }
-                    // Keep repeated history entries at the very same URL. Model
-                    // a shared L3 uplink separately from physical eth0 totals.
-                    if(!before && obj==='network.interface' && method==='dump')
-                        for(const iface of result.result[1].interface)
-                            if(['wan','wan6'].includes(iface.interface))iface.l3_device='pppoe-wan';
-                    if(obj==='network.device' && method==='status' && args?.name==='pppoe-wan'){
-                        wanBytes += (++rateTick % 2 ? 182 : 26*1024**2);
-                        result.result=[0,{present:true,up:true,carrier:true,
-                            statistics:{rx_bytes:wanBytes,tx_bytes:wanBytes*3}}];
+                    // Keep the history URLs unchanged while modeling the
+                    // PPPoE parent and DHCPv6 child from the field fixture.
+                    const data=result.result?.[1];
+                    if(!before && method==='get_proto_handlers')data.pppoe={no_device:false};
+                    if(!before && obj==='network.interface' && method==='dump'){
+                        for(const iface of data.interface){
+                            if(iface.interface==='wan')Object.assign(iface,{proto:'pppoe',l3_device:'pppoe-wan'});
+                            if(iface.interface==='wan6')Object.assign(iface,{device:'pppoe-wan',l3_device:'pppoe-wan'});
+                        }
                     }
-                    if(method==='getNetworkDevices' && result.result?.[1]?.eth0?.stats){
-                        const devs=result.result[1];
-                        if(!before)devs['pppoe-wan']={...devs.eth0,ifindex:7,type:512,devtype:'tunnel',mtu:1492,
-                            stats:{rx_bytes:wanBytes,tx_bytes:wanBytes*3}};
-                        const bytes=++portTick%2?568:873*1024**3;
-                        Object.assign(devs.eth0.stats,{rx_bytes:bytes,tx_bytes:bytes*4});
+                    if(obj==='network.device' && method==='status' && args?.name==='eth0')
+                        Object.assign(data.statistics,eth0Stats());
+                    if(method==='getNetworkDevices' && data?.eth0?.stats){
+                        if(!before)data['pppoe-wan']={...data.eth0,ifindex:7,type:512,devtype:'tunnel',mtu:1492,
+                            stats:{...data.eth0.stats}};
+                        Object.assign(data.eth0.stats,eth0Stats());
                     }
                 }
                 return r.fulfill({response,json});
@@ -192,25 +201,56 @@ async function run(browser,engine,port) {
     }
     async function liveValues(){
         await first('.cl-rate-value small:not(:empty)').waitFor();
+        assert.equal(await first('.cl-rate-toggle > .cl-rate-source').textContent(),'eth0');
+        assert.equal(await first('.cl-rates').getAttribute('title'),'WAN · eth0');
         await wheel(40);
-        const series=await p.evaluate(async()=>{
+        const measured=await p.evaluate(async()=>{
             const frames=[],start=performance.now();
+            const result={series:frames,checked:0,redraws:0};
+            let previousPort;
             while(performance.now()-start<4300){
-                const nodes=[...document.querySelectorAll('.cl-rate-value'),...document.querySelectorAll('.cl-total')];
+                const device=document.querySelector('.cl-rate-source')?.textContent.trim();
+                const port=[...document.querySelectorAll('.cl-port-list .ifacebox')].find(n=>
+                    n.querySelector('.ifacebox-head')?.textContent.trim()===device);
+                const replaced=previousPort && port!==previousPort;
+                if(replaced)result.redraws++;
+                previousPort=port;
+                result.checked++;
+                // Compare every rendered frame, including those where LuCI
+                // replaces the grid. The first span is a screen-reader label.
+                for(const dir of ['tx','rx']){
+                    const physical=port?.querySelector('.cl-total[data-direction='+dir+']')?.lastChild?.data;
+                    const wan=document.querySelector('.cl-rate[data-direction='+dir+'] .cl-rate-total bdi')?.textContent;
+                    if(device!=='eth0'||!physical||physical!==wan){
+                        result.mismatch={elapsedMs:Math.round(performance.now()-start),device,dir,physical,wan,
+                            replaced:!!replaced,frame:result.checked};
+                        return result;
+                    }
+                }
+                const nodes=[...document.querySelectorAll('.cl-rate-value'),...document.querySelectorAll('.cl-total'),
+                    ...document.querySelectorAll('.cl-rate-total bdi')];
                 const pos=nodes.map(n=>{
                     const box=n.getBoundingClientRect();
                     return [Math.round(box.x),Math.round(box.y)];
                 });
-                const row=[scrollY,JSON.stringify(pos),...nodes.map(n=>n.textContent)];
+                const row=[scrollY,JSON.stringify(pos),...nodes.map(n=>n.matches('.cl-total')?n.lastChild.data:n.textContent)];
                 if(String(row)!==String(frames.at(-1)))frames.push(row);
                 await new Promise(resolve=>requestAnimationFrame(resolve));
             }
-            return frames;
+            return result;
         });
-        samples.push({tag:'port and WAN values',series});
-        check(series.every(row=>row[0]===40 && row[1]===series[0][1] && row.length===12),'counter layout shifted');
+        samples.push({tag:'port and WAN values',...measured});
+        if(measured.mismatch){
+            await shot('counter-mismatch');
+            throw new Error('WAN and physical counters differ: '+JSON.stringify(measured.mismatch));
+        }
+        const {series,checked,redraws}=measured;
+        check(checked>0 && redraws>0,'missing live port redraws');
+        console.log(key,checked,'matching frames across',redraws,'native grid refreshes');
+        check(series.every(row=>row[0]===40 && row[1]===series[0][1] && row.length===14),'counter layout shifted');
         check(new Set(series.map(row=>row[2])).size>1,'WAN rate stayed constant');
         check(new Set(series.map(row=>row[4])).size>1,'port counters stayed constant');
+        check(new Set(series.map(row=>row[12])).size>1,'WAN total stayed constant');
         await edge(false);
     }
     try {

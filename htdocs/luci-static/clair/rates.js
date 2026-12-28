@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0
- * Sample only active layer-3 WAN devices. Store 30 s of history in this page.
+ * Sample each WAN port once. Store 30 s of rate history in this page.
  */
 (() => {
     'use strict';
@@ -16,7 +16,9 @@
 
     const panel = element('section', 'cl-rates');
     const title = element('h3', 'cl-rate-title');
-    const toggle = element('button', 'cl-rate-toggle', _('WAN bandwidth', 'Clair'));
+    const toggle = element('button', 'cl-rate-toggle');
+    const source = element('bdi', 'cl-rate-source');
+    toggle.append(element('span', null, _('WAN bandwidth', 'Clair')), source);
     const body = element('div', 'cl-rate-body');
     title.id = 'cl-wan-title';
     body.id = 'cl-wan-data';
@@ -31,11 +33,18 @@
     const locale = document.documentElement.lang || undefined;
     const number = new Intl.NumberFormat(locale,
         { maximumSignificantDigits: 3, useGrouping: false });
-    const amount = new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: false });
-    function size(bytes, format) {
+    function size(bytes) {
         let i = 0;
         while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
-        return [format.format(bytes), units[i]];
+        return [number.format(bytes), units[i]];
+    }
+
+    // Keep the same units, boundary behavior and precision as 29_ports.js.
+    function portTotal(bytes) {
+        if (typeof String.format === 'function') return String.format('%1024.1mB', bytes);
+        let i = 0;
+        while (bytes > 1024 && i < units.length - 1) { bytes /= 1024; i++; }
+        return (i ? bytes.toFixed(1) : bytes) + ' ' + units[i];
     }
     // LuCI's poll interval is in seconds. Use monotonic milliseconds for
     // the counters, independent of the router's wall clock or NTP changes.
@@ -174,12 +183,76 @@
             } else {
                 line.removeAttribute('d');
             }
-            const [label, scale] = last ? size(last[direction], number) : ['—', ''];
+            const [label, scale] = last ? size(last[direction]) : ['—', ''];
             const suffix = scale && scale + '/s';
-            const sum = totals ? size(totals[direction], amount).join(' ') : '—';
+            const sum = totals ? portTotal(totals[direction]) : '—';
             if (digits.textContent !== label) digits.textContent = label;
             if (unit.textContent !== suffix) unit.textContent = suffix;
             if (counter.textContent !== sum) counter.textContent = sum;
+        }
+    }
+
+    async function wanPorts(network) {
+        const groups = await Promise.all([network.getWANNetworks(), network.getWAN6Networks()]);
+        // A DHCPv6 child can report the PPP device as both L2 and L3.
+        // Prefer the parent's lower link regardless of address-family order.
+        const links = new Map();
+        for (const iface of groups.flat()) {
+            if (!iface.isUp()) continue;
+            const upper = iface.getL3Device();
+            const name = upper?.getName();
+            if (!name) return [];
+            const lower = iface.getL2Device?.();
+            if (!links.has(name) || lower && lower.getName() !== name)
+                links.set(name, lower || upper);
+        }
+        // With only an IPv6 default route, the PPP owner may only be in
+        // LuCI's full cached interface list, not in the default-route list.
+        if ([...links.values()].some(d => d.getType?.() === 'tunnel') && network.getNetworks) {
+            for (const iface of await network.getNetworks()) {
+                if (!iface.isUp()) continue;
+                const name = iface.getL3Device()?.getName();
+                const lower = iface.getL2Device?.();
+                if (links.has(name) && lower && lower.getName() !== name)
+                    links.set(name,lower);
+            }
+        }
+        const names = new Set();
+        for (let dev of links.values()) {
+            const seen = new Set();
+            // Follow explicit VLAN parents only. DSA ports may also have a
+            // parent, but its counters cover the entire switch.
+            while (dev.getType?.() === 'vlan' && !seen.has(dev.getName())) {
+                seen.add(dev.getName());
+                const parent = dev.getParent?.();
+                if (!parent) break;
+                dev = parent;
+            }
+            if (dev.getType?.() === 'bridge') {
+                const ports = dev.getPorts?.();
+                if (ports?.length === 1) dev = ports[0];
+            }
+            if (!dev.getName()) return [];
+            if (!['tunnel', 'wireguard', 'alias'].includes(dev.getType?.())) names.add(dev.getName());
+        }
+        return [...names].sort();
+    }
+
+    // The native port list and WAN panel have independent clocks. Mirror
+    // the freshly painted amount for one matching device only, never an
+    // aggregate. Leave LuCI's data, labels and tooltips intact.
+    function syncPort(fromList) {
+        const name = source.textContent;
+        const grid = view.querySelector('.cl-port-list');
+        if (!name || !grid || grid.closest('.cl-folded')) return;
+        const port = [...grid.children].find(row =>
+            row.querySelector(':scope > .ifacebox-head')?.textContent.trim() === name);
+        if (!port) return;
+        for (const {direction,counter} of cards) {
+            const value = port.querySelector('.cl-total[data-direction="' + direction + '"]')?.lastChild;
+            if (value?.nodeType !== Node.TEXT_NODE || value.data === counter.textContent) continue;
+            if (fromList) counter.textContent = value.data;
+            else value.data = counter.textContent;
         }
     }
 
@@ -193,9 +266,13 @@
             L.Poll.active() && body.getClientRects().length;
         const suspend = () => { generation++; previous = null; };
         const tabChanged = () => document.hidden ? suspend() : pollWAN();
+        const portsChanged = () => {
+            if (previous && active()) syncPort(true);
+        };
         function disable() {
             clearTimeout(expiry);
             visibility?.disconnect();
+            view.removeEventListener('clair-ports', portsChanged);
             document.removeEventListener('poll-stop', suspend);
             document.removeEventListener('visibilitychange', tabChanged);
             L.Poll.remove(pollWAN);
@@ -206,19 +283,13 @@
             busy = true;
             const current = generation;
             try {
-                const groups = await Promise.all([network.getWANNetworks(), network.getWAN6Networks()]);
+                const devices = await wanPorts(network);
                 if (current !== generation || !active()) return;
-                const names = new Set();
-                for (const iface of groups.flat()) {
-                    if (!iface.isUp()) continue;
-                    const name = iface.getL3Device()?.getName();
-                    if (!name) {
-                        panel.title = 'WAN';
-                        return clear();
-                    }
-                    names.add(name);
+                const label = devices.join(' · ');
+                if (label !== source.textContent) {
+                    source.textContent = label;
+                    clear();
                 }
-                const devices = [...names].sort();
                 if (!devices.length) {
                     panel.title = 'WAN';
                     return clear();
@@ -230,12 +301,14 @@
                 if (results.some(result => [3, 6, 8].includes(result))) return disable();
                 panel.title = ['WAN', ...devices].join(' · ');
                 sample(devices, results, sent);
+                if (previous && devices.length === 1) syncPort(false);
             } catch (_) {
                 if (current === generation) clear();
             } finally {
                 busy = false;
             }
         }
+        view.addEventListener('clair-ports', portsChanged);
         document.addEventListener('poll-stop', suspend);
         document.addEventListener('visibilitychange', tabChanged);
         toggle.addEventListener('click', () => {

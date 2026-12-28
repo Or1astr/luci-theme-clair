@@ -43,12 +43,27 @@ async function inspect(page,state,change,reduced){
   }
   console.log('Link sample',ports[1].link,ports[1].speed,ports[1].motion);
 }
+async function checkWAN(page){
+  const info=await page.locator(wan).evaluate(panel=>{
+    const source=panel.querySelector('.cl-rate-toggle > bdi.cl-rate-source')?.textContent;
+    const port=[...document.querySelectorAll('.cl-port-list .ifacebox')].find(row=>
+      row.querySelector('.ifacebox-head').textContent.trim()==='eth0');
+    const dirs=['tx','rx'];
+    return {source,title:panel.title,
+      totals:dirs.map(dir=>panel.querySelector('.cl-rate[data-direction='+dir+'] .cl-rate-total bdi').textContent),
+      port:dirs.map(dir=>port.querySelector('.cl-total[data-direction='+dir+']').lastChild.data)};
+  });
+  assert.equal(info.source,'eth0');
+  assert.equal(info.title,'WAN · eth0');
+  assert.deepEqual(info.totals,info.port,'WAN totals differ from the physical port');
+  return info.totals;
+}
 async function checkDemo(page,standalone,exportBook){
   await page.goto(standalone);
   await page.waitForSelector('#cable');
   const panel=page.locator(wan);
   await panel.locator('.cl-rate-plot').first().waitFor();
-  assert.equal(await panel.locator('.cl-rate-title').textContent(),'外网带宽');
+  assert.equal(await panel.locator('.cl-rate-title > .cl-rate-toggle > span').textContent(),'外网带宽');
   assert.equal(await page.locator('.cl-rates').count(),1);
   const bounds=await panel.boundingBox(),list=await page.locator(bank).boundingBox();
   assert(bounds.y+bounds.height<=list.y+1,'WAN must be above ports');
@@ -59,10 +74,9 @@ async function checkDemo(page,standalone,exportBook){
   });
   assert.deepEqual(await panel.locator('.cl-rate-value b').allTextContents(),['—','—']);
   assert.equal(await panel.locator('.cl-rate-line[d]').count(),0);
-  const totals=await panel.locator('.cl-rate-total bdi').allTextContents();
-  assert(totals.every(value=>/^\d+(?:\.\d{1,2})? MiB$/.test(value)));
-  assert(parseFloat(totals[1])>parseFloat(totals[0]),'demo RX and TX swapped');
+  assert.deepEqual(await checkWAN(page),['37.9 GiB','63.0 GiB']);
   await page.waitForFunction(()=>document.querySelectorAll('.cl-rate-line[d]').length===2,null,{timeout:10000});
+  await checkWAN(page);
   // Keep both traces and totals live while the port list is folded.
   const fold=page.locator(bank+' .cbi-title [data-clickable]');
   await fold.click();
@@ -79,6 +93,7 @@ async function checkDemo(page,standalone,exportBook){
   assert.equal(await page.locator('.cl-rate-value small:not(:empty)').count(),2);
   await fold.press('Enter');
   await page.locator(bank+' .cl-port-list').waitFor();
+  await checkWAN(page);
   await page.locator('#cable').click();
   await inspect(page,'down','down',!exportBook);
   await page.locator('#cable').click();
@@ -91,6 +106,7 @@ async function checkDemo(page,standalone,exportBook){
       const lines=[...document.querySelectorAll('.cl-rates .cl-rate-line[d]')];
       return lines.length===2 && lines.every(line=>line.getBBox().width>=line.ownerSVGElement.viewBox.baseVal.width-1);
     },null,{timeout:40000});
+    await checkWAN(page);
     await page.locator('#view').screenshot({path:path.join(out,'ports.png')});
   }
   await page.setViewportSize({width:390,height:844});
@@ -103,6 +119,7 @@ async function checkDemo(page,standalone,exportBook){
   for(let i=0;i<4;i++){
     await page.locator('#numbers').click();
     assert.deepEqual(await origins(),first);
+    await checkWAN(page);
   }
   await page.locator('#cable').click();
   await inspect(page,'down','down',!exportBook);
@@ -113,6 +130,7 @@ async function checkDemo(page,standalone,exportBook){
     assert.equal(await panel.locator('.cl-rate-total bdi').count(),2);
     assert.equal(await page.locator('.cl-rate-title').count(),1);
     assert.equal(await page.locator(box).nth(1).getAttribute('data-cl-link'),'down');
+    await checkWAN(page);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   }
   // Moving a port back into the list can restart its link animation.
@@ -140,6 +158,7 @@ async function simulate(engine,exportBook){
     assert.deepEqual(ids,['x86/64','x86/64']);
     await page.waitForLoadState('networkidle');
     await inspect(page,'up',null,!exportBook);
+    await checkWAN(page);
     const read=async()=>page.locator(bank).evaluate(section=>{
       const clean=section.cloneNode(true);
       clean.removeAttribute('style');
@@ -159,6 +178,7 @@ async function simulate(engine,exportBook){
     await inspect(page,'down',null,!exportBook);
     await switchSample('on');
     await inspect(page,'up','up',!exportBook);
+    await checkWAN(page);
     assert.deepEqual(errors,[]);
     if (exportBook) {
       const css=['cascade.css','optics.css','widgets.css','jacks.css','details.css','readings.css'].map(name=>fs.readFileSync(path.join(source,name),'utf8')).join('\n')

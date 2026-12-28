@@ -80,7 +80,7 @@ if(require.main===module)(async()=>{
     if(width>850)await p.waitForSelector('.cl-optical-edge[data-ready]');
     await p.waitForTimeout(170);
     samples.push(...await sample(p,['.brand span','#cl-nav .cl-group > span:last-child','#cl-nav a[aria-current]','#cl-exit a',
-       '#cl-title','.cl-arch','.cl-rate-label','.cl-rate-toggle','.cl-rate-ticks bdi',
+       '#cl-title','.cl-arch','.cl-rate-label','.cl-rate-toggle span','.cl-rate-source','.cl-rate-ticks bdi',
        '.cl-rate-total span','.cl-rate-total bdi','.cl-rate-value b','.cl-rate-value small']));
     // A fixed wallpaper mask covers the desktop window's bottom edge.
     // Bring every system row into the reading area before sampling it.
@@ -92,7 +92,8 @@ if(require.main===module)(async()=>{
     samples.push(...system);
     for(const [anchor,labels] of [
       ['.cl-ram',['[data-cap] .td:first-child','.cl-ram .cl-cap-value','.cl-ram .cl-cap-of','.cl-ram .cl-cap-pct']],
-      ['.cl-volumes',['.cl-volume','.cl-volumes .cl-cap-value','.cl-volumes .cl-cap-of','.cl-volumes .cl-cap-pct']],
+      ['.cl-up-group',['.cl-up-interface','.cl-up-kind','.cl-uplink .cl-up-value','.cl-up-stat summary strong']],
+      ['.cl-volumes',['.cl-volumes .td:first-child','.cl-volumes .cl-cap-value','.cl-volumes .cl-cap-of','.cl-volumes .cl-cap-pct']],
       ['.cl-port-list',['.cl-port-head span','.ifacebox[data-cl-link] .cl-speed','.ifacebox[data-cl-link] .cl-total']]
     ]){
       await p.locator(anchor).first().evaluate(el=>el.scrollIntoView({block:'center'}));

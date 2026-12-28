@@ -8,7 +8,7 @@ process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.resolve(__dirname, '../.work/brows
 const pw = require('playwright');
 const origin = 'http://127.0.0.1:8732';
 const MiB = 1024 ** 2;
-const mount = '/data/overlay2/' + 'a1b2c3d4'.repeat(8) + '/merged';
+const mount = '/data/docker/rootfs/overlayfs/' + 'a1b2c3d4'.repeat(8);
 const names = ['/', '/rom', '/tmp', '/dev', '/overlay'];
 const memory = '[data-cl-section="memory"]', disk = '[data-cl-section="storage"]';
 async function run(engine) {
@@ -45,9 +45,15 @@ async function run(engine) {
                     const block={device:'/dev/sda3',size:1000*MiB,free:(mode==='refreshed'?200:100)*MiB};
                     data.result=[
                         ...names.map(mount=>({...block,mount})),
-                        {...block,mount:'/data'}, {...block,mount:'/data/images'},
+                        {...block,mount:'/data'}, {...block,mount:'/data/docker'},
                         {...block,device:'overlay',mount}
                     ];
+                    if (mode==='independent') {
+                        data.result.reverse();
+                        data.result.push({...block,device:'/dev/sdb1',mount:'/other'},
+                            {...block,device:'overlay',mount:'/database/overlay/independent'},
+                            {...block,device:'overlay',mount:'/data/docker/different',free:75*MiB});
+                    }
                     if(mode==='small')data.result=[];
                 }
             }
@@ -77,48 +83,44 @@ async function run(engine) {
         };
         const axes = async ()=>{
             assert.equal(await p.locator(memory+' .cl-cap-axis:visible').count(),1);
-            assert.equal(await p.locator(disk+' .cl-cap-axis:visible').count(),1);
+            assert.equal(await p.locator(disk+' .cl-cap-axis:visible').count(),3);
+            assert.equal(await p.locator(memory+' [data-cap=available]').count(),0);
+            assert(!(await p.locator(memory+' .table').evaluate(t=>
+                [...t.rows].some(r=>r.cells[0].textContent.trim()===_('Total Available')))));
+            assert.equal(await p.locator(disk+' [aria-pressed]').count(),0);
             assert.equal(await p.locator('.cl-capacity .tr:has(.cbi-progressbar > div)').count(),0);
         };
-        const fill=()=>p.locator('.cl-cap-fill').evaluate(el=>parseFloat(el.style.width));
-        const active=()=>p.locator('.cl-volume[aria-pressed=true]').innerText();
-        const geometries=()=>p.locator('.cl-volumes .tr').evaluateAll(ns=>ns.map(n=>{
-            const {x,y,width,height}=n.getBoundingClientRect();
-            return [x,y+scrollY,width,height].map(Math.round);
-        }));
+        const fills=()=>p.locator('.cl-cap-fill').evaluateAll(els=>els.map(el=>parseFloat(el.style.width)));
         await go('zh-cn');
         await axes();
         const segments=()=>p.locator('.cl-ram .cl-cap-axis span').evaluateAll(ns=>ns.map(n=>parseFloat(n.style.width)));
         assert.deepEqual(await segments(),[20,21,4],'available, swap and cached cannot be added to used');
-        assert.equal(await p.locator('[data-cap=available] [role=meter]').getAttribute('aria-valuenow'),'78');
+        assert.equal(await p.locator('[data-cap=available]').count(),0);
         assert.equal(await p.locator('[data-cap=swap] [role=meter]').getAttribute('aria-valuenow'),'40');
-        assert.equal(await p.locator('.cl-volumes .tr').count(),4,'do not merge independent volumes');
-        assert.deepEqual(await p.locator('.cl-up-path').allTextContents(),['/data','/data/images',mount]);
-        assert.equal(await fill(),20);
-        const buttons=p.locator('.cl-volume');
-        const orig=await geometries();
-        for (const [i,w] of [20,0,90,90].entries()) {
-            await buttons.nth(i).tap();
-            assert.equal(await fill(),w);
-            assert.equal(await p.locator('.cl-volume[aria-pressed=true]').count(),1);
-            assert.deepEqual(await geometries(),orig,'selecting a volume shifted another row');
-        }
-        const token=p.locator('button.cl-up-path');
-        await token.click();
-        assert.equal(await token.getAttribute('aria-expanded'),'true');
-        assert.equal(await token.textContent(),mount);
-        await buttons.nth(2).focus();
-        await p.keyboard.press('Enter');
-        assert.equal(await active(),'/dev/sda3');
+        assert.equal(await p.locator('.cl-volumes .tr').count(),3,'root, temp and backing volume');
+        const paths=p.locator('.cl-up-path');
+        assert.deepEqual(await paths.allTextContents(),['/data','/data/docker',mount]);
+        assert.deepEqual(await fills(),[20,0,90]);
+        const toggle=p.locator('.cl-mount-toggle').first();
+        assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+        await toggle.tap();
+        assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+        assert.equal(await paths.last().innerText(),mount);
+        assert.equal(await paths.last().getAttribute('data-layer'),'overlay');
+        await toggle.focus();
         const y=await p.evaluate(()=>scrollY);
         await refresh('refreshed');
-        assert.equal(await fill(),80);
-        assert.equal(await active(),'/dev/sda3');
-        assert(await p.evaluate(()=>document.activeElement.matches('.cl-volume[aria-pressed=true]')));
+        assert.deepEqual(await fills(),[20,0,80]);
+        assert(await p.evaluate(()=>document.activeElement.matches('.cl-mount-toggle')));
         assert(Math.abs(await p.evaluate(()=>scrollY)-y)<=1,'a poll moved the viewport');
-        assert.equal(await token.getAttribute('aria-expanded'),'true');
+        assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+        await p.keyboard.press('Enter');
+        assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+        await refresh('independent');
+        assert.deepEqual((await fills()).sort((a,b)=>a-b),[0,20,90,90,90,92],
+            'equal-sized disks, unrelated paths, or different readings must not be combined');
         await refresh('small');
-        assert.equal(await fill(),20,'removed volume did not fall back to the root');
+        assert.deepEqual(await fills(),[20,0]);
         assert.equal(await p.locator('[data-cap=swap]').count(),0);
         assert.deepEqual(await segments(),[45,0,0]);
         await refresh('missing');
@@ -127,19 +129,20 @@ async function run(engine) {
         for(const locale of ['zh-cn','en','de','fr','ar','ja']){
             await go(locale);
             await axes();
+            await toggle.click();
             for(const width of [320,393,768,1152,1366,1440]){
                 await p.setViewportSize({width,height:880});
                 const problems=await p.evaluate(()=>{
                     const issues=[];
                     const rect=n=>n.getBoundingClientRect();
-                    for (const el of document.querySelectorAll('.cl-capacity,.cl-capacity .tr,.cl-capacity .td,.cl-up-path,.cl-volume,.cl-rate,.cl-rate-value,.cl-rate-total bdi')){
+                    for (const el of document.querySelectorAll('.cl-capacity,.cl-capacity .tr,.cl-capacity .td,.cl-up-path,.cl-mount-toggle,.cl-rate,.cl-rate-value,.cl-rate-total bdi')){
                         const r=rect(el);
                         if(r.width && (r.left < -1 || r.right>innerWidth+1 || el.clientWidth && el.scrollWidth>el.clientWidth+2))
                             issues.push([el.className,el.innerText.slice(0,25),r.x,r.right,el.scrollWidth,el.clientWidth]);
                     }
                     const row=document.querySelector('.cl-up-mount');
-                    const data=rect(row.lastElementChild), paths=[...row.querySelectorAll('.cl-up-path')].map(rect);
-                    if(paths.length!==2 || data.bottom>paths[0].top+1 || paths[0].bottom>paths[1].top+1)
+                    const data=rect(row.querySelector('.cl-cap-axis')), paths=[...row.querySelectorAll('.cl-up-path')].map(rect);
+                    if(paths.length!==3 || data.bottom>paths[0].top+1 || paths.some((p,i)=>i && paths[i-1].bottom>p.top+1))
                         issues.push(['paths mixed with usage',data,paths]);
                     for(const scale of document.querySelectorAll('.cl-cap-axis')){
                         const s=rect(scale), host=rect(scale.closest('.cbi-section'));
@@ -151,7 +154,7 @@ async function run(engine) {
             }
         }
         assert.deepEqual(errors,[]);
-        console.log('PASS',engine,'RAM, swap, 4 volumes, bind mounts, copy, focus, refresh and 36 localized layouts');
+        console.log('PASS',engine,'RAM, swap, independent bars, bind mounts, overlays, focus, refresh and 36 localized layouts');
     } finally {await b.close();}
 }
 (async()=>{for(const engine of ['webkit','chromium'])await run(engine)})().catch(e=>{console.error(e);process.exitCode=1;});

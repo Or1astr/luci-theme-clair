@@ -134,8 +134,7 @@ body.cl-auth .cl-login .cl-credentials label:focus-within > input { background:t
         display:block!important; pointer-events:none;
     }
     :is(.cl-net-row,.cl-net-status,tr[data-cl-lease])[data-cl-shutting] :is(.cl-net-controls,[data-cl-lease-field=action]) { pointer-events:none; }
-    .cl-app details[data-cl-shutting]::details-content,
-    .cl-app .cl-uplink[data-cl-shutting] details.cl-up-stat::details-content {
+    .cl-app details[data-cl-shutting]::details-content {
         display:block!important; content-visibility:visible!important;
         pointer-events:none;
     }

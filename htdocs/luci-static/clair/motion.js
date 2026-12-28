@@ -240,10 +240,9 @@
         if(group)return menuChange(group);
         const control=el.closest('.cl-net-toggle,.cl-lease-toggle,tr[data-cl-lease],.cbi-title [data-clickable],summary,.ci-more');
         if(!control)return;
-        let row=control.closest('.cl-net-row,.cl-net-status,tr[data-cl-lease],details,tr.ci-process,.cbi-section');
+        const row=control.closest('.cl-net-row,.cl-net-status,tr[data-cl-lease],details,tr.ci-process,.cbi-section');
         if(!row||row.matches('[data-cl-popup]'))return;
-        if(row.matches('details')&&getComputedStyle(row).display==='contents')row=row.closest('.cl-uplink');
-        if(!row||row.matches('.cbi-section')&&!control.closest('.cbi-title'))return;
+        if(row.matches('.cbi-section')&&!control.closest('.cbi-title'))return;
         const before=measure(row);
         requestAnimationFrame(()=>resize(before,row.offsetHeight));
     }
