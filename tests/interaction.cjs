@@ -331,7 +331,7 @@ async function run(engine) {
         await page.setViewportSize({width,height:870});
         await noPageScroll(count+' ports at '+width);
         const clipped=await page.locator(links).evaluateAll(ns=>ns.some(port=>{
-          const frame=port.getBoundingClientRect(),icon=port.querySelector('svg').getBoundingClientRect();
+          const frame=port.getBoundingClientRect(),icon=port.querySelector('.cl-jack').getBoundingClientRect();
           return port.scrollWidth>port.clientWidth+2 || icon.left<frame.left-1 || icon.right>frame.right+1;
         }));
         assert(!clipped,'Port clipping at '+width+' with '+count+' ports');

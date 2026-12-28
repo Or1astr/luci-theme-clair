@@ -6,91 +6,63 @@
 .cl-overview #view > [data-cl-section="network"]:not(.cl-folded):has(.cbi-progressbar) + .cbi-section {
     border-block-start:0; padding-block-start:.22rem;
 }
-/* Keep WAN throughput separate from individual port totals. */
-.cl-overview { --cl-up:#7251c5; --cl-down:#0866cb; }
-[data-darkmode=true] .cl-overview { --cl-up:#b6a0ff; --cl-down:#73bdff; }
-.cl-counter-label {
-    margin-inline:.7rem auto; color:var(--secondary);
-    font-size:.84rem; font-weight:420; letter-spacing:0;
-}
-/* The transfer totals and the live WAN summary have a common edge.
- * Keep the WAN content outside LuCI's periodically replaced port list. */
+/* The WAN belongs to the router, not to the physical port next to it. */
 .cl-overview #view {
-    --cl-port-pad:clamp(1rem,1.95cqw,1.5rem);
-    --cl-port-surface:linear-gradient(90deg,#e8f3ff,#eef3fe 42%,#f3f2fb);
+    --cl-port-pad:clamp(.85rem,4.5cqi,1.55rem);
+    --cl-rate-columns:minmax(0,1.14fr) repeat(3,minmax(0,1fr));
+    --cl-rate-gap:clamp(.6rem,2.5cqi,2rem);
+    --cl-up:#7044ac; --cl-down:#115b9f;
+    --cl-wan:linear-gradient(110deg,#f4f2fa,#ecf4fb);
+    row-gap:1.55rem;
 }
 [data-darkmode=true] .cl-overview #view {
-    --cl-port-surface:linear-gradient(90deg,#192d48,#202c44 53%,#292640);
+    --cl-up:#c6abf6; --cl-down:#87c9ff;
+    --cl-wan:linear-gradient(110deg,#262434,#1c2b3a);
 }
 .cl-overview #view .cl-rates {
-    order:-3; position:relative; min-width:0; display:grid; align-items:center;
-    grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,2fr);
-    padding:1rem .5rem 1.16rem;
-    background:var(--cl-port-surface); border-radius:var(--cl-panel-radius);
+    order:-3; min-width:0; display:grid; align-items:center; position:relative;
+    grid-template-columns:var(--cl-rate-columns);
+    padding:1.1rem var(--cl-port-pad) 1.28rem; gap:.66rem var(--cl-rate-gap);
+    background:var(--cl-wan); border-radius:var(--cl-panel-radius);
 }
+.cl-overview #view :has(> .cl-port-list) + .cl-rates { margin-top:.69rem; }
 .cl-overview #view .cl-folded > .cl-rates { display:none; }
-.cl-overview #view div:has(.ifacebox) + .cl-rates { border-start-start-radius:0; border-start-end-radius:0; }
-.cl-overview #view div:has(.ifacebox) + .cl-rates::before {
-    content:""; position:absolute; inset-block-start:0;
-    inset-inline:calc(var(--cl-port-pad) + .5rem); height:1px; background:var(--line);
+.cl-rate-title {
+    grid-area:1/1/2/3; font-size:1.03rem; font-weight:595;
+    margin:0; line-height:1.4; letter-spacing:-.012em;
 }
 .cl-rate,.cl-rate-plot [data-direction] { --series:var(--cl-down); }
 .cl-rate[data-direction=tx],.cl-rate-plot [data-direction=tx] { --series:var(--cl-up); }
-.cl-rate {
-    display:grid; grid-template-columns:2.25rem minmax(0,1fr); min-width:0;
-    padding-inline-start:var(--cl-port-pad); align-items:center; gap:.08rem .62rem;
-}
+.cl-rate { grid-row:2; display:grid; min-width:0; grid-template-columns:1.34rem minmax(0,1fr); gap:.23rem .32rem; align-items:center; }
 .cl-rate-icon {
-    display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:50%; grid-area:1/1/3/2;
-    background:color-mix(in srgb,var(--series) 13%,transparent);
-}
-.cl-rate-icon::after {
-    content:""; width:58%; height:58%; background:var(--series);
-    --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.05' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 16.5v-13m-5 5 5-5 5 5'/%3E%3C/svg%3E");
+    width:1.34rem; height:1.34rem; background:var(--series);
+    --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 16v-12m-5 5 5-5 5 5'/%3E%3C/svg%3E");
     -webkit-mask:var(--arrow) center/contain no-repeat; mask:var(--arrow) center/contain no-repeat;
 }
-.cl-rate[data-direction=rx] .cl-rate-icon::after { transform:rotate(180deg); }
-.cl-rate-label {
-    grid-area:1/2; color:var(--cl-section-ink); font-size:.91rem; font-weight:510; overflow-wrap:anywhere;
-}
+.cl-rate[data-direction=rx] .cl-rate-icon { transform:rotate(180deg); }
+.cl-rate-label { color:var(--series); font-size:.98rem; font-weight:570; overflow-wrap:anywhere; }
 .cl-rate-value {
-    grid-area:2/2; display:flex; flex-wrap:wrap; align-items:baseline; gap:.05rem .32rem;
-    line-height:1.19; font-size:clamp(1.4rem,2.65cqi,1.84rem); font-variant-numeric:tabular-nums;
+    grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:baseline; gap:.08rem .36rem;
+    line-height:1.17; font-size:clamp(1.58rem,7.3cqi,1.94rem); font-variant-numeric:tabular-nums;
 }
-.cl-rate-value b { font-weight:590; letter-spacing:-.035em; }
-.cl-rate-value small { color:var(--cl-section-ink); font-size:.88rem; font-weight:450; }
-.cl-rate-history {
-    min-width:0; margin-inline:var(--cl-port-pad); display:grid; gap:.3rem;
-}
+.cl-rate-value b { font-weight:605; letter-spacing:-.03em; }
+.cl-rate-value small { color:var(--cl-section-ink); font-size:.93rem; font-weight:470; }
+.cl-rate-history { min-width:0; display:grid; grid-area:1/3/3/-1; gap:.38rem; }
 .cl-rate-plot {
-    display:block; width:100%; height:3.45rem; min-width:0; pointer-events:none;
+    display:block; width:100%; height:4.55rem; min-width:0; pointer-events:none;
     border-bottom:1px solid var(--line); overflow:hidden;
 }
 .cl-rate-plot [data-direction] { color:var(--series); }
+@media (forced-colors:active) { .cl-rate-icon { background:CanvasText; forced-color-adjust:none; } }
 .cl-rate-ticks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start;
-    color:var(--cl-section-ink); font-size:.76rem; line-height:1.34; overflow-wrap:anywhere; text-align:center; }
+    color:var(--cl-section-ink); font-size:.8rem; line-height:1.34; overflow-wrap:anywhere; text-align:center; }
 .cl-rate-ticks bdi:first-child { text-align:left; }
 .cl-rate-ticks bdi:last-child { text-align:right; }
-@container (max-width:49rem) {
-    .cl-overview #view .cl-rates { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.78rem 0; }
-    .cl-rate-history { grid-column:1/-1; }
-    .cl-rate-plot { height:3.6rem; }
-}
-@container (max-width:37rem) {
-    .cl-overview #view { --cl-port-pad:1rem; row-gap:1.32rem; }
-    .cl-overview #view .cl-rates { padding:1rem 1rem .96rem; }
-    .cl-overview #view div:has(.ifacebox) + .cl-rates::before { inset-inline:1rem; }
-    .cl-rate { grid-template-columns:1.37rem minmax(0,1fr); gap:.23rem .42rem; padding-inline-start:.5rem; }
-    .cl-rate-label { font-size:.865rem; }
-    .cl-rate-icon { grid-area:1/1; width:1.37rem; height:1.37rem; }
-    .cl-rate-icon::after { width:74%; height:74%; }
-    .cl-rate-value { grid-area:2/1/3/3; font-size:clamp(1.22rem,6.7cqi,1.62rem); gap:.05rem .25rem; }
-    .cl-rate-value small { font-size:.82rem; }
-    .cl-rate-history { margin-inline:.5rem; }
-    .cl-rate-plot { height:3.45rem; }
-}
-@container (min-width:37.01rem) {
-    .cl-overview #view { row-gap:1.55rem; }
+@container (max-width:44rem) {
+    .cl-overview #view { row-gap:1.32rem; }
+    .cl-overview #view .cl-rates { grid-template-columns:repeat(2,minmax(0,1fr)); padding-block:1rem; gap:.67rem .9rem; }
+    .cl-rate-history { grid-area:3/1/4/-1; }
+    .cl-rate-plot { height:3.62rem; }
 }
 @container (min-width:30.01rem) {
     .cl-overview #view > [data-cl-section=system] .cl-device-table {

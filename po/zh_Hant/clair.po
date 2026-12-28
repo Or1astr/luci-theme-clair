@@ -152,10 +152,6 @@ msgid "Docker daemon"
 msgstr "Docker 背景服務"
 
 msgctxt "Clair"
-msgid "Download"
-msgstr "下載"
-
-msgctxt "Clair"
 msgid "Drop"
 msgstr "捨棄"
 
@@ -536,10 +532,6 @@ msgid "Tunes the garbage collector's aggressiveness by setting the percentage of
 msgstr "設定觸發下次記憶體回收前，允許堆積記憶體成長的百分比。"
 
 msgctxt "Clair"
-msgid "Upload"
-msgstr "上傳"
-
-msgctxt "Clair"
 msgid "Upload background"
 msgstr "上傳背景"
 
@@ -646,3 +638,19 @@ msgstr "找不到相符的規則或鏈"
 msgctxt "Clair"
 msgid "Total traffic"
 msgstr "累計流量"
+
+msgctxt "Clair"
+msgid "Total sent"
+msgstr "累計傳送"
+
+msgctxt "Clair"
+msgid "Total received"
+msgstr "累計接收"
+
+msgctxt "Clair"
+msgid "Link speed"
+msgstr "連線速率"
+
+msgctxt "Clair"
+msgid "WAN speed"
+msgstr "WAN 即時速率"

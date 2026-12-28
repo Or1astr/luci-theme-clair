@@ -649,72 +649,76 @@
             table.classList.add('cl-device-table');
         }
     }
-    // Keep the socket stationary on link changes. All marks share the
-    // inherited symbol colour and remain legible at small sizes.
+    // The overview and the device picker use the same two Ethernet masks.
     function portSymbol() {
-        const ns='http://www.w3.org/2000/svg';
-        const svg=document.createElementNS(ns,'svg');
-        svg.setAttribute('viewBox','0 0 32 32');
-        svg.setAttribute('class','cl-jack');
-        svg.setAttribute('role','img');
-        svg.setAttribute('focusable','false');
-        const mark=(name,d)=>{
-            const path=document.createElementNS(ns,'path');
-            path.setAttribute('class','cl-'+name);
-            path.setAttribute('d',d);
-            svg.append(path);
-        };
-        mark('socket','M9 7.5 2 16l7 8.5M23 7.5l7 8.5-7 8.5');
-        mark('pins','M18.8 9.75l-5.6 12.5');
-        mark('cable','M10.2 16h.01M16 16h.01M21.8 16h.01');
-        return svg;
+        const symbol = el('span', 'cl-jack');
+        symbol.setAttribute('role', 'img');
+        symbol.append(el('span', 'cl-pins'), el('span', 'cl-cable'));
+        return symbol;
     }
 
-    // Port status redraws its own list on each poll. Animate only a
-    // change for the same port, never initial paint or counter updates.
+    // Counters belong to the physical interface, even when the WAN is a
+    // tunnel or several ports belong to the same bridge.
+    function portCounters(port) {
+        const counters = one(':scope > .ifacebox-body:last-of-type > .cbi-tooltip-container', port);
+        if (!counters) return;
+        for (const node of Array.from(counters.childNodes)) {
+            if (node.nodeType !== Node.TEXT_NODE) continue;
+            const match = /^([▲▼])\s*(.+)$/.exec(node.textContent.trim());
+            if (!match) continue;
+            const tx = match[1] === '▲';
+            const item = el('span', 'cl-total');
+            item.dataset.direction = tx ? 'tx' : 'rx';
+            item.append(el('span', 'cl-direction', (tx ? _('Transmitted bytes') : _('Received bytes')) + ' '),
+                document.createTextNode(match[2]));
+            node.replaceWith(item);
+        }
+    }
+
+    // LuCI replaces the port list on each poll. Keep one header per list
+    // and animate changes by device name, never by the visual row index.
     function followPorts(container) {
+        const head = el('div', 'cl-port-head');
+        head.setAttribute('aria-hidden', 'true');
+        head.append(el('span', '', _('Port')), el('span', '', _('Link speed', 'Clair')),
+            el('span', '', _('Total sent', 'Clair')), el('span', '', _('Total received', 'Clair')));
         let previous = new Map();
         function paint() {
+            const grid = one(':scope > div:has(> .ifacebox)', container);
+            if (!grid) { previous.clear(); return; }
+            grid.classList.add('cl-port-list');
+            grid.setAttribute('role', 'group');
+            grid.setAttribute('aria-label', _('Total traffic', 'Clair'));
+            if (!one(':scope > .cl-port-head', grid)) grid.prepend(head);
             const current = new Map();
-            for (const port of all(':scope > div > .ifacebox', container)) {
+            for (const port of all(':scope > .ifacebox', grid)) {
                 const name = one(':scope > .ifacebox-head', port)?.textContent.trim();
                 const icon = one(':scope > .ifacebox-body > img', port);
                 const link = icon && /\/port_(pse_)?(up|down)\.svg$/.exec(new URL(icon.src).pathname);
-                if (!name || !link) continue;
+                let symbol = one(':scope > .cl-jack', port);
+                portCounters(port);
+                if (!name || !link) {
+                    symbol?.remove();
+                    delete port.dataset.clLink;
+                    delete port.dataset.clChange;
+                    continue;
+                }
                 const state = link[2];
                 current.set(name, state);
                 if (previous.has(name) && previous.get(name) !== state)
                     port.dataset.clChange = state;
                 else delete port.dataset.clChange;
 
-                let symbol = one(':scope > .cl-jack', port);
                 if (!symbol) {
                     symbol = portSymbol();
                     port.append(symbol);
                 }
                 port.dataset.clLink = state;
-                port.toggleAttribute('data-cl-poe', !!link[1]);
                 const connected = state === 'up' ? _('Connected') : _('Not connected');
                 symbol.setAttribute('aria-label', name + ' ' + connected + (link[1] ? ' PoE' : ''));
-                const speed = icon.parentElement;
-                for (const n of Array.from(speed.childNodes)) {
+                for (const n of Array.from(icon.parentElement.childNodes)) {
                     if (n.nodeType === Node.TEXT_NODE && n.textContent.trim())
                         n.replaceWith(el('span', 'cl-speed', n.textContent));
-                }
-
-                const totals = one(':scope > .ifacebox-body:last-of-type > .cbi-tooltip-container', port);
-                if (!totals) continue;
-                for (const n of Array.from(totals.childNodes)) {
-                    if (n.nodeType !== Node.TEXT_NODE) continue;
-                    const counter = /^([▲▼])\s*(.+)$/.exec(n.textContent.trim());
-                    if (!counter) continue;
-                    const up = counter[1] === '▲';
-                    const item = el('span', 'cl-total');
-                    const arrow = el('span', 'cl-direction', up ? '↑' : '↓');
-                    arrow.setAttribute('aria-hidden','true');
-                    item.append(arrow, document.createTextNode(counter[2]));
-                    item.title = up ? _('Upload', 'Clair') : _('Download', 'Clair');
-                    n.replaceWith(item);
                 }
             }
             previous = current;
@@ -732,12 +736,8 @@
         const kind = ['System', 'Memory', 'Storage', 'Port status', 'Network'].find(s => _(s) === label);
         if (!kind) return;
         section.dataset.clSection = kind.toLowerCase().replace(' ', '-');
-        if (kind === 'Port status' && section.lastElementChild) {
-            const title=one('.cbi-title h3,.cl-legacy-title',section);
-            if (title?.firstChild?.nodeType===Node.TEXT_NODE)
-                title.firstChild.after(el('span','cl-counter-label',_('Total traffic','Clair')));
+        if (kind === 'Port status' && section.lastElementChild)
             followPorts(section.lastElementChild);
-        }
         if (kind === 'System') {
             const container = section.lastElementChild;
             if (!container) return;

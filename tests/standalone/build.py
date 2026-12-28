@@ -285,7 +285,7 @@ class Export:
         if ports.is_file():
             for n in Capture(ports.read_text()).body.elements('div'):
                 if 'data-cl-link' in n.attrs and any(s.attrs.get('aria-label', '').startswith('eth1 ')
-                                                       for s in n.elements('svg')):
+                                                       for s in n.elements() if 'cl-jack' in s.attrs.get('class', '').split()):
                     cable[n.attrs['data-cl-link']] = self.clean(n)
         return {'pages': pages, 'dialogs': dialogs, 'parents': DIALOGS, 'chrome': chrome,
                 'images': self.assets, 'cable': cable}

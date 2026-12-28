@@ -311,7 +311,7 @@ body[data-route="admin-services-tailscale"] #cbi-tailscale {
 }
 #view.cl-package-manager .controls .control-group .btn:not([disabled]):hover { background:var(--hover); }
 #view.cl-package-manager .controls .control-group .btn[data-command=update] {
-    color:var(--on-primary); background:var(--primary);
+    color:var(--cl-command-ink); background:var(--cl-command-bg); box-shadow:var(--cl-command-shadow);
 }
 #view.cl-package-manager .controls > div:has(input[type=radio]) > div {
     display:flex; flex-wrap:wrap; align-items:center; gap:0 .45rem; font-size:0;

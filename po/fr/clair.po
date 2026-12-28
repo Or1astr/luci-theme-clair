@@ -152,10 +152,6 @@ msgid "Docker daemon"
 msgstr "Démon Docker"
 
 msgctxt "Clair"
-msgid "Download"
-msgstr "Réception"
-
-msgctxt "Clair"
 msgid "Drop"
 msgstr "Ignorer"
 
@@ -536,10 +532,6 @@ msgid "Tunes the garbage collector's aggressiveness by setting the percentage of
 msgstr "Définit le taux de croissance du tas autorisé avant le déclenchement du prochain cycle de récupération de mémoire."
 
 msgctxt "Clair"
-msgid "Upload"
-msgstr "Envoi"
-
-msgctxt "Clair"
 msgid "Upload background"
 msgstr "Importer un arrière-plan"
 
@@ -646,3 +638,19 @@ msgstr "Aucune règle ou chaîne correspondante"
 msgctxt "Clair"
 msgid "Total traffic"
 msgstr "Trafic cumulé"
+
+msgctxt "Clair"
+msgid "Total sent"
+msgstr "Total émis"
+
+msgctxt "Clair"
+msgid "Total received"
+msgstr "Total reçu"
+
+msgctxt "Clair"
+msgid "Link speed"
+msgstr "Liaison"
+
+msgctxt "Clair"
+msgid "WAN speed"
+msgstr "Débit WAN"

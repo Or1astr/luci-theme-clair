@@ -62,13 +62,14 @@ for(const w of [393,320,768,1440]){
   if(key==='overview'){
     const columns=new Set(all('.ifacebox[data-cl-link]').map(el=>{const [a,b]=el.querySelectorAll('.cl-total');return Math.abs(a.getBoundingClientRect().top-b.getBoundingClientRect().top)<2}));
     if(columns.size>1)problems.push('inconsistent port layouts');
-    if(q('.cl-total').textContent!=='↑'+val)problems.push(['value lost',q('.cl-total').textContent]);
+    if(!q('.cl-total').matches('[data-direction="tx"]')||q('.cl-total').lastChild.data!==val)
+      problems.push(['value lost',q('.cl-total').textContent]);
     for(const n of all('.cl-total')){
       const range=document.createRange(),t=n.lastChild;
       range.selectNodeContents(t);
-      const r=range.getBoundingClientRect(),anchor=n.querySelector('.cl-direction').getBoundingClientRect();
+      const r=range.getBoundingClientRect(),column=n.getBoundingClientRect();
       entries.push(['port value',r.left,r.top]);
-      if(r.height>23 || r.right>n.parentElement.getBoundingClientRect().right+1 || r.left-anchor.right>6)problems.push(['split port',r.width,r.height,r.left-anchor.right]);
+      if(r.height>23 || r.right>column.right+1 || Math.abs(r.left-column.left)>1)problems.push(['split port',r.width,r.height,column.width]);
       const i=t.data.indexOf(' ');range.setStart(t,i);range.setEnd(t,i+1);
       if(range.getBoundingClientRect().width>6)problems.push('padded spaces');
     }

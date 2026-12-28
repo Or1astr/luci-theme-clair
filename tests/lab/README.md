@@ -81,3 +81,11 @@ node tests/ports.cjs
 - `action-width` 用模拟响应切换启动项状态。`tab-stability` 检查长短页签往返、键盘操作、减少动态效果及滚动空间释放。
 - `device-icons` 和 `argon` 分别提供设备状态、主题配置和背景文件的本地样例。`zones-align` 分别在标准样例与加载 LuCI 中文防火墙词库的样例中验证。
 - `ports` 会额外生成 `review/ports.html`，可离线查看实际主题代码绘出的趋势图，切换深浅色、模拟端口插拔和读数变化。
+
+## 0.1.16 多网口与手机顶栏
+
+本地服务使用上面的 8732、8738 和 8743 端口。使用 `node tests/regression.cjs port-counts mobile-header rates` 运行三项检查。
+
+- `node tests/port-counts.cjs --capture` 拦截本机样例的设备、计数与 PoE 数据，用原生 LuCI 端口视图对照核验。截图在 `.work/v0116/matrix/`。
+- `node tests/mobile-header.cjs --capture` 检查滚动阈值两侧的颜色、吸顶位置、浏览器可见高度变化、抽屉与无障碍选项。截图在 `.work/v0116/scroll/`。
+- `node tests/ports.cjs` 生成 `review/ports.html`，可在样例中切换 2、4、6、8 口。实际硬件按 LuCI 返回的端口列表自动排列。

@@ -185,7 +185,9 @@
 #maincontent .oc .select-popup-footer [onclick*="restore_config"] {
     color:var(--warning); background:var(--warning-fill);
 }
-#maincontent .oc .select-popup-footer [onclick*="backup_file"] {color:white;background:var(--primary)}
+#maincontent .oc .select-popup-footer [onclick*="backup_file"] {
+    color:var(--cl-command-ink); background:var(--cl-command-bg); box-shadow:var(--cl-command-shadow);
+}
 #maincontent .oc .select-popup-footer.log-footer {border:none;padding-top:0}
 #maincontent .oc .select-popup-footer.log-footer #del_log_button {order:1;grid-column:1/-1;margin-top:.5rem}
 #maincontent .oc .oc-tabmenu {gap:.2rem; padding:4px; border-radius:1.55rem; background:var(--fill);overflow-x:auto}

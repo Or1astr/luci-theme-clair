@@ -152,10 +152,6 @@ msgid "Docker daemon"
 msgstr "Demonio de Docker"
 
 msgctxt "Clair"
-msgid "Download"
-msgstr "Bajada"
-
-msgctxt "Clair"
 msgid "Drop"
 msgstr "Descartar"
 
@@ -536,10 +532,6 @@ msgid "Tunes the garbage collector's aggressiveness by setting the percentage of
 msgstr "Define el porcentaje de crecimiento permitido del montículo antes de iniciar el siguiente ciclo de recolección de basura."
 
 msgctxt "Clair"
-msgid "Upload"
-msgstr "Subida"
-
-msgctxt "Clair"
 msgid "Upload background"
 msgstr "Subir fondo"
 
@@ -646,3 +638,19 @@ msgstr "No hay reglas ni cadenas coincidentes"
 msgctxt "Clair"
 msgid "Total traffic"
 msgstr "Tráfico total"
+
+msgctxt "Clair"
+msgid "Total sent"
+msgstr "Enviados"
+
+msgctxt "Clair"
+msgid "Total received"
+msgstr "Recibidos"
+
+msgctxt "Clair"
+msgid "Link speed"
+msgstr "Enlace"
+
+msgctxt "Clair"
+msgid "WAN speed"
+msgstr "Velocidad WAN"

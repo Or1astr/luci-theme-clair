@@ -110,9 +110,9 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
     .cl-login .cl-credentials label input:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
 }
 .cl-login .cl-submit {
-    position:relative; border-radius:var(--cl-command-radius); color:white; box-shadow:none;
+    position:relative; border-radius:var(--cl-command-radius); color:var(--cl-ink); box-shadow:var(--cl-command-shadow);
     margin-top:1rem; min-height:calc(2 * var(--cl-control-r)); font-size:1.03rem; font-weight:560;
-    background:#0265dc; border:none; width:100%; padding:.6rem 1rem;
+    background:var(--cl-command-fill); border:none; width:100%; padding:.6rem 1rem;
     transition:filter .15s, transform .15s var(--ease);
 }
 .cl-submit:hover { filter:brightness(1.035); }
@@ -209,14 +209,24 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
     #cl-side #cl-search { height: 2.35rem; }
 }
 @media (max-width:850px) {
-    body.cl-app { background:var(--canvas); }
-    body.cl-app::before {
-        height: 24rem; opacity:.17;
-        mask-image:linear-gradient(#000,transparent 92%);
-        -webkit-mask-image:linear-gradient(#000,transparent 92%);
+    /* Anchor the fade and the artwork together. Paint the same crop behind
+     * the sticky controls so scrolling content cannot show through them. */
+    body.cl-app {
+        --cl-wash:rgb(255 255 255 / 83%);
+        --cl-paper:linear-gradient(var(--cl-wash),var(--canvas) 14rem),
+                   var(--cl-art) center/cover no-repeat var(--canvas);
+        background:var(--canvas);
     }
-    [data-darkmode="true"] body.cl-app::before { opacity:.29; }
-    #cl-workspace { background: linear-gradient(to bottom,transparent,var(--canvas) 23rem); }
+    [data-darkmode="true"] body.cl-app { --cl-wash:rgb(20 20 22 / 71%); }
+    body.cl-app::before { height:24rem; background:var(--cl-paper); }
+    #cl-workspace > #cl-bar {
+        background:var(--cl-paper);
+        background-position:center, center calc(50% + (24rem - var(--bar-height) - env(safe-area-inset-top,0px)) / 2);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+    }
+    @media (max-height:430px) {
+        #cl-workspace > #cl-bar { background:transparent; box-shadow:none; }
+    }
     /* WebKit can flatten backdrop filters on a moving layer. Blur the
        content once, below the actual drawer, while the document is inert. */
     body.cl-drawer #cl-side, [data-darkmode="true"] body.cl-drawer #cl-side {
@@ -232,6 +242,7 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
     #cl-side .cl-icon { box-shadow:none; background:var(--cl-well); }
 }
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
+    body.cl-app { --cl-paper:var(--canvas); }
     body.cl-auth::before, body.cl-app::before, body.cl-auth::after, body.cl-app::after,
     .cl-optical-edge { display:none; }
     #cl-workspace, body.cl-auth,body.cl-app,body.cl-auth .cl-login,body.cl-app #cl-side,

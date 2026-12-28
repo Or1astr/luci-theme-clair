@@ -15,12 +15,18 @@
     }
 
     const panel = element('section', 'cl-rates');
-    panel.setAttribute('aria-label', 'WAN');
+    const title = element('h4', 'cl-rate-title', _('WAN speed', 'Clair'));
+    title.id = 'cl-wan-speed';
+    panel.setAttribute('aria-labelledby', title.id);
+    panel.append(title);
     const units = ['B/s', 'KiB/s', 'MiB/s', 'GiB/s'];
     const locale = document.documentElement.lang || undefined;
     const number = new Intl.NumberFormat(locale,
         { maximumSignificantDigits: 3, useGrouping: false });
-    const windowSize = 30, maxAge = 8;
+    // Join LuCI's refresh cadence. Its history provider already records
+    // the intervening seconds; a second, faster task only wakes the router.
+    const interval = Math.max(2, Number(L.env.pollinterval) || 5);
+    const windowSize = 30, maxAge = 8, displayAge = Math.max(maxAge, interval + 3);
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
     function svg(tag, attrs) {
@@ -115,7 +121,7 @@
         const advancing = same && time > clock.time &&
             Math.abs((time - clock.time) - (now - clock.seen)) < maxAge;
         const fresh = advancing || Math.abs(time - Date.now() / 1000) < maxAge;
-        clock = { devices, time, seen: now, expires: now + (fresh ? maxAge : 0) };
+        clock = { devices, time, seen: now, expires: now + (fresh ? displayAge : 0) };
         return clock.expires - now;
     }
 
@@ -239,17 +245,17 @@
                 frame = 0;
             }
         };
-        const tabChanged = () => document.hidden ? suspend() : poll();
+        const tabChanged = () => document.hidden ? suspend() : pollWAN();
         function disable() {
             clearTimeout(expiry);
             paint([]);
             visibility?.disconnect();
             document.removeEventListener('poll-stop', suspend);
             document.removeEventListener('visibilitychange', tabChanged);
-            L.Poll.remove(poll);
+            L.Poll.remove(pollWAN);
             panel.remove();
         }
-        async function poll() {
+        async function pollWAN() {
             if (busy || !active()) return;
             busy = true;
             const current = generation;
@@ -287,13 +293,13 @@
             visible = false;
             visibility = new IntersectionObserver(entries => {
                 visible = entries[entries.length - 1].isIntersecting;
-                if (visible) poll();
+                if (visible) pollWAN();
                 else suspend();
             });
             visibility.observe(panel);
         }
-        L.Poll.add(poll, 2);
-        if (visible) poll();
+        L.Poll.add(pollWAN, interval);
+        if (visible) pollWAN();
     }
 
     // The native view primes and refreshes network's shared cache itself.

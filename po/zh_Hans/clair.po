@@ -152,10 +152,6 @@ msgid "Docker daemon"
 msgstr "守护进程"
 
 msgctxt "Clair"
-msgid "Download"
-msgstr "下行"
-
-msgctxt "Clair"
 msgid "Drop"
 msgstr "丢弃"
 
@@ -536,10 +532,6 @@ msgid "Tunes the garbage collector's aggressiveness by setting the percentage of
 msgstr "设置触发下一次垃圾回收前允许的堆内存增长百分比。"
 
 msgctxt "Clair"
-msgid "Upload"
-msgstr "上行"
-
-msgctxt "Clair"
 msgid "Upload background"
 msgstr "上传背景"
 
@@ -646,3 +638,19 @@ msgstr "没有匹配的规则或链"
 msgctxt "Clair"
 msgid "Total traffic"
 msgstr "累计流量"
+
+msgctxt "Clair"
+msgid "Total sent"
+msgstr "累计发送"
+
+msgctxt "Clair"
+msgid "Total received"
+msgstr "累计接收"
+
+msgctxt "Clair"
+msgid "Link speed"
+msgstr "链路速率"
+
+msgctxt "Clair"
+msgid "WAN speed"
+msgstr "WAN 实时速率"

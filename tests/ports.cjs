@@ -1,5 +1,5 @@
 // Test a real LuCI status refresh with synthetic carrier data and make an
-// isolated, static port preview. All requests are limited to the local lab.
+// isolated, interactive port preview. All requests are limited to the local lab.
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'), lab='http://127.0.0.1:8732';
@@ -18,13 +18,13 @@ async function inspect(page,state,change,reduced){
     {selector:box,state},{timeout:11000});
   await page.waitForTimeout(270);
   const ports=await page.locator(box).evaluateAll(nodes=>nodes.map(n=>{
-    const svg=n.querySelector('.cl-jack');
+    const icon=n.querySelector('.cl-jack');
     const speed=n.querySelector('.ifacebox-body:nth-child(2) span');
     return {port:n.querySelector('.ifacebox-head').textContent,link:n.dataset.clLink,change:n.dataset.clChange||null,
-      label:svg?.getAttribute('aria-label'),width:svg?.getBoundingClientRect().width,speed:speed?.textContent,
-      cable:getComputedStyle(svg.querySelector('.cl-cable')).opacity,
-      pins:getComputedStyle(svg.querySelector('.cl-pins')).opacity,
-      motion:getComputedStyle(svg.querySelector('.cl-cable')).animationName,
+      label:icon?.getAttribute('aria-label'),width:icon?.getBoundingClientRect().width,speed:speed?.textContent,
+      cable:getComputedStyle(icon.querySelector('.cl-cable')).opacity,
+      pins:getComputedStyle(icon.querySelector('.cl-pins')).opacity,
+      motion:getComputedStyle(icon.querySelector('.cl-cable')).animationName,
       counters:n.querySelectorAll('.cl-total').length};
   }));
   assert.deepEqual(ports.map(n=>n.port),['eth0','eth1','eth2','eth3']);
@@ -81,6 +81,8 @@ async function simulate(engine,exportBook){
     assert.deepEqual(errors,[]);
     if (exportBook) {
       const css=['cascade.css','optics.css','widgets.css','jacks.css','details.css','readings.css'].map(name=>fs.readFileSync(path.join(source,name),'utf8')).join('\n')
+        .replace(/url\("(ethernet|port-down)\.svg"\)/g,(_,file)=>
+          'url("data:image/svg+xml;base64,'+fs.readFileSync(path.join(source,file+'.svg')).toString('base64')+'")')
         .replace(/url\(["']?[^()"']+\.(?:svg|webp)(?:#[\w-]+)?["']?\)/g,'none');
       const demo=fs.readFileSync(path.join(__dirname,'ports.html'),'utf8')
         .replace('/*STYLES*/',()=>css)
@@ -112,6 +114,14 @@ async function simulate(engine,exportBook){
       }
       await page.locator('#cable').click();
       await inspect(page,'down','down',false);
+      for (const count of [2,6,8,4]){
+        await page.locator('#counts [data-count="'+count+'"]').click();
+        assert.equal(await page.locator(box).count(),count);
+        assert.equal(await page.locator('.cl-port-head').count(),1);
+        assert.equal(await page.locator('.cl-rate-title').count(),1);
+        assert.equal(await page.locator(box).nth(1).getAttribute('data-cl-link'),'down');
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      }
       await page.screenshot({path:path.join(work,'ports-mobile.png')});
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       assert.deepEqual(errors,[]);

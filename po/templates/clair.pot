@@ -151,10 +151,6 @@ msgid "Docker daemon"
 msgstr ""
 
 msgctxt "Clair"
-msgid "Download"
-msgstr ""
-
-msgctxt "Clair"
 msgid "Drop"
 msgstr ""
 
@@ -535,10 +531,6 @@ msgid "Tunes the garbage collector's aggressiveness by setting the percentage of
 msgstr ""
 
 msgctxt "Clair"
-msgid "Upload"
-msgstr ""
-
-msgctxt "Clair"
 msgid "Upload background"
 msgstr ""
 
@@ -644,4 +636,20 @@ msgstr ""
 
 msgctxt "Clair"
 msgid "Total traffic"
+msgstr ""
+
+msgctxt "Clair"
+msgid "Total sent"
+msgstr ""
+
+msgctxt "Clair"
+msgid "Total received"
+msgstr ""
+
+msgctxt "Clair"
+msgid "Link speed"
+msgstr ""
+
+msgctxt "Clair"
+msgid "WAN speed"
 msgstr ""

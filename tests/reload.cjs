@@ -96,14 +96,28 @@ async function check(engine,browser,width) {
        await p.reload({waitUntil:'domcontentloaded'});
        await Promise.race([pending,new Promise((_,reject)=>{alarm=setTimeout(()=>reject(Error(label+' missing request')),4500)})]);
        await p.waitForTimeout(610);
-       if (action==='wheel')await p.mouse.wheel(0,90);
+       if (action==='wheel') {
+          // The browser may still be applying the wheel gesture when the
+          // delayed response arrives. Record any programmatic restoration
+          // separately and let the native gesture finish before comparing.
+          await p.evaluate(()=>{
+             const scroll=window.scrollTo;
+             window.restorations=[];
+             window.scrollTo=function(...args){
+                window.restorations.push(args);
+                return scroll.apply(this,args);
+             };
+          });
+          await p.mouse.wheel(0,90);
+       }
        if (action==='touch')await p.evaluate(()=>window.dispatchEvent(new Event('touchstart')));
        if (action==='pointer')await p.mouse.click(10,180);
        if (action==='keyboard')await p.keyboard.press('Home');
-       await p.waitForTimeout(125);
+       await p.waitForTimeout(action==='wheel'?320:125);
        afterInput=await position();
     } finally {clearTimeout(alarm);release();gate=null}
     await ready(rows);
+    if (action==='wheel')assert.deepEqual(await p.evaluate(()=>window.restorations),[],label+' restored after wheel input');
     await near(action==='restore'?y:afterInput,'during load '+action);
     const shifted=await move(.32);
     await p.waitForTimeout(580);

@@ -152,10 +152,6 @@ msgid "Docker daemon"
 msgstr "Docker-Dienst"
 
 msgctxt "Clair"
-msgid "Download"
-msgstr "Download"
-
-msgctxt "Clair"
 msgid "Drop"
 msgstr "Verwerfen"
 
@@ -536,10 +532,6 @@ msgid "Tunes the garbage collector's aggressiveness by setting the percentage of
 msgstr "Legt fest, um wie viel Prozent der Heap wachsen darf, bevor die nächste Speicherbereinigung beginnt."
 
 msgctxt "Clair"
-msgid "Upload"
-msgstr "Upload"
-
-msgctxt "Clair"
 msgid "Upload background"
 msgstr "Hintergrund hochladen"
 
@@ -646,3 +638,19 @@ msgstr "Keine passenden Regeln oder Ketten"
 msgctxt "Clair"
 msgid "Total traffic"
 msgstr "Daten gesamt"
+
+msgctxt "Clair"
+msgid "Total sent"
+msgstr "Gesendet"
+
+msgctxt "Clair"
+msgid "Total received"
+msgstr "Empfangen"
+
+msgctxt "Clair"
+msgid "Link speed"
+msgstr "Verbindung"
+
+msgctxt "Clair"
+msgid "WAN speed"
+msgstr "WAN-Datenrate"

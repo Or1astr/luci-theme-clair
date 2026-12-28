@@ -70,8 +70,9 @@ async function run(engine) {
         // can be tested deterministically without racing unrelated status updates.
         await p.evaluate(() => {
             clearInterval(L.Poll.timer);
-            const tasks = L.Poll.queue.filter(e => e.i === 2);
-            if (tasks.length !== 1) throw new Error('Expected one two-second WAN task');
+            const tasks = L.Poll.queue.filter(e => e.fn.name === 'pollWAN');
+            if (tasks.length !== 1 || tasks[0].i !== L.env.pollinterval || tasks[0].i !== 5)
+                throw new Error('Expected one WAN task on the native five-second schedule');
             window.sampleRates = tasks[0].fn;
         });
         const initialDumps = dumps;

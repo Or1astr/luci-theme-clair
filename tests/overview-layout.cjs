@@ -63,7 +63,7 @@ async function check(engine) {
         await p.waitForSelector('.cl-rate-line[d]');
         await p.evaluate(() => {
             clearInterval(L.Poll.timer);
-            window.fetchRate = L.Poll.queue.find(t => t.i === 2).fn;
+            window.fetchRate = L.Poll.queue.find(t => t.fn.name === 'pollWAN').fn;
         });
         await p.waitForTimeout(300);
         assert.equal(await p.locator('.cl-rate-ticks > *').count(), 3);

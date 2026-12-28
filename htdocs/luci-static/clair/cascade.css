@@ -21,9 +21,10 @@
     --cl-control-radius: .875rem;
     --cl-panel-radius: 1.375rem;
     --cl-command-radius: 999px;
-    --cl-command-ink: #064c9d;
-    --cl-command-bg: linear-gradient(112deg,rgb(33 140 249 / 19%),rgb(64 120 244 / 15%));
-    --cl-command-shadow: inset 0 0 0 1px rgb(30 103 190 / 9%), 0 2px 6px rgb(23 88 166 / 6%);
+    --cl-command-ink: #1e426a;
+    --cl-command-fill: #e8edf4;
+    --cl-command-bg: linear-gradient(115deg,rgb(227 235 246 / 94%),rgb(234 237 245 / 94%));
+    --cl-command-shadow: inset 0 0 0 1px rgb(46 75 111 / 9%), 0 2px 5px rgb(36 56 84 / 5%);
     --primary: var(--cl-action);
     --on-primary: white;
     --tint: #e6f0ff;
@@ -101,9 +102,10 @@
     --accent: #8ac0ff;
     --meter: #66aaff;
     --cl-action: #2066c5;
-    --cl-command-ink: #b7daff;
-    --cl-command-bg: linear-gradient(112deg,rgb(38 141 253 / 34%),rgb(73 129 255 / 26%));
-    --cl-command-shadow: inset 0 0 0 1px rgb(154 204 255 / 14%);
+    --cl-command-ink: #d9e9fc;
+    --cl-command-fill: #343e4c;
+    --cl-command-bg: linear-gradient(115deg,rgb(52 64 80 / 94%),rgb(52 58 72 / 94%));
+    --cl-command-shadow: inset 0 0 0 1px rgb(195 217 241 / 12%);
     --primary: var(--cl-action);
     --tint: #19385f;
     --focus: #7fbdff;
@@ -567,8 +569,8 @@ select[multiple] { min-height: 6rem; }
 :is(.btn,.cbi-button):is(.primary,.cbi-button-action.important,.cbi-button-positive.important),
 .cbi-page-actions .cbi-button-apply, .modal .cbi-button-apply, .modal .cbi-button-save,
 .cbi-page-actions:not(:has(.cbi-button-apply,.cbi-button-negative)) .cbi-button-save {
-    --btn-bg: var(--primary); --btn-fg: var(--on-primary);
-    box-shadow: inset 0 1px rgb(255 255 255 / 19%),inset 0 -1px rgb(7 43 76 / 7%);
+    --btn-bg: var(--cl-command-fill); --btn-fg: var(--cl-command-ink);
+    box-shadow: var(--cl-command-shadow); font-weight:570;
 }
 :is(.btn,.cbi-button):is(.danger,.error,.negative,.cbi-button-remove,.cbi-button-negative), .cbi-section-remove .cbi-button {
     --btn-fg: var(--danger); --btn-bg: var(--danger-fill);
@@ -1566,7 +1568,7 @@ body.modal-overlay-active :is(#cl-workspace,#cl-side) { filter: saturate(.83) bl
     .cl-overview #view .cl-device-table .tr:is([data-cl-field="uptime"],[data-cl-field="load"]) > .td:last-child { font-size:.918rem; }
 }
 @media(max-width:850px){
-    .cl-app #cl-bar.cl-scrolled { background:var(--canvas); }
+    .cl-app #cl-bar.cl-scrolled { box-shadow:0 .7px var(--line); }
     .cl-app #maincontent { padding-bottom: max(1.35rem,env(safe-area-inset-bottom)); }
 }
 
@@ -1670,7 +1672,7 @@ body.modal-overlay-active :is(#cl-workspace,#cl-side) { filter: saturate(.83) bl
 }
 #view .apm-page .apm-toolbar .apm-actions a.btn { color:var(--secondary); background:none; }
 #view .apm-page .apm-toolbar .apm-actions button.cbi-button-action:not(:disabled) {
-    background:var(--primary); color:var(--on-primary);
+    background:var(--cl-command-bg); color:var(--cl-command-ink); box-shadow:var(--cl-command-shadow);
 }
 #view .apm-page .apm-card .cl-ap-links {
     display:flex; align-items:stretch; gap:.55rem; margin-block-start:auto; padding-top:.8rem;

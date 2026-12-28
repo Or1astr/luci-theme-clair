@@ -50,7 +50,7 @@
     -webkit-mask:var(--ci-filter) center / contain no-repeat; mask:var(--ci-filter) center / contain no-repeat;
 }
 #view[data-cl-inspect] .ci-filter:is([aria-expanded="true"],.ci-applied) {
-    color:var(--on-primary); background:var(--primary);
+    color:var(--cl-command-ink); background:var(--cl-command-bg); box-shadow:var(--cl-command-shadow);
 }
 #view[data-cl-inspect] .ci-jumps { position:relative; }
 #view[data-cl-inspect] .ci-jumps::before {
