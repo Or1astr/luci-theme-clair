@@ -33,7 +33,7 @@
 }
 .cl-rate,.cl-rate-plot [data-direction] { --series:var(--cl-down); }
 .cl-rate[data-direction=tx],.cl-rate-plot [data-direction=tx] { --series:var(--cl-up); }
-.cl-rate { grid-row:2; display:grid; min-width:0; grid-template-columns:1.34rem minmax(0,1fr); gap:.23rem .32rem; align-items:center; }
+.cl-rate { grid-row:2; display:grid; min-width:0; grid-template-columns:1.34rem minmax(0,1fr); gap:.26rem .52rem; align-items:center; }
 .cl-rate-icon {
     width:1.34rem; height:1.34rem; background:var(--series);
     --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 16v-12m-5 5 5-5 5 5'/%3E%3C/svg%3E");
@@ -96,3 +96,22 @@
         font-size:1.035rem; font-weight:560; font-variant-numeric:tabular-nums;
     }
 }
+
+/* The sensor row keeps the original reading. Its optional dialog samples
+ * counters once, only after a deliberate click. */
+.cl-overview #view .cl-device-table button.cl-sensors {
+    display:inline-flex; align-items:center; flex-wrap:wrap; justify-content:flex-end;
+    gap:.12rem .3rem; min-height:44px; max-width:100%; margin-block:-.6rem;
+    color:var(--cl-section-ink); cursor:pointer; font-size:.9rem;
+    border-radius:.5rem; background:none; border:0; padding:0;
+}
+button.cl-sensors > span { white-space:normal; }
+button.cl-sensors::after {
+    content:""; width:.42rem; height:.42rem; margin-inline:.14rem .24rem;
+    border:solid currentColor; border-width:0 1.65px 1.65px 0; transform:rotate(-45deg);
+}
+[dir=rtl] button.cl-sensors::after { transform:rotate(135deg); }
+#modal_overlay .cl-cpu-dialog .cl-cpu-summary { color:var(--secondary); margin-bottom:1rem; }
+.cl-cpu-result { line-height:1.5; color:var(--secondary); }
+.cl-cpu-result > div { display:flex; flex-wrap:wrap; gap:.35rem; padding:.63rem 0; border-top:1px solid var(--line); }
+.cl-cpu-result bdi { margin-inline-start:auto; color:var(--text); font-weight:560; font-variant-numeric:tabular-nums; }

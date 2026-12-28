@@ -4,8 +4,10 @@
 .cl-overview #view > [data-cl-section="port-status"] { border:0; padding-block:0; }
 #view [data-cl-section="port-status"] > .cbi-title { margin:0; }
 #view .cl-port-list {
-    --jack:2.25rem;
-    --indent:calc(var(--jack) + .82rem);
+    --jack:2.125rem;
+    --jack-gap:1.125rem;
+    --inset-port:clamp(.45rem,calc(10cqi - 3.65rem),3.625rem);
+    --indent:calc(var(--inset-port) + var(--jack) + var(--jack-gap));
     --columns:var(--cl-rate-columns);
     --column-gap:var(--cl-rate-gap);
     --data:3 / -1;
@@ -20,6 +22,9 @@
     color:var(--cl-section-ink); font-size:.875rem; line-height:1.3; font-weight:510;
     min-height:2.7rem; padding-block:.55rem; overflow-wrap:anywhere;
 }
+/* Reserve the symbol lane for the entire column, including its title. */
+#view .cl-port-head > :first-child { margin-inline-start:var(--indent); }
+#view .cl-port-list :is(.cl-port-head > :not(:first-child),.cl-total) { margin-inline-start:var(--inset-port); }
 #view .cl-port-list > .ifacebox {
     position:relative; min-width:0!important; max-width:none!important;
     min-height:3.65rem; padding:.6rem 0; margin:0!important;
@@ -31,7 +36,7 @@
 }
 #view .cl-port-list .ifacebox > .ifacebox-body:nth-child(2) { display:contents; }
 #view .cl-port-list .ifacebox > .ifacebox-body:nth-child(2) > span {
-    grid-area:1/2; min-width:0; color:var(--cl-section-ink); overflow-wrap:anywhere; white-space:normal;
+    grid-area:1/2; min-width:0; margin-inline-start:var(--inset-port); color:var(--cl-section-ink); overflow-wrap:anywhere; white-space:normal;
     font-size:.95rem; line-height:1.32; font-weight:450;
 }
 #view .cl-port-list .ifacebox-body > br,
@@ -53,7 +58,7 @@
 }
 /* Leave LuCI's PoE readings and both original tooltips in place. */
 #view .cl-port-list .ifacebox-body > .cbi-tooltip-container > span[style*="color"] {
-    grid-column:1/-1; font-size:.85rem; color:var(--cl-section-ink)!important; overflow-wrap:anywhere;
+    grid-column:1/-1; margin-inline-start:var(--inset-port); font-size:.85rem; color:var(--cl-section-ink)!important; overflow-wrap:anywhere;
 }
 #view .cl-port-list .ifacebox-body > .cbi-tooltip-container > span[style*="d9534f"] { color:var(--danger)!important; }
 #view .cl-port-list .ifacebox-body > .cbi-tooltip-container > .cbi-tooltip {
@@ -61,16 +66,16 @@
 }
 #view .cl-port-list .ifacebox-head.cbi-tooltip-container {
     grid-area:1/1; position:relative; width:var(--jack); height:var(--jack); align-items:end;
-    margin:0; padding:0 .5rem; z-index:2;
+    margin:0; margin-inline-start:var(--inset-port); padding:0 .5rem; z-index:2;
 }
 #view .cl-port-list .ifacebox-head .zonebadge:empty { visibility:hidden; }
 #view .cl-port-list .ifacebox-head:is(:hover,:focus-within) .zonebadge:empty { visibility:visible; }
 #view .cl-port-list .ifacebox-head > .cbi-tooltip { inset-inline:0 auto; }
 #view .cl-port-list .ifacebox > .cl-jack,
 #view .cl-port-list .ifacebox-body:nth-child(2) > img {
-    grid-area:1/1; align-self:center; width:var(--jack); height:var(--jack); pointer-events:none;
+    grid-area:1/1; align-self:center; margin-inline-start:var(--inset-port); width:var(--jack); height:var(--jack); pointer-events:none;
 }
-/* The two ends remain in place. An unbroken span denotes a link.
+/* The two ends remain in place. Three contacts indicate a link.
  * Leave the native image visible for unrecognized ports and older engines. */
 #view .cl-port-list .cl-jack { display:none; }
 @supports ((mask:url("ethernet.svg")) or (-webkit-mask:url("ethernet.svg"))) {
@@ -100,7 +105,9 @@
 @container (max-width:39rem) {
     #view .cl-port-list {
         --columns:minmax(0,1.31fr) repeat(2,minmax(0,1fr)); --data:2 / -1;
-        --jack:clamp(1.88rem,9.6cqi,2.35rem); --indent:calc(var(--jack) + clamp(.46rem,2.5cqi,.75rem));
+        --jack:clamp(1.75rem,8.75cqi,2.125rem);
+        --jack-gap:clamp(.75rem,4.25cqi,1.125rem);
+        --inset-port:clamp(.1rem,calc(7cqi - 1.17rem),1.45rem);
         --column-gap:clamp(.35rem,1.8cqi,.88rem);
     }
     #view .cl-port-head { font-size:.84rem; min-height:2.44rem; }

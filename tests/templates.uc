@@ -29,22 +29,69 @@ check('header', { blank_page: true }, ['cbi.js'], ['id="cl-side"','shell.js','id
 check('footer', {}, ['</main>', '</html>', 'OpenWrt'], ['Argon']);
 check('sysauth', { duser: 'root' }, ['class="cl-login"', 'name="luci_username"', 'name="luci_password"', 'method="post"', '</html>'], ['id="cl-side"', 'shell.js', 'cl-login-error', '<abc>']);
 check('sysauth', { duser: 'root', fuser: 'wrong' }, ['id="cl-login-error"', 'Invalid username', 'autocomplete="current-password"'], ['wrong']);
-check('header', {}, ['motion.css','tables.css','panels.js','uplinks.js','leases.css','leases.js','inspect.js'], ['plugins.js','network.js']);
-for (let route in [['status','overview'],['status','realtime','load'],['network','firewall','zones'],['network','firewall','forwards'],['network','dhcp'],['network','network'],['services','tailscale'],['services','openclash','client'],['system','package-manager'],['statistics','collectd']]) {
-    env.ctx.path = ['admin',route[0],route[1]];
-    if (route[2]) push(env.ctx.path,route[2]);
-    env.ctx.request_path = env.ctx.path;
-    const shared = ['motion.js','motion.css','tables.js','panels.js'];
-    const absent = [];
-    push(route[0]=='status' ? shared : absent,'inspect.js');
-    push(route[1]=='overview' ? shared : absent,'uplinks.js','rates.js','jacks.css','readings.css');
-    push(route[1]=='firewall' ? shared : absent,'firewall-lists.js','firewall-lists.css');
-    push((route[0]=='status'||route[0]=='services') ? shared : absent,'live-values.css');
-    push((route[1]=='dhcp'||route[1]=='overview') ? shared : absent,'leases.js');
-    push(route[0]=='network' ? shared : absent,'network.js');
-    push((route[0]=='services'||route[0]=='system') ? shared : absent,'plugins.js');
-    push(route[1]=='openclash' ? shared : absent,'openclash.css','openclash.js');
-    check('header', {}, shared, absent);
+// The login and authenticated views use the same versioned assets. Keep
+// LuCI bootstrap and plugin-only resources out of the sign-in response.
+const common = [ 'mark.svg', 'cascade.css', 'optics.css', 'light.js', 'motion.css', 'motion.js' ];
+check('sysauth', {}, common, [ 'widgets.css', 'panels.css', 'tables.css', 'live-values.css',
+    'readings.css', 'shell.js', 'cbi.js', '/admin/translations/' ]);
+const modules = {
+    details: ['details.js'],
+    tables: ['tables.css','tables.js'],
+    panels: ['panels.css','panels.js'],
+    overview: ['jacks.css','readings.css','uplinks.css','rates.js','cpu.js','uplinks.js'],
+    leases: ['leases.css','leases.js'],
+    network: ['network.css','network.js'],
+    tools: ['tools.css'],
+    zones: ['tools.js'],
+    rules: ['firewall-lists.css','firewall-lists.js'],
+    inspect: ['inspect.css','inspect.js'],
+    plugins: ['plugins.css','plugins.js'],
+    openclash: ['openclash.css','openclash.js'],
+    live: ['live-values.css']
+};
+for (let sample in [
+    ['status/overview', 'overview leases'],
+    ['status/logs/syslog', 'details inspect'],
+    ['status/routesj', 'details inspect'],
+    ['status/realtime/load', 'details tables inspect live'],
+    ['status/realtime/connections', 'details tables inspect live'],
+    ['status/nftables/iptables', 'details inspect'],
+    ['status/ap-monitor/config', 'details live'],
+    ['status/betterdpi/traffic', 'details live'],
+    ['network/network', 'details network'],
+    ['network/dhcp', 'details network leases'],
+    ['network/dns', 'details tables network'],
+    ['network/diagnostics', 'details tools zones'],
+    ['network/firewall/zones', 'details tools zones'],
+    ['network/firewall/forwards', 'details tables panels tools rules'],
+    ['network/firewall/rules', 'details tables tools rules'],
+    ['network/firewall/custom', 'details tables tools rules'],
+    ['network/firewall/third-party', 'details tables panels tools'],
+    ['network/wireless', 'details tables panels'],
+    ['system/system', 'details tables'],
+    ['system/package-manager', 'details plugins'],
+    ['system/startup', 'details tables panels'],
+    ['services/tailscale', 'details panels plugins live'],
+    ['services/openclash/client', 'details panels tables openclash live'],
+    ['services/dockerman/containers', 'details panels tables'],
+    ['statistics/collectd', 'details panels tables'],
+    ['services/third-party', 'details panels tables'],
+    ['status/third-party', 'details panels tables']
+]) {
+    env.ctx.path = split('admin/' + sample[0], '/');
+    // Verify that an alias or the landing page uses the dispatched view.
+    env.ctx.request_path = [ 'admin' ];
+    const required = [ 'widgets.css','facets.css','switches.css','switches.js','shell.js',
+        'details.css','/admin/translations/','cbi.js','data-page="admin"' ];
+    const forbidden = [];
+    for (let asset in common) push(required, asset);
+    for (let group, assets in modules) {
+        const included = index(' ' + sample[1] + ' ', ' ' + group + ' ') >= 0;
+        for (let asset in assets) push(included ? required : forbidden, asset);
+    }
+    check('header', {}, required, forbidden);
 }
+check('header', { node: { css: 'vendor.css' }, css: '.vendor{color:inherit}' },
+    ['vendor.css', '.vendor{color:inherit}', 'panels.css', 'tables.css'], []);
 env.dispatcher.lang = 'ar';
 check('header', {}, ['dir="rtl"'], []);

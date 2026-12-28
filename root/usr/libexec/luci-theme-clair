@@ -31,7 +31,7 @@ fallback() {
 
 # Shared with the portable builder. Only literal static file names belong here.
 assets='cascade.css widgets.css optics.css facets.css jacks.css
-	switches.css switches.js light.js shell.js rates.js
+	switches.css switches.js light.js shell.js rates.js cpu.js
 	details.css details.js network.css network.js tools.css tools.js inspect.css inspect.js
 	motion.css motion.js plugins.css plugins.js openclash.css openclash.js leases.css leases.js uplinks.css uplinks.js
 	panels.css panels.js tables.css tables.js

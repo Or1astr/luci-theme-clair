@@ -632,9 +632,18 @@
                 value.textContent = clockSpacing(value.textContent);
             const sensor = field[1] === 'architecture' && value.querySelector('span > br');
             if (sensor?.nextSibling?.nodeType === Node.TEXT_NODE) {
-                const detail = el('span', 'cl-sensors');
-                sensor.after(detail);
-                detail.append(detail.nextSibling);
+                const text = sensor.nextSibling;
+                const reading = /^(?:(\d+(?:[.,]\d+)?\s*°C)\s*\/\s*)?(\d+(?:[.,]\d+)?\s*[MG]Hz)$/i.exec(text.data.trim());
+                const detail = el(reading ? 'button' : 'span', 'cl-sensors');
+                text.replaceWith(detail);
+                if (reading) {
+                    detail.type = 'button';
+                    detail.setAttribute('aria-haspopup', 'dialog');
+                    if (reading[1]) detail.append(el('bdi', '', reading[1]), ' · ');
+                    detail.append(el('span', '', _('Sampled frequency', 'Clair') + ' ' + reading[2]));
+                } else {
+                    detail.append(text);
+                }
             }
             if (field[1] === 'firmware' && !value.firstElementChild) {
                 const i = value.textContent.indexOf(' / LuCI');

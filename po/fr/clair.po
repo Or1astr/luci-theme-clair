@@ -654,3 +654,35 @@ msgstr "Liaison"
 msgctxt "Clair"
 msgid "WAN speed"
 msgstr "Débit WAN"
+
+msgctxt "Clair"
+msgid "Sampled frequency"
+msgstr "Fréquence relevée"
+
+msgctxt "Clair"
+msgid "CPU details"
+msgstr "Détails du processeur"
+
+msgctxt "Clair"
+msgid "CPU usage"
+msgstr "Utilisation du processeur"
+
+msgctxt "Clair"
+msgid "Package power"
+msgstr "Puissance du processeur"
+
+msgctxt "Clair"
+msgid "Deep idle (C6+)"
+msgstr "Veille profonde (C6 et plus)"
+
+msgctxt "Clair"
+msgid "Measuring for 3 seconds…"
+msgstr "Mesure en cours pendant 3 secondes…"
+
+msgctxt "Clair"
+msgid "Measure again"
+msgstr "Mesurer à nouveau"
+
+msgctxt "Clair"
+msgid "No data available"
+msgstr "Aucune donnée disponible"

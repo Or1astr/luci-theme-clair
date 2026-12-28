@@ -222,6 +222,8 @@ def response(request, options):
         value = {'changes': {'system': [['set', 'cfg001', 'hostname', 'Lab']]} }
     if options.get('field') == ['1']:
         value=field_sample(key,args,value)
+    if key=='network.device.status' and args.get('name') and isinstance(value,dict) and 'stats' in value:
+        value={**value,'present':True,'statistics':value['stats']}
     return {**envelope, 'result': [0, value] if value is not None else [3]}
 
 # Plugin data intentionally use documentation ranges and synthetic hardware.

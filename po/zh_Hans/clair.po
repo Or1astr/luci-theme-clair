@@ -654,3 +654,35 @@ msgstr "链路速率"
 msgctxt "Clair"
 msgid "WAN speed"
 msgstr "WAN 实时速率"
+
+msgctxt "Clair"
+msgid "Sampled frequency"
+msgstr "采样时主频"
+
+msgctxt "Clair"
+msgid "CPU details"
+msgstr "CPU 详情"
+
+msgctxt "Clair"
+msgid "CPU usage"
+msgstr "CPU 使用率"
+
+msgctxt "Clair"
+msgid "Package power"
+msgstr "封装功耗"
+
+msgctxt "Clair"
+msgid "Deep idle (C6+)"
+msgstr "深度空闲（C6 及更深）"
+
+msgctxt "Clair"
+msgid "Measuring for 3 seconds…"
+msgstr "正在测量，约需 3 秒…"
+
+msgctxt "Clair"
+msgid "Measure again"
+msgstr "重新测量"
+
+msgctxt "Clair"
+msgid "No data available"
+msgstr "暂无可用数据"

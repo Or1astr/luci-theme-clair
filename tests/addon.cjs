@@ -87,22 +87,10 @@ async function exercise(engine,browser,width) {
         if(u.pathname==='/luci-static/resources/view/'+modulePath+'.js')
             return r.fulfill({contentType:'application/javascript',body:view});
         if(req.resourceType()==='document'&&u.pathname.includes('/orchard')){
-            const route=u.pathname.slice(cgi.length+1).split('/');
-            const response=await r.fetch({url:lab+cgi+'/admin/system/system?lang=en'});
+            const params=new URLSearchParams({lang,fixture:name,readonly:u.searchParams.has('ro')?'1':'0'});
+            const response=await r.fetch({url:lab+u.pathname+'?'+params});
             const body=(await response.text())
-                .replace('<html lang="en" dir="ltr">','<html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'">')
-                .replace('</head>','<script>for(const [k,v] of Object.entries('+JSON.stringify(words)+'))TR[sfh(k)]=v;</script></head>')
-                .replace(/data-(page|route)="[^"]+"/g,(_,k)=>'data-'+k+'="'+route.join('-')+'"')
-                .replace(/L = new LuCI\((.*)\);/,(_,env)=>{
-                    const info=JSON.parse(env);
-                    info.dispatchpath=info.requestpath=route;
-                    info.pathinfo='/'+route.join('/');
-                    info.nodespec={...entry('Orchard'),readonly:u.searchParams.has('ro')};
-                    return 'L = new LuCI('+JSON.stringify(info)+');';
-                })
-                .replace(/instantiateView\(['"]system\/system['"]\)/,"instantiateView('"+modulePath+"')")
-                .replace(/^.*\/clair\/(network|tools|inspect|plugins|uplinks|leases|firewall-lists|live-values|readings)\.(css|js)\b.*$/gm,
-                    (line,asset)=>({services:['plugins','live-values'],status:['inspect','readings','live-values'],network:['network','tools','readings']}[route[1]]||[]).includes(asset)?line:'');
+                .replace('</head>','<script>for(const [k,v] of Object.entries('+JSON.stringify(words)+'))TR[sfh(k)]=v;</script></head>');
             return r.fulfill({response,body});
         }
         return r.continue();

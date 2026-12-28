@@ -12,7 +12,7 @@
     const label = entityencode(striptags(dispatched?.title ? _(dispatched.title) : ''), true);
     const lang = dispatcher.lang;
     const rtl = match(lang, /^(ar|fa|he|ur)([-_]|$)/);
-    const ver = '0.1.16';
+    const ver = '0.1.17';
     http.prepare_content('text/html; charset=UTF-8');
 -%}
 <!doctype html>
@@ -43,12 +43,23 @@
     <link rel="stylesheet" href="{{ media }}/motion.css?v={{ ver }}">
     <script defer src="{{ media }}/motion.js?v={{ ver }}"></script>
     {% if (!clair_login): %}
+    {%
+        // Use the dispatched route, including for aliases and the default page.
+        // Forms and tables are opt-out. Unknown views keep the generic adapters.
+        const route = join('-', ctx.path);
+        const panels = !match(route, /^admin-(status-(overview|routesj?|processes|iptables|nftables|logs|realtime|ap-monitor|betterdpi)(-|$)|network-(network|interfaces|dhcp|dns|diagnostics|firewall(-(zones|rules|snats|ipsets|custom))?)$|system-(system|package-manager)$)/);
+        const tables = !match(route, /^admin-((status-(overview|logs|dmesg|syslog|processes|routesj?|firewall|nftables|iptables|ap-monitor|xiaomi-ap-monitor|betterdpi|anti-pcdn|netify-stats)|network-(network|interfaces|dhcp|diagnostics)|system-(package-manager|opkg|software)|services-(tailscale|ap-monitor|betterdpi))(-|$)|network-firewall(-zones)?$)/);
+    %}
     <link rel="stylesheet" href="{{ media }}/widgets.css?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/facets.css?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/switches.css?v={{ ver }}">
     <script defer src="{{ media }}/switches.js?v={{ ver }}"></script>
+    {% if (panels): %}
     <link rel="stylesheet" href="{{ media }}/panels.css?v={{ ver }}">
+    {% endif %}
+    {% if (tables): %}
     <link rel="stylesheet" href="{{ media }}/tables.css?v={{ ver }}">
+    {% endif %}
     {% if (node?.css): %}
     <link rel="stylesheet" href="{{ resource }}/{{ entityencode(node.css, true) }}">
     {% endif %}
@@ -58,43 +69,54 @@
     {% if (!blank_page): %}
     <script defer src="{{ media }}/shell.js?v={{ ver }}"></script>
     <link rel="stylesheet" href="{{ media }}/details.css?v={{ ver }}">
+    {% if (route != 'admin-status-overview'): %}
     <script defer src="{{ media }}/details.js?v={{ ver }}"></script>
+    {% endif %}
+    {% if (panels): %}
     <script defer src="{{ media }}/panels.js?v={{ ver }}"></script>
+    {% endif %}
+    {% if (tables): %}
     <script defer src="{{ media }}/tables.js?v={{ ver }}"></script>
-    {% if (ctx.path[1] == 'services' || ctx.path[1] == 'system'): %}
+    {% endif %}
+    {% if (match(route, /^admin-(services-tailscale|system-package-manager)$/)): %}
     <link rel="stylesheet" href="{{ media }}/plugins.css?v={{ ver }}">
     <script defer src="{{ media }}/plugins.js?v={{ ver }}"></script>
     {% endif %}
-    {% if (ctx.path[1] == 'services' && ctx.path[2] == 'openclash'): %}
+    {% if (match(route, /^admin-services-openclash(-|$)/)): %}
     <link rel="stylesheet" href="{{ media }}/openclash.css?v={{ ver }}">
     <script defer src="{{ media }}/openclash.js?v={{ ver }}"></script>
     {% endif %}
-    {% if (ctx.path[1] == 'network'): %}
+    {% if (match(route, /^admin-network-(network|interfaces|dhcp|dns)$/)): %}
     <link rel="stylesheet" href="{{ media }}/network.css?v={{ ver }}">
     <script defer src="{{ media }}/network.js?v={{ ver }}"></script>
+    {% endif %}
+    {% if (match(route, /^admin-network-(firewall(-|$)|diagnostics$)/)): %}
     <link rel="stylesheet" href="{{ media }}/tools.css?v={{ ver }}">
+    {% endif %}
+    {% if (match(route, /^admin-network-(firewall(-zones)?|diagnostics)$/)): %}
     <script defer src="{{ media }}/tools.js?v={{ ver }}"></script>
     {% endif %}
-    {% if (ctx.path[1] == 'status'): %}
+    {% if (match(route, /^admin-status-(logs|syslog|dmesg|processes|routesj?|nftables|iptables|firewall|realtime)(-|$)/)): %}
     <link rel="stylesheet" href="{{ media }}/inspect.css?v={{ ver }}">
     <script defer src="{{ media }}/inspect.js?v={{ ver }}"></script>
-    {% if (ctx.path[2] == 'overview'): %}
+    {% endif %}
+    {% if (route == 'admin-status-overview'): %}
     <link rel="stylesheet" href="{{ media }}/jacks.css?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/readings.css?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/uplinks.css?v={{ ver }}">
     <script defer src="{{ media }}/rates.js?v={{ ver }}"></script>
+    <script defer src="{{ media }}/cpu.js?v={{ ver }}"></script>
     <script defer src="{{ media }}/uplinks.js?v={{ ver }}"></script>
     {% endif %}
-    {% endif %}
-    {% if ((ctx.path[1] == 'status' && ctx.path[2] == 'overview') || (ctx.path[1] == 'network' && ctx.path[2] == 'dhcp')): %}
+    {% if (match(route, /^admin-(status-overview|network-dhcp)$/)): %}
     <link rel="stylesheet" href="{{ media }}/leases.css?v={{ ver }}">
     <script defer src="{{ media }}/leases.js?v={{ ver }}"></script>
     {% endif %}
-    {% if (ctx.path[1] == 'network' && ctx.path[2] == 'firewall'): %}
+    {% if (match(route, /^admin-network-firewall-(forwards|rules|snats|ipsets|custom)$/)): %}
     <link rel="stylesheet" href="{{ media }}/firewall-lists.css?v={{ ver }}">
     <script defer src="{{ media }}/firewall-lists.js?v={{ ver }}"></script>
     {% endif %}
-    {% if (ctx.path[1] == 'services' || ctx.path[1] == 'status'): %}
+    {% if (match(route, /^admin-(services-(openclash|tailscale|ap-monitor|betterdpi|netify-stats)|status-(realtime|ap-monitor|xiaomi-ap-monitor|betterdpi|netify-stats))(-|$)/)): %}
     <link rel="stylesheet" href="{{ media }}/live-values.css?v={{ ver }}">
     {% endif %}
     {% endif %}

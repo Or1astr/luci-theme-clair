@@ -654,3 +654,35 @@ msgstr "سرعة الرابط"
 msgctxt "Clair"
 msgid "WAN speed"
 msgstr "سرعة WAN"
+
+msgctxt "Clair"
+msgid "Sampled frequency"
+msgstr "التردد المقاس"
+
+msgctxt "Clair"
+msgid "CPU details"
+msgstr "تفاصيل المعالج"
+
+msgctxt "Clair"
+msgid "CPU usage"
+msgstr "استخدام المعالج"
+
+msgctxt "Clair"
+msgid "Package power"
+msgstr "قدرة حزمة المعالج"
+
+msgctxt "Clair"
+msgid "Deep idle (C6+)"
+msgstr "الخمول العميق (C6 فأعلى)"
+
+msgctxt "Clair"
+msgid "Measuring for 3 seconds…"
+msgstr "جارٍ القياس لمدة 3 ثوانٍ…"
+
+msgctxt "Clair"
+msgid "Measure again"
+msgstr "إعادة القياس"
+
+msgctxt "Clair"
+msgid "No data available"
+msgstr "لا توجد بيانات متاحة"

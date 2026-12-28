@@ -15,6 +15,8 @@ const before = process.argv.includes('--before');
 const capture = before || process.argv.includes('--capture');
 if (capture) fs.mkdirSync(out,{recursive:true});
 const unknown = '/luci-static/resources/icons/port_vendor.svg';
+const MiB = 1024 ** 2;
+const rate = {tx:1336934,rx:12058624};
 
 function fixture(count) {
     const devices = {};
@@ -49,13 +51,14 @@ function fixture(count) {
     }
     const members = ports.slice(1).map(port=>port.device);
     const board = {network:{lan:{ports:members},wan:{device:'eth0'}}};
-    const history = [];
-    let tx=0,rx=0;
-    for(let i=0;i<33;i++) {
-        tx+=i===32?1336934:Math.round(820000+420000*Math.sin(i*.6)+85000*(i%4));
-        rx+=i===32?12058624:Math.round(7100000+3800000*Math.sin(i*.41)+580000*(i%5));
-        history.push([0,rx,i,tx,i]);
+    // The bridge ports and the shared IPv4/IPv6 PPPoE device have different
+    // counters. Advance the latter in real time, including during slow polls.
+    const start = performance.now();
+    function bytes(seconds) {
+        return {tx_bytes:572*MiB + Math.round(seconds*rate.tx),
+                rx_bytes:3892*MiB + Math.round(seconds*rate.rx)};
     }
+    const counters = () => bytes((performance.now()-start)/1000);
     return (q,reply)=>{
         const [,obj,method,args] = q.params || [];
         const data = reply.result?.[1];
@@ -71,17 +74,25 @@ function fixture(count) {
             for (const name of Object.keys(data)) if (/^eth\d+$/.test(name)) delete data[name];
             Object.assign(data,devices);
             data['br-lan'].ports=members;
+            if (!before) Object.assign(data['pppoe-wan'].stats,counters());
             break;
         case 'network.device.status':
+            if (args.name==='pppoe-wan')
+                reply.result=[0,{present:true,up:true,carrier:true,statistics:counters()}];
             if (devices[args.name]) reply.result=[0,{...devices[args.name],pse:pse[args.name]}];
             break;
         case 'uci.get':
             if(args.config==='network') data.values.cfg001.ports=members;
             break;
         case 'luci.getRealtimeStats': {
+            // Only the frozen pre-redesign build consumes a history dump.
+            assert(before,'Unexpected luci-bwc request');
             assert.equal(args.device,'pppoe-wan');
             const now = Math.floor(Date.now()/1000);
-            reply.result = [0,{result:history.map(([, ...stats],i)=>[now+i-32,...stats])}];
+            reply.result = [0,{result:Array.from({length:33},(_,i)=>{
+                const {tx_bytes,rx_bytes}=bytes(i);
+                return [now+i-32,rx_bytes,i,tx_bytes,i];
+            })}];
             break;
         }
         }
@@ -130,7 +141,7 @@ async function nativeRows(page) {
 }
 
 async function inspect(page,expected,key) {
-    const issues=await page.locator(bank).evaluate((section,{expected,before})=>{
+    const issues=await page.locator(bank).evaluate((section,{expected,before,rate,MiB})=>{
         const bad=[],q=(host,s)=>host.querySelector(s),all=(host,s)=>[...host.querySelectorAll(s)];
         const rect=el=>el.getBoundingClientRect();
         const compact=s=>s.replace(/[\s⚡\ufe0e\ufe0f]/g,'');
@@ -146,8 +157,14 @@ async function inspect(page,expected,key) {
         check(document.documentElement.scrollWidth<=innerWidth+1,'document overflow');
         check(rows.length===expected.length,'port count');
         check(all(document,'.cl-rates').length===1 && all(section,'.cl-rate-value').length===2,'WAN count');
-        check(all(section,'.cl-rate-value').map(el=>compact(el.innerText)).join('/')==='1.27MiB/s/11.5MiB/s',
-            'WAN counters counted twice or swapped');
+        const values=all(section,'.cl-rate-value');
+        const [sent,received]=values.map(el=>Number(q(el,'b')?.textContent));
+        // Browser request midpoints and the fixture clock can differ by a
+        // network scheduling delay. Their TX/RX ratio must still match.
+        check(values.every(el=>q(el,'small')?.textContent==='MiB/s') &&
+            Math.abs(sent*MiB/rate.tx-1)<.18 && Math.abs(received*MiB/rate.rx-1)<.18 &&
+            Math.abs((received/sent)/(rate.rx/rate.tx)-1)<.015,
+            ['WAN counters counted twice or swapped',sent,received]);
         const head=q(section,'.cl-port-head');
         if (!before) {
             check(all(section,'.cl-port-head').length===1,'head count');
@@ -189,6 +206,9 @@ async function inspect(page,expected,key) {
             }
             inside(name,row,exp.name+' label');
             inside(symbol,row,exp.name+' symbol');
+            const heading=rect(head.firstElementChild), labelBox=rect(name);
+            check(Math.abs(heading.left-labelBox.left)<1,exp.name+' port heading alignment');
+            check(labelBox.left-rect(symbol).right>=(innerWidth<390?11:14),exp.name+' symbol gap');
             inside(row,section,exp.name+' row');
             if (previous) check(rect(previous).bottom<=rect(row).top+1,exp.name+' row overlap');
             previous=row;
@@ -220,7 +240,7 @@ async function inspect(page,expected,key) {
             check(align.some(edge=>boxes.every(r=>Math.abs(edge(r)-edge(boxes[0]))<2)),dir+' column drifts');
         }
         return bad;
-    },{expected,before});
+    },{expected,before,rate,MiB});
     assert.deepEqual(issues,[],key+' '+JSON.stringify(issues));
 }
 
@@ -268,7 +288,12 @@ async function run(engine) {
                 await routeFixture(p,count,errors);
                 await p.goto(origin+'/cgi-bin/luci/admin/status/overview?field=1&lang=zh-cn');
                 await p.locator(bank+' .cl-rates').scrollIntoViewIfNeeded();
-                await p.waitForSelector(bank+' .cl-rate-line[d]');
+                await p.locator(bank+' .cl-rate-plot').waitFor();
+                await p.waitForFunction(()=>{
+                    const lines=[...document.querySelectorAll('.cl-rate-line[d]')];
+                    return lines.length===2 && lines.every(line=>line.getTotalLength()>0) &&
+                        document.querySelectorAll('.cl-rate-value small:not(:empty)').length===2;
+                },null,{timeout:10000});
                 assert.equal(await p.evaluate(()=>L.env.sessionid),'offline');
                 await p.evaluate(()=>{clearInterval(L.Poll.timer);scrollTo(0,0);});
                 const expected=await nativeRows(p);

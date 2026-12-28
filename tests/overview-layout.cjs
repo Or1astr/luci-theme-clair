@@ -8,23 +8,13 @@ const pw = require('playwright');
 const origin = 'http://127.0.0.1:8743', url = origin + '/cgi-bin/luci/admin/';
 const routes = { overview: 'status/overview?field=1', system: 'system/system', reboot: 'system/reboot' };
 const close = (a, b, name, tolerance = 1.1) => assert(Math.abs(a-b) <= tolerance, name + ': ' + a + ' / ' + b);
-function sample(zero, step) {
-    let tx = 0, rx = 0;
-    const readings = [];
-    for (let i = 0; i <= 32 + step; i++) {
-        tx += i % 7 === 0 ? 1440010 : 9810;
-        rx += i % 5 === 0 ? 12153112 : (i % 3 + 2) * 113600;
-        readings.push([zero + i - 32, rx, i, tx, i]);
-    }
-    return readings.slice(-33);
-}
 async function check(engine) {
     const browser = await pw[engine].launch(engine === 'chromium' ? { channel:'chrome' } : {});
     const p = await browser.newPage({ viewport:{width:1440,height:900}, locale:'zh-CN' });
     p.setDefaultTimeout(8000);
     const errors = [];
     p.on('pageerror', error => errors.push(error.message));
-    let step = 0, bare = false, zero = 0, warning = false;
+    let tx = 0, rx = 0, step = 0, bare = false, warning = false;
     await p.route('**/*', async r => {
         const req = r.request();
         if (new URL(req.url()).origin !== origin) { errors.push('external request'); return r.abort(); }
@@ -33,13 +23,13 @@ async function check(engine) {
         if (batch.some(q => ['set','delete','apply','save','commit','reboot'].includes(q.params?.[2]))) {
             errors.push('unexpected write'); return r.abort();
         }
-        if (!batch.some(q => ['list','changes','getRealtimeStats'].includes(q.params?.[2]))) return r.continue();
+        if (!batch.some(q => ['list','changes','status'].includes(q.params?.[2]))) return r.continue();
         const response = await r.fetch(), json = await response.json();
         for (const {id, params} of batch) {
             const item = [].concat(json).find(e => e.id === id);
-            if (params?.[2] === 'getRealtimeStats') {
-                if (!zero) zero = Math.floor(Date.now()/1000);
-                item.result = [0, {result:sample(zero, step)}];
+            if (params?.[1]==='network.device' && params[2]==='status' && params[3].name==='pppoe-wan') {
+                tx+=step===2?3145728:16000;rx+=step===4?10240:1848576;
+                item.result=[0,{present:true,statistics:{tx_bytes:tx,rx_bytes:rx}}];
             }
             if (bare && params?.[2] === 'list' && params?.[3]?.path?.endsWith('/status/include'))
                 item.result[1].entries = item.result[1].entries.filter(e => e.name !== '29_ports.js');
@@ -60,12 +50,14 @@ async function check(engine) {
     };
     try {
         await goto('overview');
-        await p.waitForSelector('.cl-rate-line[d]');
+        // A flat stroke has zero bounding-box height, even when painted.
+        await p.waitForSelector('.cl-rate-plot');
+        await p.waitForSelector('.cl-rate-line[d]',{state:'attached'});
         await p.evaluate(() => {
             clearInterval(L.Poll.timer);
             window.fetchRate = L.Poll.queue.find(t => t.fn.name === 'pollWAN').fn;
         });
-        await p.waitForTimeout(300);
+        await p.waitForTimeout(600);
         assert.equal(await p.locator('.cl-rate-ticks > *').count(), 3);
         step = 2;
         const frames = await p.evaluate(async () => {
@@ -76,23 +68,26 @@ async function check(engine) {
                 result.push([box.x,box.width,data,getComputedStyle(line.parentNode).transform,
                     [...document.querySelectorAll('.cl-rate-value')].map(e=>e.getBoundingClientRect().x)]);
             };
-            record(); await window.fetchRate();
+            record(); await window.fetchRate(); record();
             const start=performance.now();
             while (performance.now()-start<580) {
                 await new Promise(r=>requestAnimationFrame(r)); record();
             }
             return result;
         });
-        assert(new Set(frames.map(row=>row[2])).size > 3, 'no intermediate frames');
+        assert.notEqual(frames[0][2],frames[1][2], 'new sample was not drawn immediately');
+        assert(frames.slice(1).every(row=>row[2]===frames[1][2]), 'the curve shifted after the sample');
+        assert.equal(await p.locator('.cl-rate-plot [fill^="url"],.cl-rate-plot linearGradient').count(),0);
         for (const row of frames) {
             close(row[0],frames[0][0],'window edge');
             close(row[1],frames[0][1],'window width');
             assert.equal(row[3], 'none');
             assert.deepEqual(row[4],frames[0][4]);
-            assert.match(row[2],/^M0 /);
+            assert.match(row[2],/^M[0-9.]+ /);
             assert(!/NaN|Infinity/.test(row[2]));
         }
         await p.emulateMedia({reducedMotion:'reduce'});
+        await p.waitForTimeout(550);
         step = 4;
         await p.evaluate(()=>window.fetchRate());
         const after = await p.locator('.cl-rate-line').first().getAttribute('d');
@@ -135,9 +130,10 @@ async function check(engine) {
         await toggle.click();
         await p.waitForSelector('.cl-rates',{state:'visible'});
         assert.equal(await p.locator('.cl-rates').count(),1);
-        bare=true; zero=0; step=0;
+        bare=true; step=0;
         await goto('overview');
-        await p.waitForSelector('#view > .cl-rates .cl-rate-line[d]');
+        await p.waitForSelector('#view > .cl-rates .cl-rate-plot');
+        await p.waitForSelector('#view > .cl-rates .cl-rate-line[d]',{state:'attached'});
         assert.equal(await p.locator('[data-cl-section="port-status"]').count(),0);
         assert(await p.evaluate(()=>document.querySelector('.cl-rates').getBoundingClientRect().bottom <
             document.querySelector('[data-cl-section="system"]').getBoundingClientRect().top));

@@ -1,5 +1,5 @@
 # Local LuCI compatibility bench with synthetic data only.
-import sys,json,re
+import sys,json
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
 root=Path(__file__).resolve().parents[2]
@@ -53,15 +53,6 @@ def respond(req,opt):
         raise ValueError('not part of UI tests')
     return f.response(req,opt)
 lab.response=respond
-orig=lab.render
-def render(route,options):
-    body=orig(route,options)
-    # The real Clair header only includes these modules on the matching route.
-    for base in ('tools','network','inspect'):
-        if (base=='inspect' and '/status/' in route) or (base!='inspect' and '/network/' in route):continue
-        body=re.sub(r'<(?:link rel="stylesheet" href|script defer src)="/luci-static/clair/'+base+r'\.(?:css|js)">(</script>)?','',body)
-    return body
-lab.render=render
 class Local(lab.Handler):
     def do_POST(self):
         endpoint=urlsplit(self.path).path.rstrip('/')

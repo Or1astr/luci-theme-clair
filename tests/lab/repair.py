@@ -42,7 +42,6 @@ def page(route,opt):
  raw=re.sub(r'<%:([^%]*?)%>',lambda m:'{{'+m[1]+'}}',raw)
  raw=re.sub(r'<%= version_tab and \' select-popup-tab\' or \' hidden\' %>',' select-popup-tab',raw)
  raw=re.sub(r'<%.*?%>','',raw,flags=re.S)
- body=body.replace('</head>', '<link rel="stylesheet" href="/luci-static/clair/openclash.css"><script defer src="/luci-static/clair/openclash.js"></script></head>')
  snippet="""<script>window.countMotion=()=>Array.from(document.styleSheets).reduce((n,s)=>n+Array.from(s.cssRules).filter(r=>r.conditionText?.includes('prefers-reduced-motion')).length,0);window.oldRules=countMotion()</script><script src="/luci-static/resources/openclash/js/common.js"></script><link rel="stylesheet" href="/luci-static/resources/openclash/css/oc.css"><script src="/luci-static/resources/openclash/js/oc-icons.js"></script>"""
  body=body.replace(body[body.index('<div id="view">'):body.index('</div>',body.index('<div id="view">'))+6],snippet+'<div id="view"><div class="cbi-map" id="cbi-openclash">'+raw+'</div></div>')
  return body

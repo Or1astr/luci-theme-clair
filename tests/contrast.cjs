@@ -81,8 +81,17 @@ if(require.main===module)(async()=>{
     await p.waitForTimeout(170);
     samples.push(...await sample(p,['.brand span','#cl-nav .cl-group > span:last-child','#cl-nav a[aria-current]','#cl-exit a',
        '#cl-title','.ifacebox[data-cl-link] .cl-speed','.ifacebox[data-cl-link] .cl-total','.cl-arch',
-       '[data-cl-field] .td:first-child','[data-cl-field] .td:last-child']));
+       '.cl-port-head span','.cl-rate-label','.cl-rate-title','.cl-rate-ticks bdi']));
+    // A fixed wallpaper mask covers the desktop window's bottom edge.
+    // Bring every system row into the reading area before sampling it.
+    await p.locator('.cl-device-table').first().evaluate(el=>el.scrollIntoView({block:'center'}));
+    await p.waitForTimeout(180);
+    const system=await sample(p,['[data-cl-field] .td:first-child','[data-cl-field] .td:last-child',
+        'button.cl-sensors bdi','button.cl-sensors span']);
+    assert(system.some(([,selector])=>selector==='button.cl-sensors span'),'missing frequency label');
+    samples.push(...system);
     if(width<=850) {
+       await p.evaluate(()=>scrollTo(0,0));
        await p.tap('#cl-toggle');
        await p.waitForTimeout(350);
        samples.push(...await sample(p,['.brand span','#cl-nav .cl-group > span:last-child','#cl-nav a','#cl-exit a']));

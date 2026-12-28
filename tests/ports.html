@@ -100,20 +100,23 @@ cable.onclick=()=>{
 const _=s=>({Upload:'上传',Download:'下载','WAN speed':'WAN 实时速率'})[s]||s;
 const wan={isUp:()=>true,getL3Device:()=>({getName:()=>'pppoe-wan'})};
 const network={getWANNetworks:async()=>[wan],getWAN6Networks:async()=>[wan]};
-const clock=Math.floor(Date.now()/1000)-32;
-function counters(){
- const end=Math.floor(Date.now()/1000), points=[];
- for(let t=end-32;t<=end;t++){
-  const i=t-clock+100;
-  const rx=Math.round(6800000*i + 8500000*Math.sin(i*.48) + 940000*Math.cos(i*1.52));
-  const tx=Math.round(1540000*i + 1650000*Math.sin(i*.61) + 270000*Math.sin(i*1.72));
-  points.push([t,rx,0,tx,0]);
- }
- return {result:points};
+const start=performance.now();
+async function deviceStatus(name){
+ if(name!=='pppoe-wan')return 2;
+ // Positive slopes keep both cumulative counters monotonic. The package
+ // derives the first rate from the next sample, just as on a live uplink.
+ const t=(performance.now()-start)/1000;
+ return {present:true,up:true,carrier:true,statistics:{
+  rx_bytes:Math.round(680000000+6800000*t+8500000*Math.sin(t*.48)+940000*Math.cos(t*1.52)),
+  tx_bytes:Math.round(154000000+1540000*t+1650000*Math.sin(t*.61)+270000*Math.sin(t*1.72))
+ }};
 }
 let repeat;
 const L=window.L={env:{pollinterval:5,dispatchpath:['admin','status','overview']},
- require:async name=>name==='network'?network:{declare:()=>async()=>counters()},
+ require:async name=>name==='network'?network:{declare:({object,method})=>{
+  if(object!=='network.device'||method!=='status')throw new Error('Unsupported demo RPC');
+  return deviceStatus;
+ }},
  Poll:{active:()=>true,add:(fn,seconds)=>{repeat=setInterval(fn,seconds*1000)},remove:()=>clearInterval(repeat)}};
 /*RATES*/
 </script>

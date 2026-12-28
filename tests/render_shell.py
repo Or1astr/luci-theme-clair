@@ -13,22 +13,65 @@ OUT.mkdir(exist_ok=True)
 def between(text, start, end):
     return text[text.index(start):text.index(end, text.index(start))]
 
-def layout(login=False, rejected=False):
+def _head(src, route, login):
+    """Use the dispatch guards in header.ut, preserving the native tag order.
+
+    Only the small set of asset guards is supported. Avoid running template
+    code in Python, and fail if a new condition cannot be interpreted.
+    """
+    route = route.strip('/')
+    route = (route if route.startswith('admin/') else 'admin/' + route).replace('/', '-')
+    flags = {'!clair_login': not login, '!blank_page': not login, 'css': False, 'node?.css': False}
+
+    def enabled(test):
+        if test in flags:
+            return flags[test]
+        m = re.fullmatch(r"route (==|!=) '([^']+)'", test)
+        if m:
+            return (route == m[2]) == (m[1] == '==')
+        m = re.fullmatch(r'(!?)match\(route, /([^/]+)/\)', test)
+        if m:
+            return bool(re.search(m[2], route)) != bool(m[1])
+        raise ValueError('Unknown header asset guard: ' + test)
+
+    out, stack = [], [True]
+    for block in re.split(r'({%.*?%})', between(src, '<!doctype', '</head>'), flags=re.S):
+        if not block.startswith('{%'):
+            if stack[-1]:
+                out.append(block)
+            continue
+        statement = block[2:-2].strip()
+        if statement.startswith('if (') and statement.endswith('):'):
+            stack.append(stack[-1] and enabled(statement[4:-2]))
+        elif statement == 'endif':
+            stack.pop()
+        elif 'const route =' in statement:
+            for name, test in re.findall(r'const (\w+) = ([^;]+);', statement):
+                if name != 'route':
+                    flags[name] = enabled(test)
+        else:
+            raise ValueError('Unknown header directive: ' + statement)
+    assert stack == [True]
+    version = re.search(r"const ver = '([^']+)';", src)[1]
+    return (''.join(out).replace('{{ media }}', '/luci-static/clair')
+            .replace('{{ resource }}', '/luci-static/resources')
+            .replace('{{ ver }}', version).replace('{{ pkgs_update_time }}', 'local')
+            .replace("{{ dispatcher.build_url('admin/translations', lang) }}",
+                     '/cgi-bin/luci/admin/translations/@@LANG@@') + '</head>\n')
+
+
+def theme_assets(route):
+    """External head assets for 'status/overview', 'admin/…', or 'login'."""
+    head = _head((T / 'header.ut').read_text(), route, route.strip('/') == 'login')
+    urls = re.findall(r'<(?:link|script) [^>]*?(?:href|src)="([^"]+)"', head)
+    return ['translations' if '/admin/translations/' in url else
+            'cbi' if '/resources/cbi.js' in url else url.split('?')[0].rsplit('/',1)[-1]
+            for url in urls]
+
+
+def layout(login=False, rejected=False, route='admin/status/overview'):
     src = (T / 'header.ut').read_text()
-    src = src[src.index('<!doctype'):]
-    src = src[:src.index('{% if (!clair_login)')] + ('' if login else
-          '<link rel="stylesheet" href="/luci-static/clair/widgets.css">\n'
-          '<link rel="stylesheet" href="/luci-static/clair/facets.css">\n'
-          '<link rel="stylesheet" href="/luci-static/clair/jacks.css">\n'
-          '<link rel="stylesheet" href="/luci-static/clair/switches.css">\n'
-          '<script defer src="/luci-static/clair/switches.js"></script>\n'
-          '<script src="/cgi-bin/luci/admin/translations/@@LANG@@"></script>\n'
-          '<script src="/luci-static/resources/cbi.js"></script>\n'
-          '<script defer src="/luci-static/clair/shell.js?v={{ ver }}"></script>\n' +
-          '<script defer src="/luci-static/clair/rates.js?v={{ ver }}"></script>\n' +
-          ''.join(f'<link rel="stylesheet" href="/luci-static/clair/{page}.css">\n'
-                  f'<script defer src="/luci-static/clair/{page}.js"></script>\n'
-                  for page in ['details','panels','tables','network','tools','inspect','plugins','uplinks','leases','firewall-lists'])) + '<link rel="stylesheet" href="/luci-static/clair/live-values.css">\n<link rel="stylesheet" href="/luci-static/clair/readings.css">\n</head>\n' + src[src.index('<body '):]
+    src = _head(src, route, login) + src[src.index('<body '):]
     src = src[:src.index('<body ')] + ('<body class="cl-auth">' if login else
           '<body class="lang_@@LANG@@ cl-app" data-page="@@PAGE@@" data-route="@@PAGE@@">\n'+
           between(src, '<a id="cl-skip"', '{% if (getuid()') +
@@ -52,7 +95,7 @@ def layout(login=False, rejected=False):
             src = re.sub(r'{{ entityencode\(version\.'+k+r'.*? }}',v,src)
     src = (src.replace("{{ replace(lang, '_', '-') }}", "@@LANG@@")
            .replace("{{ rtl ? 'rtl' : 'ltr' }}","ltr").replace("{{ media }}","/luci-static/clair")
-           .replace("{{ ver }}","0.1.16").replace("{{ host }}","OpenWrt")
+           .replace("{{ host }}","OpenWrt")
            .replace("{{ label ? label + ' · ' : '' }}","@@TITLE@@ · ")
            .replace("{{ label }}","@@TITLE@@").replace("{{ dispatcher.build_url() }}","/cgi-bin/luci/"))
     src = re.sub(r"{{ _\('([^']+)'\) }}",r'\1',src)

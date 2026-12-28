@@ -41,7 +41,7 @@ async function run(browser,engine,port) {
     const viewport=port===8732?{width:1280,height:660}:{width:1440,height:900};
     const ctx=await browser.newContext({viewport,locale:'zh-CN',colorScheme:port===8738?'dark':'light',serviceWorkers:'block'});
     const errors=[],samples=[];
-    let delayBoard, rateTick=0, portTick=0;
+    let delayBoard, rateTick=0, portTick=0, wanBytes=0;
     await ctx.route('**/*',async r=>{
         const req=r.request(), u=new URL(req.url()), body=req.postData()||'';
         const block=why=>{errors.push('Blocked '+why);return r.abort()};
@@ -53,23 +53,39 @@ async function run(browser,engine,port) {
                     return r.continue(); // static lists in tests/lab/plugins.py
             }
             if(!/^\/(?:cgi-bin\/luci\/admin\/)?ubus\/?$/.test(u.pathname))return block(u.pathname);
-            for(const call of [].concat(req.postDataJSON())){
+            const calls=[].concat(req.postDataJSON());
+            for(const call of calls){
                 const [,object,method]=call.params||[];
                 if(['set','write','add','delete','apply','save','commit','set_settings','do_login','do_logout','setInitAction'].includes(method))
                     return block(object+'.'+method);
             }
             if(delayBoard && body.includes('"system","board"'))await delayBoard();
-            if(port===8732 && /getRealtimeStats|getNetworkDevices/.test(body)){
+            if(port===8732 && /getRealtimeStats|getNetworkDevices|network\.interface|pppoe-wan/.test(body)){
                 const response=await r.fetch({maxRedirects:0}), json=await response.json();
-                for(const {id,params} of [].concat(req.postDataJSON())){
+                for(const {id,params} of calls){
                     const result=[].concat(json).find(row=>row.id===id);
-                    if(params?.[2]==='getRealtimeStats'){
+                    const [,obj,method,args]=params||[];
+                    if(method==='getRealtimeStats'){
+                        if(!before)return block('Unexpected luci-bwc request');
                         const now=Math.floor(Date.now()/1000), bytes=++rateTick%2?91:13*1024**2;
                         result.result=[0,{result:[[now-1,0,0,0,0],[now,bytes,0,bytes*3,0]]}];
                     }
-                    if(params?.[2]==='getNetworkDevices' && result.result?.[1]?.eth0?.stats){
+                    // Keep repeated history entries at the very same URL. Model
+                    // a shared L3 uplink separately from physical eth0 totals.
+                    if(!before && obj==='network.interface' && method==='dump')
+                        for(const iface of result.result[1].interface)
+                            if(['wan','wan6'].includes(iface.interface))iface.l3_device='pppoe-wan';
+                    if(obj==='network.device' && method==='status' && args?.name==='pppoe-wan'){
+                        wanBytes += (++rateTick % 2 ? 182 : 26*1024**2);
+                        result.result=[0,{present:true,up:true,carrier:true,
+                            statistics:{rx_bytes:wanBytes,tx_bytes:wanBytes*3}}];
+                    }
+                    if(method==='getNetworkDevices' && result.result?.[1]?.eth0?.stats){
+                        const devs=result.result[1];
+                        if(!before)devs['pppoe-wan']={...devs.eth0,ifindex:7,type:512,devtype:'tunnel',mtu:1492,
+                            stats:{rx_bytes:wanBytes,tx_bytes:wanBytes*3}};
                         const bytes=++portTick%2?568:873*1024**3;
-                        Object.assign(result.result[1].eth0.stats,{rx_bytes:bytes,tx_bytes:bytes*4});
+                        Object.assign(devs.eth0.stats,{rx_bytes:bytes,tx_bytes:bytes*4});
                     }
                 }
                 return r.fulfill({response,json});

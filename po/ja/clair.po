@@ -654,3 +654,35 @@ msgstr "リンク速度"
 msgctxt "Clair"
 msgid "WAN speed"
 msgstr "WAN 速度"
+
+msgctxt "Clair"
+msgid "Sampled frequency"
+msgstr "測定周波数"
+
+msgctxt "Clair"
+msgid "CPU details"
+msgstr "CPU の詳細"
+
+msgctxt "Clair"
+msgid "CPU usage"
+msgstr "CPU 使用率"
+
+msgctxt "Clair"
+msgid "Package power"
+msgstr "パッケージ電力"
+
+msgctxt "Clair"
+msgid "Deep idle (C6+)"
+msgstr "ディープアイドル（C6 以降）"
+
+msgctxt "Clair"
+msgid "Measuring for 3 seconds…"
+msgstr "3 秒間測定中…"
+
+msgctxt "Clair"
+msgid "Measure again"
+msgstr "再測定"
+
+msgctxt "Clair"
+msgid "No data available"
+msgstr "データがありません"

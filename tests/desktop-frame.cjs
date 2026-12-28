@@ -19,24 +19,25 @@ async function run(engine) {
    const p=await ctx.newPage(),errors=[];
    p.setDefaultTimeout(9000);p.on('pageerror',e=>errors.push(e.message));
    let unblock,delayed=0;
+   const start=performance.now();
    const block=new Promise(r=>{unblock=r});
    await ctx.route('**/*',async r=>{
       const req=r.request(),url=new URL(req.url());
       if(url.origin!==origin)return r.abort();
       if(/\/optics.*\.webp$/.test(url.pathname)) { delayed++;await block; }
-      if(req.postData()?.includes('getRealtimeStats')) {
-         const res=await r.fetch(),data=await res.json();
-         for(const q of [].concat(req.postDataJSON()))if(q.params?.[2]==='getRealtimeStats'){
-            const last=Math.floor(Date.now()/1000), history=[];
-            for(let i=0;i<=30;i++){
-               const prev=history.at(-1)||[0,0,0,0];
-               const rx=i===30?12058624:Math.round(5.5e6+3.1e6*Math.sin(i*.45)+1.8e6*Math.cos(i*1.7));
-               const tx=i===30?1336934:Math.round(990000+350000*Math.cos(i*.7)+310000*Math.sin(i*.5)+130000*Math.sin(i*1.77));
-               history.push([last+i-30,prev[1]+rx,0,prev[3]+tx,0]);
-            }
-            [].concat(data).find(d=>d.id===q.id).result=[0,{result:history}];
+      if(req.method()==='POST' && url.pathname.startsWith('/ubus')) {
+         const calls=[].concat(req.postDataJSON());
+         if(calls.some(q=>q.params?.[2]==='getRealtimeStats')) errors.push('Unexpected luci-bwc request');
+         const wan=calls.filter(({params:a})=>a?.[1]==='network.device' && a[2]==='status' && a[3]?.name==='pppoe-wan');
+         if(wan.length){
+            const res=await r.fetch({maxRedirects:0}),data=await res.json();
+            const seconds=(performance.now()-start)/1000;
+            const statistics={tx_bytes:572*1024**2+Math.round(1336934*seconds),
+                              rx_bytes:3892*1024**2+Math.round(12058624*seconds)};
+            for(const {id} of wan)
+               [].concat(data).find(d=>d.id===id).result=[0,{present:true,up:true,carrier:true,statistics}];
+            return r.fulfill({response:res,json:data});
          }
-         return r.fulfill({response:res,json:data});
       }
       return r.continue();
    });
@@ -52,11 +53,21 @@ async function run(engine) {
        return pixels;
    };
    const diff=(x,y)=>x.reduce((sum,c,i)=>sum+Math.abs(c-y[i]),0)/x.length;
+   const waitForRates=async()=>{
+      await p.locator('.cl-rate-plot').waitFor();
+      // The first two samples produce horizontal paths with no bounding
+      // box height. Verify the painted chart and both lengths instead.
+      await p.waitForFunction(()=>{
+         const lines=[...document.querySelectorAll('.cl-rate-line[d]')];
+         return lines.length===2 && lines.every(line=>line.getTotalLength()>0) &&
+            document.querySelectorAll('.cl-rate-value small:not(:empty)').length===2;
+      });
+   };
    const url=origin+'/cgi-bin/luci/admin/status/overview?field=1';
    await p.goto(url,{waitUntil:'domcontentloaded'});
    try{
       await p.waitForSelector('#cl-side .cl-optical-edge[data-ready]',{timeout:3000});
-      await p.waitForSelector('.cl-rate-plot path[d]');
+      await waitForRates();
       assert(delayed>0,'test must delay a wallpaper');
       const early=await shot('waiting');
       assert(Math.max(...early)-Math.min(...early)>42,'blank frame');
@@ -69,7 +80,7 @@ async function run(engine) {
          const moved=await shot('scroll-'+y);
          assert(diff(loaded,moved)<1.8,'wallpaper shifted: '+diff(loaded,moved));
       }
-      await p.reload();await p.waitForSelector('.cl-rate-plot path[d]');
+      await p.reload();await waitForRates();
       const reload=diff(loaded,await shot('reload'));
       assert(reload<1.8,'reloaded frame '+reload);
       for(const w of [320,390,851,960,1024,1100,1200,1280,1366,1440,1680,1920]){

@@ -93,13 +93,28 @@ async function simulate(engine,exportBook){
       fs.writeFileSync(file,demo);
       await page.goto(standalone);
       await page.waitForSelector('#cable');
-      await page.waitForSelector('.cl-rate-line[d]');
+      // No history is preloaded. Wait for two samples, then verify that
+      // the next real poll updates both traces without a cable action.
+      await page.locator('.cl-rate-plot').waitFor();
+      await page.waitForFunction(()=>document.querySelectorAll('.cl-rate-line[d]').length===2,null,{timeout:10000});
+      const initial=await page.locator('.cl-rate-line').evaluateAll(lines=>lines.map(line=>line.getAttribute('d')));
+      await page.waitForFunction(paths=>{
+        const lines=[...document.querySelectorAll('.cl-rate-line[d]')];
+        return lines.length===2 && lines.every((line,i)=>line.getTotalLength()>0 && line.getAttribute('d')!==paths[i]);
+      },initial,{timeout:7500});
       assert.equal(await page.locator('.cl-rate-value small:not(:empty)').count(),2);
       await page.locator('#cable').click();
       await inspect(page,'down','down',false);
       await page.locator('#cable').click();
       await inspect(page,'up','up',false);
       await page.mouse.move(0,0);
+      // Export a populated 30-second graph without seeding the demo with
+      // synthetic history or changing the production sampling interval.
+      await page.waitForFunction(()=>{
+        const plot=document.querySelector('.cl-rate-plot');
+        const lines=[...plot.querySelectorAll('.cl-rate-line[d]')];
+        return lines.length===2 && lines.every(line=>line.getBBox().width>=plot.viewBox.baseVal.width-1);
+      },null,{timeout:40000});
       await page.locator('#view').screenshot({path:path.join(out,'ports.png')});
       await page.setViewportSize({width:390,height:844});
       await page.locator('#mode').click();
@@ -122,6 +137,8 @@ async function simulate(engine,exportBook){
         assert.equal(await page.locator(box).nth(1).getAttribute('data-cl-link'),'down');
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       }
+      // Moving a port back into the list can restart its link animation.
+      await inspect(page,'down','down',false);
       await page.screenshot({path:path.join(work,'ports-mobile.png')});
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       assert.deepEqual(errors,[]);

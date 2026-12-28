@@ -653,3 +653,35 @@ msgstr ""
 msgctxt "Clair"
 msgid "WAN speed"
 msgstr ""
+
+msgctxt "Clair"
+msgid "Sampled frequency"
+msgstr ""
+
+msgctxt "Clair"
+msgid "CPU details"
+msgstr ""
+
+msgctxt "Clair"
+msgid "CPU usage"
+msgstr ""
+
+msgctxt "Clair"
+msgid "Package power"
+msgstr ""
+
+msgctxt "Clair"
+msgid "Deep idle (C6+)"
+msgstr ""
+
+msgctxt "Clair"
+msgid "Measuring for 3 seconds…"
+msgstr ""
+
+msgctxt "Clair"
+msgid "Measure again"
+msgstr ""
+
+msgctxt "Clair"
+msgid "No data available"
+msgstr ""

@@ -15,10 +15,12 @@ sys.dont_write_bytecode = True
 from fixtures import CGI_FIXTURES, response
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tests'))
+from render_shell import layout
+
 LAB = ROOT / '.work' / 'lab'
 TEMPLATES = LAB / 'usr/share/ucode/luci/template'
 STATIC = LAB / 'www/luci-static'
-SHELL = ROOT / '.work/shell.html'
 LOGIN = ROOT / '.work/login.html'
 BASE = '/cgi-bin/luci'
 DEFAULT = 'admin/status/overview'
@@ -45,7 +47,8 @@ def dispatch(route):
     if action.get('type') == 'firstchild':
         children = [s for s in MENU if s.rpartition('/')[0] == route and 'title' in MENU[s]]
         if children:
-            return dispatch(min(children, key=lambda s: MENU[s].get('order', 1000)))
+            # DockerMan ships its menu order as a numeric string.
+            return dispatch(min(children, key=lambda s: int(MENU[s].get('order', 1000))))
     return route, spec
 
 
@@ -70,8 +73,12 @@ def translations(lang, official=False):
     return result
 
 
-def render(route, options):
+def render(route, options, addon=False):
     path, node = dispatch(route)
+    # The synthetic plugin's menu and view script live in tests/addon.cjs.
+    # Render the requested route so the template itself selects its assets.
+    if addon:
+        node = {'title': 'Orchard', 'action': {'type': 'view', 'path': 'orchard/console'}}
     lang = options.get('lang',['zh-cn'])[0].lower().replace('_','-')
     if lang in ('zh','zh-hans'): lang='zh-cn'
     if lang=='zh-hant': lang='zh-tw'
@@ -91,13 +98,13 @@ def render(route, options):
     title = node.get('title', 'OpenWrt')
     if path == DEFAULT:
         body = (TEMPLATES / 'admin_status/index.ut').read_text()
-    elif action.get('type') == 'view' and (STATIC / 'resources/view' / (view + '.js')).is_file():
+    elif addon or (action.get('type') == 'view' and (STATIC / 'resources/view' / (view + '.js')).is_file()):
         body = (TEMPLATES / 'view.ut').read_text().replace('{{ view }}', view)
     else:
         body = '<div id="view"><h2>'+escape(strings.get(title, title))+'</h2></div>'
     body = re.sub(r'{[%#].*?[%#]}', '', body, flags=re.S)
     body = re.sub(r"{{ _\('([^']+)'\) }}", lambda m: escape(strings.get(m[1], m[1])), body)
-    shell = SHELL.read_text().replace('data-route="@@PAGE@@"', f'data-route="{escape(path.replace("/", "-"))}"')
+    shell = layout(route=path).replace('data-route="@@PAGE@@"', f'data-route="{escape(path.replace("/", "-"))}"')
     if lang.split('-')[0] in ('ar','fa','he','ur'):
         shell=shell.replace('dir="ltr"', 'dir="rtl"',1)
     # Register translations after the standard cbi.js hash function has loaded.
@@ -171,8 +178,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/favicon.ico':
             return self.send('', 'text/plain', 204)
         route = path.removeprefix(BASE).strip('/') or DEFAULT
-        if route in MENU:
-            return self.send(render(route, parse_qs(url.query)), 'text/html')
+        options = parse_qs(url.query)
+        addon = options.get('fixture') == ['orchard'] and bool(re.fullmatch(
+            r'admin/(?:services/|network/|status/)?orchard(?:tools)?(?:/[a-z]+)*', route))
+        if route in MENU or addon:
+            return self.send(render(route, options, addon), 'text/html')
         return self.send('Unknown lab page', 'text/plain', 404)
 
     def do_POST(self):
@@ -206,7 +216,7 @@ if __name__ == '__main__':
     parser.add_argument('--port', type=int, default=8731)
     parser.add_argument('--verbose', action='store_true')
     args = parser.parse_args()
-    if not SHELL.is_file():
+    if not LOGIN.is_file():
         sys.exit('Generate .work/shell.html and .work/login.html with python3 tests/render_shell.py.')
     if DEFAULT not in MENU or not (STATIC/'resources/luci.js').is_file():
         sys.exit('Missing assets in .work/lab. See tests/lab/README.md.')

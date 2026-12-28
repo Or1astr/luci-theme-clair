@@ -89,3 +89,12 @@ node tests/ports.cjs
 - `node tests/port-counts.cjs --capture` 拦截本机样例的设备、计数与 PoE 数据，用原生 LuCI 端口视图对照核验。截图在 `.work/v0116/matrix/`。
 - `node tests/mobile-header.cjs --capture` 检查滚动阈值两侧的颜色、吸顶位置、浏览器可见高度变化、抽屉与无障碍选项。截图在 `.work/v0116/scroll/`。
 - `node tests/ports.cjs` 生成 `review/ports.html`，可在样例中切换 2、4、6、8 口。实际硬件按 LuCI 返回的端口列表自动排列。
+
+## 0.1.17 概览采样与布局
+
+按上文启动三个本地服务。运行 `node tests/regression.cjs rates cpu-details overview-layout port-counts`。
+
+- `rates` 用合成的出口计数器检查双栈去重、独立多 WAN、计数器重置、切换出口、面板不可见、暂停与权限不足。
+- `cpu-details` 通过 LuCI 的文件接口返回模拟计数。检查默认零额外采样、能量计数回绕、部分传感器不可用、重新测量、键盘和提前关闭。
+- `overview-layout` 检查曲线及读数同时更新，连续帧中没有移动过渡。`port-counts` 检查表头与端口名称对齐、图标间距和不同端口数量。
+- 页面样例根据 `header.ut` 中的加载条件选择主题资产。用 `tests/templates.uc` 在 LuCI 的 ucode 环境复核实际输出。

@@ -654,3 +654,35 @@ msgstr "Verbindung"
 msgctxt "Clair"
 msgid "WAN speed"
 msgstr "WAN-Datenrate"
+
+msgctxt "Clair"
+msgid "Sampled frequency"
+msgstr "CPU-Takt (Stichprobe)"
+
+msgctxt "Clair"
+msgid "CPU details"
+msgstr "CPU-Details"
+
+msgctxt "Clair"
+msgid "CPU usage"
+msgstr "CPU-Auslastung"
+
+msgctxt "Clair"
+msgid "Package power"
+msgstr "CPU-Paketleistung"
+
+msgctxt "Clair"
+msgid "Deep idle (C6+)"
+msgstr "Tiefer Leerlauf (C6+)"
+
+msgctxt "Clair"
+msgid "Measuring for 3 seconds…"
+msgstr "Messung läuft, etwa 3 Sekunden…"
+
+msgctxt "Clair"
+msgid "Measure again"
+msgstr "Erneut messen"
+
+msgctxt "Clair"
+msgid "No data available"
+msgstr "Keine Daten verfügbar"
