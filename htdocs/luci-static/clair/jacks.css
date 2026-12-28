@@ -8,10 +8,10 @@
     --jack-gap:1.125rem;
     --inset-port:clamp(.45rem,calc(10cqi - 3.65rem),3.625rem);
     --indent:calc(var(--inset-port) + var(--jack) + var(--jack-gap));
-    --columns:var(--cl-rate-columns);
-    --column-gap:var(--cl-rate-gap);
+    --columns:minmax(0,1.14fr) repeat(3,minmax(0,1fr));
+    --column-gap:clamp(.6rem,2.5cqi,2rem);
     --data:3 / -1;
-    display:block!important; margin:0!important; padding:.15rem var(--cl-port-pad) .3rem;
+    display:block!important; margin:0!important; padding:.15rem clamp(.85rem,4.5cqi,1.55rem) .3rem;
     background:var(--soft); border-radius:var(--cl-panel-radius); font-variant-numeric:tabular-nums;
 }
 #view .cl-port-list > :is(.cl-port-head,.ifacebox) {

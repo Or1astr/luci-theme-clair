@@ -80,8 +80,8 @@ if(require.main===module)(async()=>{
     if(width>850)await p.waitForSelector('.cl-optical-edge[data-ready]');
     await p.waitForTimeout(170);
     samples.push(...await sample(p,['.brand span','#cl-nav .cl-group > span:last-child','#cl-nav a[aria-current]','#cl-exit a',
-       '#cl-title','.ifacebox[data-cl-link] .cl-speed','.ifacebox[data-cl-link] .cl-total','.cl-arch',
-       '.cl-port-head span','.cl-rate-label','.cl-rate-title','.cl-rate-ticks bdi']));
+       '#cl-title','.cl-arch','.cl-rate-label','.cl-rate-toggle','.cl-rate-ticks bdi',
+       '.cl-rate-total span','.cl-rate-total bdi','.cl-rate-value b','.cl-rate-value small']));
     // A fixed wallpaper mask covers the desktop window's bottom edge.
     // Bring every system row into the reading area before sampling it.
     await p.locator('.cl-device-table').first().evaluate(el=>el.scrollIntoView({block:'center'}));
@@ -90,6 +90,17 @@ if(require.main===module)(async()=>{
         'button.cl-sensors bdi','button.cl-sensors span']);
     assert(system.some(([,selector])=>selector==='button.cl-sensors span'),'missing frequency label');
     samples.push(...system);
+    for(const [anchor,labels] of [
+      ['.cl-ram',['[data-cap] .td:first-child','.cl-ram .cl-cap-value','.cl-ram .cl-cap-of','.cl-ram .cl-cap-pct']],
+      ['.cl-volumes',['.cl-volume','.cl-volumes .cl-cap-value','.cl-volumes .cl-cap-of','.cl-volumes .cl-cap-pct']],
+      ['.cl-port-list',['.cl-port-head span','.ifacebox[data-cl-link] .cl-speed','.ifacebox[data-cl-link] .cl-total']]
+    ]){
+      await p.locator(anchor).first().evaluate(el=>el.scrollIntoView({block:'center'}));
+      await p.waitForTimeout(180);
+      const values=await sample(p,labels);
+      assert(values.length,anchor+' was not sampled');
+      samples.push(...values);
+    }
     if(width<=850) {
        await p.evaluate(()=>scrollTo(0,0));
        await p.tap('#cl-toggle');

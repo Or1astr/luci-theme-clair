@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0
- * LuCI's Network and Storage includes own their data. Work with each
+ * LuCI's overview includes own their data. Work with each
  * freshly rendered subtree, including the optional DHCPv6 counters.
  */
 (() => {
     'use strict';
     const network = '[data-cl-section="network"]';
     const storage = '[data-cl-section="storage"]';
+    const sections = [network,storage,'[data-cl-section="memory"]'].join(',');
     const observed = new WeakSet();
     const bound = new WeakSet();
     const expanded = new Set();
@@ -108,16 +109,19 @@
             if (details.open) expanded.add(key);
             else expanded.delete(key);
         });
-        // LuCI swaps the complete table on a poll. Restore keyboard focus
-        // only if that precise summary was removed while it was focused.
-        const summary = details.querySelector('summary');
-        summary.addEventListener('focus', () => { focus = { key, summary }; });
-        summary.addEventListener('blur', () => queueMicrotask(() => {
-            if (focus?.summary === summary && summary.isConnected) focus = undefined;
+        retainFocus(details.querySelector('summary'),key);
+    }
+
+    // Restore only the control the user was operating when LuCI swapped
+    // the table. A poll must never scroll the user back to it.
+    function retainFocus(control, key) {
+        control.addEventListener('focus', () => { focus = { key, control }; });
+        control.addEventListener('blur', () => queueMicrotask(() => {
+            if (focus?.control === control && control.isConnected) focus = undefined;
         }));
-        if (focus?.key === key && !focus.summary.isConnected) queueMicrotask(() => {
-            if (summary.isConnected && document.activeElement === document.body)
-                summary.focus({preventScroll: true});
+        if (focus?.key === key && !focus.control.isConnected) queueMicrotask(() => {
+            if (control.isConnected && document.activeElement === document.body)
+                control.focus({preventScroll: true});
         });
     }
 
@@ -231,27 +235,175 @@
         const parts = /^(.+?) \((\/.*)\)$/.exec(cell.textContent.trim());
         if (!parts) return;
         const device = part('bdi','cl-up-storage-device');
-        const path = part('bdi','cl-up-path');
+        const token = /\b[0-9a-f]{32,}\b/i.exec(parts[2]);
+        const path = part(token ? 'button' : 'bdi','cl-up-path');
         device.dir = path.dir = 'ltr';
         device.textContent = parts[1];
         path.textContent = parts[2];
         segments(device, true);
-        segments(path, true);
+        if (token) {
+            // A Docker layer ID can occupy several lines on a phone. Clip
+            // only that token, leaving the original selectable path intact.
+            const key = 'mount/' + parts[2];
+            const id = part('span','cl-path-id');
+            id.textContent = token[0];
+            path.replaceChildren(parts[2].slice(0,token.index),id,parts[2].slice(token.index+token[0].length));
+            path.type = 'button';
+            path.title = parts[2];
+            path.setAttribute('aria-expanded',String(expanded.has(key)));
+            path.addEventListener('click', () => {
+                if (!expanded.delete(key)) expanded.add(key);
+                path.setAttribute('aria-expanded',String(expanded.has(key)));
+            });
+            retainFocus(path,key);
+        } else segments(path, true);
         cell.replaceChildren(device, ' ', path);
         cell.parentElement.classList.add('cl-up-mount');
+    }
+
+    // A native meter title holds the formatted amount, total and percentage
+    // from the same LuCI snapshot. Keep those values, including its rounding.
+    // Do not issue another system.info or parse translated unit names.
+    function gauge(row) {
+        const [label, cell] = row.cells;
+        const bar = cell?.querySelector(':scope > .cbi-progressbar');
+        const values = bar && /^(.+?)\s+\/\s+(.+?)\s+\((\d+(?:\.\d+)?)%\)$/.exec(bar.title);
+        if (!values || +values[3] > 100 || row.cells.length !== 2) return null;
+        return { row, label, bar, name:label.textContent.trim(), amount:values[1],
+            size:values[2], percent:+values[3] };
+    }
+
+    function reading(item, compact = false) {
+        const { bar, amount, size, percent } = item;
+        const value = part('bdi', 'cl-cap-value');
+        value.textContent = amount.replace(/\.00(?=\s)/, '');
+        if (!compact) {
+            const total = part('span', 'cl-cap-of');
+            total.textContent = ' / ' + size;
+            value.append(total);
+        }
+        bar.replaceChildren(value);
+        if (!compact) {
+            const share = part('bdi','cl-cap-pct');
+            share.textContent = percent + '%';
+            bar.append(share);
+        }
+        bar.setAttribute('role', 'meter');
+        bar.setAttribute('aria-label', item.name);
+        bar.setAttribute('aria-valuenow', percent);
+        bar.setAttribute('aria-valuetext', bar.title);
+    }
+
+    function memoryScale(table, items) {
+        const fields = new Map([
+            [_('Used'), 'used'], [_('Total Available'), 'available'],
+            [_('Cached'), 'cached'], [_('Buffered'), 'buffered'], [_('Swap free'), 'swap']
+        ]);
+        const parts = new Map(items.map(item => [fields.get(item.name),item]));
+        const used = parts.get('used'), available = parts.get('available');
+        if (!used || !available || parts.has(undefined) || parts.size !== items.length ||
+            items.some(item => item !== parts.get('swap') && item.size !== used.size)) return;
+
+        // In LuCI, used = total - free. Both cache and buffers are included
+        // in used. Available is an overlapping estimate, not a fourth slice.
+        const cached = parts.get('cached')?.percent || 0;
+        const buffered = parts.get('buffered')?.percent || 0;
+        const split = cached + buffered <= used.percent;
+        table.classList.add('cl-capacity','cl-ram');
+        const scale = table.createCaption();
+        scale.className = 'cl-cap-axis';
+        scale.setAttribute('aria-hidden','true');
+        const segments = split ? [used.percent - cached - buffered, cached, buffered] : [used.percent];
+        for (const width of segments) {
+            const segment = document.createElement('span');
+            segment.style.width = width + '%';
+            scale.append(segment);
+        }
+        const labels = [
+            [available, _('Available (incl. reclaimable)', 'Clair'), 'Available (incl. reclaimable)', 'Total Available'],
+            [parts.get('cached'), _('Cache'), 'Cache', 'Cached'],
+            [parts.get('buffered'), _('Buffers', 'Clair'), 'Buffers', 'Buffered']
+        ];
+        for (const [item, text, english, original] of labels) {
+            if (item && (text !== english || item.name === original))
+                item.label.textContent = text;
+        }
+        for (const [name, item] of parts) {
+            item.row.dataset.cap = name;
+            reading(item, name !== 'used' && name !== 'swap');
+        }
+    }
+
+    let selectedVolume;
+    function storageScale(table, items) {
+        table.classList.add('cl-capacity','cl-volumes');
+        const scale = part('div','cl-cap-axis');
+        scale.setAttribute('aria-hidden','true');
+        const fill = part('span', 'cl-cap-fill');
+        scale.append(fill);
+        // Bind mounts can expose a single disk more than once. Only combine
+        // identical readings for the same block device. Retain every path.
+        const blocks = new Map();
+        const volumes = [];
+        for (const item of items) {
+            const device = item.label.querySelector('.cl-up-storage-device')?.textContent;
+            if (device?.startsWith('/dev/')) {
+                const key = device + '\n' + item.bar.title;
+                const other = blocks.get(key);
+                if (other) {
+                    other.append(' ',item.label.querySelector('.cl-up-path'));
+                    item.row.remove();
+                    continue;
+                }
+                blocks.set(key,item.label);
+            }
+            reading(item);
+            volumes.push(item);
+        }
+        // The axis belongs to the selected volume. Keep every value and
+        // path in place while switching between independent capacities.
+        const activate = chosen => {
+            selectedVolume = chosen.name;
+            fill.style.width = chosen.percent + '%';
+            chosen.bar.after(scale);
+            for (const item of volumes)
+                item.button.setAttribute('aria-pressed', String(item === chosen));
+        };
+        for (const item of volumes) {
+            const target = item.label.querySelector('.cl-up-storage-device') || item.label;
+            const button = part('button','cl-volume');
+            button.type = 'button';
+            button.setAttribute('aria-label', item.label.textContent.trim() + ' · ' + item.bar.title);
+            button.append(...target.childNodes);
+            target.replaceChildren(button);
+            item.button = button;
+            button.addEventListener('click', () => activate(item));
+            retainFocus(button,'volume/' + item.name);
+        }
+        activate(volumes.find(v => v.name === selectedVolume) || volumes[0]);
+    }
+
+    function capacity(section) {
+        const table = section.querySelector(':scope > div > table.table');
+        if (!table) return;
+        if (section.matches(storage)) table.querySelectorAll('.tr > .td:first-child').forEach(mountPath);
+        if (table.classList.contains('cl-capacity') || table.caption || !table.rows.length) return;
+        const items = Array.from(table.rows, gauge);
+        if (items.includes(null)) return;
+        if (section.matches(storage)) storageScale(table, items);
+        else memoryScale(table, items);
     }
 
     function update(section) {
         if (section.matches(network))
             section.querySelectorAll('.network-status-table > .ifacebox').forEach(arrange);
-        else if (section.matches(storage))
-            section.querySelectorAll('.tr > .td:first-child').forEach(mountPath);
+        else capacity(section);
     }
 
     function attach() {
         const view = document.querySelector('.cl-overview #view');
         if (!view) return;
-        const refresh = () => view.querySelectorAll(network + ',' + storage).forEach(update);
+        const refresh = () => view.querySelectorAll(sections).forEach(update);
         refresh();
         if (observed.has(view)) return;
         observed.add(view);
@@ -261,7 +413,7 @@
                     refresh();
                     return;
                 }
-                const section = record.target.closest(network + ',' + storage);
+                const section = record.target.closest(sections);
                 if (section && (record.target === section || record.target.parentElement === section ||
                     record.target.matches('.network-status-table'))) update(section);
             }

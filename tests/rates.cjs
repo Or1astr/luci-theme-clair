@@ -41,6 +41,7 @@ async function run(engine) {
         return route.fulfill({response,json});
     });
     const values=()=>p.locator('.cl-rate-value').evaluateAll(ns=>ns.map(n=>n.textContent.trim()));
+    const amounts=()=>p.locator('.cl-rate-total bdi').allTextContents();
     const sample=(ms=2000)=>p.evaluate(async ms=>{window.rateTime+=ms;await window.sampleRates();},ms);
     const unavailable=async()=>{
         assert.deepEqual(await values(),['—','—']);
@@ -48,7 +49,7 @@ async function run(engine) {
     };
     try {
         await p.goto(status+'overview?field=1');
-        await p.waitForSelector('#view > [data-cl-section="port-status"] > .cl-rates[title*="pppoe-wan"]');
+        await p.waitForSelector('#view > .cl-rates:first-child[title*="pppoe-wan"]');
         await p.evaluate(()=>{
             clearInterval(L.Poll.timer);
             const tasks=L.Poll.queue.filter(e=>e.fn.name==='pollWAN');
@@ -57,8 +58,10 @@ async function run(engine) {
         });
         const initialDumps=dumps;
         await unavailable();
+        assert.deepEqual(await amounts(),['100 B','500 B'],'totals are available immediately');
         assert.deepEqual(calls,['pppoe-wan'],'shared IPv4/IPv6 device');
         assert.deepEqual(await p.locator('.cl-rate-label').allTextContents(),['上传','下载']);
+        assert.deepEqual(await p.locator('.cl-rate-total span').allTextContents(),['累计','累计']);
         assert.equal(await p.locator('.cl-rates [style]').count(),0);
 
         // Accumulate a complete, rolling 30-second series. There must be no
@@ -87,11 +90,13 @@ async function run(engine) {
         await sample(10000);await unavailable();
         tx=0;rx+=512;
         await sample();await unavailable();
+        assert.equal((await amounts())[0],'0 B','reset counter was not carried forward');
         tx=100;rx=0;
         await sample();await unavailable();
         for (const result of [[0,{}],[0,{present:false,statistics:{rx_bytes:4,tx_bytes:1}}],
               totals(null,0),totals(0,-1),totals(3,1.2),totals(Number.MAX_SAFE_INTEGER+1,0),[2],[4],[5]]){
             reply=()=>result;await sample();await unavailable();
+            assert.deepEqual(await amounts(),['—','—']);
             reply=()=>totals(tx,rx);await sample();await unavailable();
         }
         assert.equal(dumps,initialDumps,'extra network cache rebuild');
@@ -110,18 +115,22 @@ async function run(engine) {
         let a=8000,b=6000;
         reply=name=>name==='wan-a'?totals(a,500):totals(b,800);
         await sample();await unavailable();
+        assert.deepEqual(await amounts(),['13.67 KiB','1.27 KiB'],'one total per distinct L3 device');
         a+=2000;b+=4000;
         await sample();
         assert.deepEqual(calls.slice(-2),['wan-a','wan-b']);
         assert.deepEqual(await values(),['2.93 KiB/s','0 B/s']);
         a=1;b+=99999;await sample();await unavailable();
+        assert.deepEqual(await amounts(),['107.42 KiB','1.27 KiB'],'reset one device only');
         reply=name=>name==='wan-b'?[4]:totals(123,456);
         await sample();await unavailable();
+        assert.deepEqual(await amounts(),['—','—'],'never display partial totals');
         const count=calls.length;
         await p.evaluate(()=>setWans(['wan-a'],[null]));
         await sample();await unavailable();
         await p.evaluate(()=>setWans([],[]));
         await sample();await unavailable();
+        assert.deepEqual(await amounts(),['—','—']);
         assert.equal(calls.length,count);
         await p.evaluate(()=>restoreWAN());
 
@@ -159,6 +168,18 @@ async function run(engine) {
         reply=()=>totals(6128,5120);await sample();
         assert.deepEqual(await values(),['40 B/s','12 B/s']);
         await p.waitForFunction(()=>document.querySelector('.cl-rate-value b')?.textContent==='—');
+        await unavailable();
+        assert.deepEqual(await amounts(),['—','—'],'expired data purged');
+        const fold=p.locator('.cl-rate-toggle');
+        await fold.focus();await p.keyboard.press('Enter');
+        await p.waitForSelector('.cl-rate-body',{state:'hidden'});
+        const folded=calls.length;
+        await sample();
+        assert.equal(calls.length,folded,'folded WAN fetched data');
+        await p.keyboard.press('Space');
+        await p.waitForSelector('.cl-rate-body',{state:'visible'});
+        await p.waitForFunction(()=>document.querySelector('.cl-rate-total bdi').textContent!=='—');
+        assert.equal(calls.length,folded+1,'reopening samples once');
         await unavailable();
         await p.evaluate(()=>scrollTo(0,document.body.scrollHeight));
         await p.waitForFunction(()=>document.querySelector('.cl-rates').getBoundingClientRect().bottom<0);

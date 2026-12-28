@@ -652,8 +652,20 @@ msgid "Link speed"
 msgstr "連線速率"
 
 msgctxt "Clair"
-msgid "WAN speed"
-msgstr "WAN 即時速率"
+msgid "WAN bandwidth"
+msgstr "外網頻寬"
+
+msgctxt "Clair"
+msgid "Total"
+msgstr "累計"
+
+msgctxt "Clair"
+msgid "Available (incl. reclaimable)"
+msgstr "可用（含可回收）"
+
+msgctxt "Clair"
+msgid "Buffers"
+msgstr "緩衝區"
 
 msgctxt "Clair"
 msgid "Sampled frequency"

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>端口与网速 · Clair</title>
+<title>外网带宽与端口 · Clair</title>
 <style>
 /*STYLES*/
-body.cl-overview {display:grid;min-height:100vh;min-height:100svh;align-items:safe center;justify-items:center;padding:1.15rem;}
+body.cl-overview {display:grid;min-height:100vh;min-height:100svh;align-items:start;justify-items:center;padding:1.15rem;}
 #maincontent {width:min(100%,69rem);min-width:0;}
 #view{padding:.88rem 1.1rem 1.25rem;}
 #view .cbi-title h3 {font-weight:600;}
@@ -65,6 +65,24 @@ function displaySample(){
  }
 }
 const grid=document.querySelector('#view .cl-port-list');
+// The demo has no LuCI controller. Fold just the captured port list so
+// the independent WAN section continues to receive its own samples.
+const ports=grid.closest('[data-cl-section="port-status"]');
+const listBody=grid.parentElement;
+const fold=document.createElement('button');
+fold.type='button';
+fold.dataset.clickable='true';
+listBody.id='demo-ports';
+fold.setAttribute('aria-controls',listBody.id);
+function foldPorts(hidden){
+ listBody.hidden=hidden;
+ ports.classList.toggle('cl-folded',hidden);
+ fold.setAttribute('aria-expanded',String(!hidden));
+ fold.setAttribute('aria-label',hidden?'展开端口状态':'收起端口状态');
+}
+fold.onclick=()=>foldPorts(!listBody.hidden);
+ports.querySelector('.cbi-title h3').append(fold);
+foldPorts(false);
 const devices=Array.from(grid.querySelectorAll('.ifacebox'));
 const extras=[['10 GbE','127.5 GiB','238.5 GiB'],['1 GbE','3.8 GiB','812.3 MiB'],
               ['100 M','12.3 MiB','21.6 MiB'],['未连接','0 B','0 B']];
@@ -97,7 +115,7 @@ cable.onclick=()=>{
 };
 // Test-only LuCI interface. Supply cumulative sample counters to the same
 // renderer as the package without network access or stored router data.
-const _=s=>({Upload:'上传',Download:'下载','WAN speed':'WAN 实时速率'})[s]||s;
+const _=s=>({Upload:'上传',Download:'下载','WAN bandwidth':'外网带宽',Total:'累计'})[s]||s;
 const wan={isUp:()=>true,getL3Device:()=>({getName:()=>'pppoe-wan'})};
 const network={getWANNetworks:async()=>[wan],getWAN6Networks:async()=>[wan]};
 const start=performance.now();

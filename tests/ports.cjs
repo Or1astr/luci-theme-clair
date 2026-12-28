@@ -11,6 +11,7 @@ const out=path.join(root,'review');
 const work=path.join(root,'.work','checks');
 fs.mkdirSync(out,{recursive:true});fs.mkdirSync(work,{recursive:true});
 const bank='[data-cl-section="port-status"]';
+const wan='#view > section.cl-rates:first-child';
 const box=bank+' [data-cl-link]';
 const file=path.join(out,'ports.html');
 async function inspect(page,state,change,reduced){
@@ -42,6 +43,84 @@ async function inspect(page,state,change,reduced){
   }
   console.log('Link sample',ports[1].link,ports[1].speed,ports[1].motion);
 }
+async function checkDemo(page,standalone,exportBook){
+  await page.goto(standalone);
+  await page.waitForSelector('#cable');
+  const panel=page.locator(wan);
+  await panel.locator('.cl-rate-plot').first().waitFor();
+  assert.equal(await panel.locator('.cl-rate-title').textContent(),'外网带宽');
+  assert.equal(await page.locator('.cl-rates').count(),1);
+  const bounds=await panel.boundingBox(),list=await page.locator(bank).boundingBox();
+  assert(bounds.y+bounds.height<=list.y+1,'WAN must be above ports');
+  // A single snapshot supplies both totals, but no rate or history.
+  await page.waitForFunction(()=>{
+    const totals=[...document.querySelectorAll('.cl-rate-total bdi')];
+    return totals.length===2 && totals.every(n=>/\d/.test(n.textContent));
+  });
+  assert.deepEqual(await panel.locator('.cl-rate-value b').allTextContents(),['—','—']);
+  assert.equal(await panel.locator('.cl-rate-line[d]').count(),0);
+  const totals=await panel.locator('.cl-rate-total bdi').allTextContents();
+  assert(totals.every(value=>/^\d+(?:\.\d{1,2})? MiB$/.test(value)));
+  assert(parseFloat(totals[1])>parseFloat(totals[0]),'demo RX and TX swapped');
+  await page.waitForFunction(()=>document.querySelectorAll('.cl-rate-line[d]').length===2,null,{timeout:10000});
+  // Keep both traces and totals live while the port list is folded.
+  const fold=page.locator(bank+' .cbi-title [data-clickable]');
+  await fold.click();
+  await page.locator(bank+' .cl-port-list').waitFor({state:'hidden'});
+  assert(await panel.isVisible());
+  const previous=await panel.locator('.cl-rate-total bdi').allTextContents();
+  const initial=await page.locator('.cl-rate-line').evaluateAll(lines=>lines.map(line=>line.getAttribute('d')));
+  await page.waitForFunction(paths=>{
+    const lines=[...document.querySelectorAll('.cl-rate-line[d]')];
+    return lines.length===2 && lines.every((line,i)=>line.getTotalLength()>0 && line.getAttribute('d')!==paths[i]);
+  },initial,{timeout:7500});
+  const current=await panel.locator('.cl-rate-total bdi').allTextContents();
+  assert(current.every((sum,i)=>parseFloat(sum)>parseFloat(previous[i])),'WAN stopped with folded ports');
+  assert.equal(await page.locator('.cl-rate-value small:not(:empty)').count(),2);
+  await fold.press('Enter');
+  await page.locator(bank+' .cl-port-list').waitFor();
+  await page.locator('#cable').click();
+  await inspect(page,'down','down',!exportBook);
+  await page.locator('#cable').click();
+  await inspect(page,'up','up',!exportBook);
+  await page.mouse.move(0,0);
+  if (exportBook) {
+    // Export a populated 30-second graph without seeding the demo with
+    // synthetic history or changing the production sampling interval.
+    await page.waitForFunction(()=>{
+      const lines=[...document.querySelectorAll('.cl-rates .cl-rate-line[d]')];
+      return lines.length===2 && lines.every(line=>line.getBBox().width>=line.ownerSVGElement.viewBox.baseVal.width-1);
+    },null,{timeout:40000});
+    await page.locator('#view').screenshot({path:path.join(out,'ports.png')});
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#mode').click();
+  const origins=()=>page.locator('#view :is(.cl-total,.cl-direction)').evaluateAll(ns=>ns.map(n=>{
+    const r=n.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y)];
+  }));
+  const first=await origins();
+  assert.equal(first.length,16);
+  for(let i=0;i<4;i++){
+    await page.locator('#numbers').click();
+    assert.deepEqual(await origins(),first);
+  }
+  await page.locator('#cable').click();
+  await inspect(page,'down','down',!exportBook);
+  for (const count of [2,6,8,4]){
+    await page.locator('#counts [data-count="'+count+'"]').click();
+    assert.equal(await page.locator(box).count(),count);
+    assert.equal(await page.locator(bank+' .cl-total').count(),2*count);
+    assert.equal(await panel.locator('.cl-rate-total bdi').count(),2);
+    assert.equal(await page.locator('.cl-rate-title').count(),1);
+    assert.equal(await page.locator(box).nth(1).getAttribute('data-cl-link'),'down');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  }
+  // Moving a port back into the list can restart its link animation.
+  await inspect(page,'down','down',!exportBook);
+  if (exportBook) await page.screenshot({path:path.join(work,'ports-mobile.png'),fullPage:true});
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+}
+
 async function simulate(engine,exportBook){
   const browser=await playwright[engine].launch(engine==='webkit'?{}:{channel:'chrome'});
   try{
@@ -53,6 +132,8 @@ async function simulate(engine,exportBook){
     await page.route('**/*',r=>new URL(r.request().url()).origin===lab || r.request().url()===standalone ?r.continue():r.abort());
     await page.goto(lab+'/cgi-bin/luci/admin/status/overview?cable=on');
     await page.waitForSelector(bank+' .cl-jack');
+    await page.locator(wan).waitFor();
+    assert.equal(await page.locator(bank+' .cl-rates').count(),0);
     assert.equal(await page.locator('.brand img, .cl-product').count(),0);
     assert.equal(await page.locator('.cl-arch').count(),2);
     const ids=await page.locator('.cl-arch').allTextContents();
@@ -62,7 +143,7 @@ async function simulate(engine,exportBook){
     const read=async()=>page.locator(bank).evaluate(section=>{
       const clean=section.cloneNode(true);
       clean.removeAttribute('style');
-      clean.querySelectorAll('img,.cbi-tooltip,.cbi-title [data-clickable],.zonebadge,.cl-rates').forEach(n=>n.remove());
+      clean.querySelectorAll('img,.cbi-tooltip,.cbi-title [data-clickable],.zonebadge').forEach(n=>n.remove());
       clean.querySelectorAll('[data-cl-change]').forEach(n=>n.removeAttribute('data-cl-change'));
       clean.querySelectorAll('[title]').forEach(n=>n.removeAttribute('title'));
       return clean.outerHTML;
@@ -91,59 +172,14 @@ async function simulate(engine,exportBook){
         .replace('<!--EMPTY-->',()=>after);
       assert(!demo.includes('<img') && !demo.includes('<form'));
       fs.writeFileSync(file,demo);
-      await page.goto(standalone);
-      await page.waitForSelector('#cable');
-      // No history is preloaded. Wait for two samples, then verify that
-      // the next real poll updates both traces without a cable action.
-      await page.locator('.cl-rate-plot').waitFor();
-      await page.waitForFunction(()=>document.querySelectorAll('.cl-rate-line[d]').length===2,null,{timeout:10000});
-      const initial=await page.locator('.cl-rate-line').evaluateAll(lines=>lines.map(line=>line.getAttribute('d')));
-      await page.waitForFunction(paths=>{
-        const lines=[...document.querySelectorAll('.cl-rate-line[d]')];
-        return lines.length===2 && lines.every((line,i)=>line.getTotalLength()>0 && line.getAttribute('d')!==paths[i]);
-      },initial,{timeout:7500});
-      assert.equal(await page.locator('.cl-rate-value small:not(:empty)').count(),2);
-      await page.locator('#cable').click();
-      await inspect(page,'down','down',false);
-      await page.locator('#cable').click();
-      await inspect(page,'up','up',false);
-      await page.mouse.move(0,0);
-      // Export a populated 30-second graph without seeding the demo with
-      // synthetic history or changing the production sampling interval.
-      await page.waitForFunction(()=>{
-        const plot=document.querySelector('.cl-rate-plot');
-        const lines=[...plot.querySelectorAll('.cl-rate-line[d]')];
-        return lines.length===2 && lines.every(line=>line.getBBox().width>=plot.viewBox.baseVal.width-1);
-      },null,{timeout:40000});
-      await page.locator('#view').screenshot({path:path.join(out,'ports.png')});
-      await page.setViewportSize({width:390,height:844});
-      await page.locator('#mode').click();
-      const origins=()=>page.locator('#view :is(.cl-total,.cl-direction)').evaluateAll(ns=>ns.map(n=>{
-        const r=n.getBoundingClientRect();return [Math.round(r.x),Math.round(r.y)];
-      }));
-      const first=await origins();
-      assert.equal(first.length,16);
-      for(let i=0;i<4;i++){
-        await page.locator('#numbers').click();
-        assert.deepEqual(await origins(),first);
-      }
-      await page.locator('#cable').click();
-      await inspect(page,'down','down',false);
-      for (const count of [2,6,8,4]){
-        await page.locator('#counts [data-count="'+count+'"]').click();
-        assert.equal(await page.locator(box).count(),count);
-        assert.equal(await page.locator('.cl-port-head').count(),1);
-        assert.equal(await page.locator('.cl-rate-title').count(),1);
-        assert.equal(await page.locator(box).nth(1).getAttribute('data-cl-link'),'down');
-        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-      }
-      // Moving a port back into the list can restart its link animation.
-      await inspect(page,'down','down',false);
-      await page.screenshot({path:path.join(work,'ports-mobile.png')});
-      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-      assert.deepEqual(errors,[]);
     }
-    console.log('PASS',engine,'on → off → unchanged → on');
+    await checkDemo(page,standalone,exportBook);
+    assert.deepEqual(errors,[]);
+    console.log('PASS',engine,'carrier, WAN totals, folded ports, live demo');
   }finally{await browser.close();}
 }
-(async()=>{await Promise.all([simulate('webkit',true),simulate('chromium',false)]);})().catch(err=>{console.error(err);process.exitCode=1;});
+(async()=>{
+  // Reuse the exact same generated offline page in both engines.
+  await simulate('webkit',true);
+  await simulate('chromium',false);
+})().catch(err=>{console.error(err);process.exitCode=1;});

@@ -6,51 +6,67 @@
 .cl-overview #view > [data-cl-section="network"]:not(.cl-folded):has(.cbi-progressbar) + .cbi-section {
     border-block-start:0; padding-block-start:.22rem;
 }
-/* The WAN belongs to the router, not to the physical port next to it. */
+/* Separate the WAN from physical links. Both directions share a clock
+ * and a scale. The numeric columns remain anchored when the units change. */
 .cl-overview #view {
-    --cl-port-pad:clamp(.85rem,4.5cqi,1.55rem);
-    --cl-rate-columns:minmax(0,1.14fr) repeat(3,minmax(0,1fr));
-    --cl-rate-gap:clamp(.6rem,2.5cqi,2rem);
     --cl-up:#7044ac; --cl-down:#115b9f;
-    --cl-wan:linear-gradient(110deg,#f4f2fa,#ecf4fb);
+    --cl-wan:linear-gradient(110deg,#f5f4fa,#edf5fd);
     row-gap:1.55rem;
 }
 [data-darkmode=true] .cl-overview #view {
     --cl-up:#c6abf6; --cl-down:#87c9ff;
-    --cl-wan:linear-gradient(110deg,#262434,#1c2b3a);
+    --cl-wan:linear-gradient(110deg,#252531,#1c2b3a);
 }
-.cl-overview #view .cl-rates {
-    order:-3; min-width:0; display:grid; align-items:center; position:relative;
-    grid-template-columns:var(--cl-rate-columns);
-    padding:1.1rem var(--cl-port-pad) 1.28rem; gap:.66rem var(--cl-rate-gap);
-    background:var(--cl-wan); border-radius:var(--cl-panel-radius);
+.cl-overview #view .cl-rate-title { margin:0; font-size:1.21rem; font-weight:625; letter-spacing:-.02em; }
+.cl-rate-toggle {
+    display:flex; width:100%; min-height:44px; align-items:center; justify-content:space-between; gap:1rem;
+    font:inherit; color:inherit; line-height:1.35; letter-spacing:inherit; text-align:start; border-radius:.86rem;
 }
-.cl-overview #view :has(> .cl-port-list) + .cl-rates { margin-top:.69rem; }
-.cl-overview #view .cl-folded > .cl-rates { display:none; }
-.cl-rate-title {
-    grid-area:1/1/2/3; font-size:1.03rem; font-weight:595;
-    margin:0; line-height:1.4; letter-spacing:-.012em;
+.cl-rate-toggle::after {
+    content:""; width:.51rem; height:.51rem; margin-inline-end:.45rem; flex:none;
+    border:solid var(--secondary); border-width:0 2px 2px 0; transform:rotate(45deg) translate(-1px,-1px);
+}
+.cl-rate-toggle[aria-expanded=false] { color:var(--secondary); }
+.cl-rate-toggle[aria-expanded=false]::after { transform:rotate(-45deg); }
+[dir=rtl] .cl-rate-toggle[aria-expanded=false]::after { transform:rotate(135deg); }
+@media (prefers-reduced-motion:no-preference) { .cl-rate-toggle::after { transition:transform .18s ease; } }
+.cl-rate-toggle:active { background:var(--hover); }
+.cl-rate-body {
+    display:grid; grid-template-columns:minmax(17rem,32%) minmax(0,1fr); align-items:center;
+    gap:.87rem clamp(1.5rem,4cqi,3.4rem); margin-top:.65rem;
+    padding:1.24rem clamp(1rem,2.45cqi,1.85rem);
+    background:var(--cl-wan); border-radius:var(--cl-panel-radius); font-variant-numeric:tabular-nums;
 }
 .cl-rate,.cl-rate-plot [data-direction] { --series:var(--cl-down); }
 .cl-rate[data-direction=tx],.cl-rate-plot [data-direction=tx] { --series:var(--cl-up); }
-.cl-rate { grid-row:2; display:grid; min-width:0; grid-template-columns:1.34rem minmax(0,1fr); gap:.26rem .52rem; align-items:center; }
+.cl-rate {
+    min-width:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.9fr);
+    gap:.17rem .4rem; align-items:baseline;
+}
+.cl-rate + .cl-rate { border-block-start:1px solid var(--line); padding-top:.83rem; }
+.cl-rate-heading { display:flex; gap:.36rem; align-items:center; align-self:center; color:var(--series); min-width:0; }
 .cl-rate-icon {
-    width:1.34rem; height:1.34rem; background:var(--series);
-    --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 16v-12m-5 5 5-5 5 5'/%3E%3C/svg%3E");
+    flex:none; width:1.15rem; height:1.15rem; margin-inline-start:-.15rem; background:var(--series);
+    --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 16v-12m-5 5 5-5 5 5'/%3E%3C/svg%3E");
     -webkit-mask:var(--arrow) center/contain no-repeat; mask:var(--arrow) center/contain no-repeat;
 }
 .cl-rate[data-direction=rx] .cl-rate-icon { transform:rotate(180deg); }
-.cl-rate-label { color:var(--series); font-size:.98rem; font-weight:570; overflow-wrap:anywhere; }
+.cl-rate-label { font-size:.96rem; font-weight:575; overflow-wrap:anywhere; }
 .cl-rate-value {
-    grid-column:1/-1; display:flex; flex-wrap:wrap; align-items:baseline; gap:.08rem .36rem;
-    line-height:1.17; font-size:clamp(1.58rem,7.3cqi,1.94rem); font-variant-numeric:tabular-nums;
+    grid-area:2/1; display:flex; flex-wrap:wrap; align-items:baseline; gap:.08rem .32rem;
+    min-width:0; line-height:1.18; font-size:clamp(1.45rem,7.2cqi,1.78rem);
 }
-.cl-rate-value b { font-weight:605; letter-spacing:-.03em; }
-.cl-rate-value small { color:var(--cl-section-ink); font-size:.93rem; font-weight:470; }
-.cl-rate-history { min-width:0; display:grid; grid-area:1/3/3/-1; gap:.38rem; }
+.cl-rate-value b { font-weight:610; letter-spacing:-.032em; }
+.cl-rate-value small { color:var(--cl-section-ink); font-size:.9rem; font-weight:470; }
+.cl-rate-total { display:contents; }
+.cl-rate-total > * { grid-column:2; text-align:end; overflow-wrap:anywhere; }
+.cl-rate-total span { grid-row:1; align-self:center; color:var(--cl-section-ink); font-size:.865rem; }
+.cl-rate-total bdi { grid-row:2; font-size:1.05rem; font-weight:515; }
+.cl-rate-history { min-width:0; grid-area:1/2/3/-1; display:grid; align-self:stretch; grid-template-rows:minmax(0,1fr) auto; gap:.4rem; }
 .cl-rate-plot {
-    display:block; width:100%; height:4.55rem; min-width:0; pointer-events:none;
-    border-bottom:1px solid var(--line); overflow:hidden;
+    display:block; width:100%; height:100%; min-height:0; min-width:0; pointer-events:none; contain:size;
+    border-block-end:1px solid var(--line); overflow:hidden;
+    background:linear-gradient(var(--border),var(--border)) center/100% 1px no-repeat;
 }
 .cl-rate-plot [data-direction] { color:var(--series); }
 @media (forced-colors:active) { .cl-rate-icon { background:CanvasText; forced-color-adjust:none; } }
@@ -58,11 +74,16 @@
     color:var(--cl-section-ink); font-size:.8rem; line-height:1.34; overflow-wrap:anywhere; text-align:center; }
 .cl-rate-ticks bdi:first-child { text-align:left; }
 .cl-rate-ticks bdi:last-child { text-align:right; }
-@container (max-width:44rem) {
-    .cl-overview #view { row-gap:1.32rem; }
-    .cl-overview #view .cl-rates { grid-template-columns:repeat(2,minmax(0,1fr)); padding-block:1rem; gap:.67rem .9rem; }
-    .cl-rate-history { grid-area:3/1/4/-1; }
-    .cl-rate-plot { height:3.62rem; }
+@container (max-width:40rem) {
+    .cl-overview #view { row-gap:1.24rem; }
+    .cl-rate-body { grid-template-columns:minmax(0,1fr); padding-block:1rem; gap:.74rem; }
+    .cl-rate + .cl-rate { padding-top:.69rem; }
+    .cl-rate-history { grid-area:auto; grid-template-rows:4.25rem auto; }
+}
+@container (max-width:20rem) {
+    .cl-rate-value { font-size:1.4rem; }
+    .cl-rate-value small { font-size:.83rem; }
+    .cl-rate-total bdi { font-size:.95rem; }
 }
 @container (min-width:30.01rem) {
     .cl-overview #view > [data-cl-section=system] .cl-device-table {

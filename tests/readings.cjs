@@ -73,7 +73,8 @@ for(const w of [393,320,768,1440]){
       const i=t.data.indexOf(' ');range.setStart(t,i);range.setEnd(t,i+1);
       if(range.getBoundingClientRect().width>6)problems.push('padded spaces');
     }
-    if(getComputedStyle(q('.cbi-progressbar'),'::before').content==='none')problems.push('meter hidden');
+    if(getComputedStyle(q('[data-cl-section=network] .cbi-progressbar'),'::before').content==='none' ||
+       all('.cl-cap-axis').length!==2)problems.push('meter hidden');
     if(q('[data-cl-field=uptime] td:last-child').textContent!==time||!q('.cl-sensors'))problems.push('missing');
   }
   if(!entries.length||document.documentElement.scrollWidth>innerWidth+1)problems.push(['page',document.documentElement.scrollWidth]);

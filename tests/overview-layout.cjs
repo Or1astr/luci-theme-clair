@@ -98,9 +98,10 @@ async function check(engine) {
             await viewport(width);
             const dims = await p.evaluate(()=>{
                 const q=s=>document.querySelector(s), box=n=>n.getBoundingClientRect();
-                const ports = box(q('[data-cl-section="port-status"] .ifacebox').parentElement);
+                const section=key=>box(q('[data-cl-section="'+key+'"]'));
+                const ports=section('port-status'), mem=section('memory'), disk=section('storage');
                 const rates = box(q('.cl-rates')), sys = box(q('[data-cl-section="system"]'));
-                const meters=[...document.querySelectorAll('#view .cbi-progressbar')].map(n=>{
+                const meters=[...document.querySelectorAll('[data-cl-section=network] .cbi-progressbar')].map(n=>{
                     const row=n.closest('.tr'), b=box(row), first=box(row.firstElementChild), last=box(row.lastElementChild);
                     const track=getComputedStyle(row,'::after');
                     return {section:row.closest('[data-cl-section]').dataset.clSection,
@@ -108,13 +109,19 @@ async function check(engine) {
                         y:last.top-first.top, combined:first.right<=last.left+1, height:parseFloat(track.height)};
                 });
                 const foot=[...document.querySelectorAll('.cl-up-times')].map(box);
-                return {x:document.documentElement.scrollWidth-innerWidth, gap:rates.top-ports.bottom,
-                    ends:rates.bottom<=sys.top, meters,
+                const axes=[...document.querySelectorAll('.cl-cap-axis')].map(n=>{
+                    const edge=box(n.closest('.cbi-section')), axis=box(n);
+                    return [axis.left-edge.left,axis.right-edge.right];
+                });
+                return {x:document.documentElement.scrollWidth-innerWidth, axes,
+                    ends:rates.bottom<=Math.min(sys.top,mem.top) && disk.top>=mem.bottom &&
+                        ports.top>=Math.max(sys.bottom,disk.bottom) && ports.bottom<=section('network').top, meters,
                     split:foot[0].x!==foot[1].x, lines:foot.map(f=>f.top),
                     narrow:[...document.querySelectorAll('.cl-rate-value, .cl-rate-ticks, .cl-rate')].some(n=>n.scrollWidth>n.clientWidth+1)};
             });
             assert(dims.x<=1 && !dims.narrow && dims.ends, width+' '+JSON.stringify(dims));
-            assert(dims.gap>=-1 && dims.gap<26,'ports and rates '+width+' '+dims.gap);
+            assert.equal(dims.axes.length,2,'one axis per capacity section');
+            for(const pair of dims.axes)for(const diff of pair)close(diff,0,'capacity edge '+width);
             assert(dims.meters.some(m=>m.section==='network'));
             for (const m of dims.meters) {
                 close(m.start,0,'left edge '+width); close(m.end,0,'right edge '+width);
@@ -125,10 +132,16 @@ async function check(engine) {
         }
         await viewport(1440);
         const toggle = p.locator('[data-cl-section="port-status"] .cbi-title [data-clickable]');
-        await toggle.click();
-        await p.waitForSelector('.cl-rates',{state:'hidden'});
-        await toggle.click();
-        await p.waitForSelector('.cl-rates',{state:'visible'});
+        await toggle.evaluate(n=>n.click());
+        await p.waitForSelector('.cl-port-list',{state:'hidden'});
+        assert(await p.locator('.cl-rate-body').isVisible());
+        await toggle.evaluate(n=>n.click());
+        await p.locator('.cl-rate-toggle').click();
+        await p.waitForSelector('.cl-rate-body',{state:'hidden'});
+        await p.reload();
+        await p.waitForSelector('.cl-rate-toggle[aria-expanded=false]');
+        await p.locator('.cl-rate-toggle').click();
+        await p.waitForSelector('.cl-rate-body',{state:'visible'});
         assert.equal(await p.locator('.cl-rates').count(),1);
         bare=true; step=0;
         await goto('overview');

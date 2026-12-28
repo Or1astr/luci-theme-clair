@@ -7,7 +7,7 @@ const args=process.argv.slice(2),offline=args.includes('--file');
 const defaults=offline?['preview','preview --phone','forms --file','inspect --file review/Clair.html',
     'leases --file review/Clair-0.1.5.html','continuity --file','samples','gallery']:[
     'motion','recovery','interaction','addon','language-setting','languages','network','tools','inspect','switches','contrast','focus','corners',
-    'overview-layout','cpu-details','port-counts','mobile-header','action-width','tab-stability','device-icons','argon','zones-align','zones-align --catalog',
+    'overview-layout','cpu-details','capacity','port-counts','mobile-header','action-width','tab-stability','device-icons','argon','zones-align','zones-align --catalog',
     'optics','material','wallpaper','ports','rates','desktop-frame','desktop-navigation','scroll','reload','status-refresh','plugins','tables','leases','uplinks','forms','panels','continuity'];
 if (!offline && (args.includes('stats-layout') ||
     (fs.existsSync(path.join(root,'.work/audit/static/resources/view/statistics/graphs.js')) &&

@@ -73,10 +73,11 @@ def translations(lang, official=False):
     return result
 
 
-def render(route, options, addon=False):
+def render(route, options):
     path, node = dispatch(route)
     # The synthetic plugin's menu and view script live in tests/addon.cjs.
     # Render the requested route so the template itself selects its assets.
+    addon = not node and options.get('fixture') == ['orchard']
     if addon:
         node = {'title': 'Orchard', 'action': {'type': 'view', 'path': 'orchard/console'}}
     lang = options.get('lang',['zh-cn'])[0].lower().replace('_','-')
@@ -182,7 +183,7 @@ class Handler(BaseHTTPRequestHandler):
         addon = options.get('fixture') == ['orchard'] and bool(re.fullmatch(
             r'admin/(?:services/|network/|status/)?orchard(?:tools)?(?:/[a-z]+)*', route))
         if route in MENU or addon:
-            return self.send(render(route, options, addon), 'text/html')
+            return self.send(render(route, options), 'text/html')
         return self.send('Unknown lab page', 'text/plain', 404)
 
     def do_POST(self):

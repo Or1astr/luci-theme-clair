@@ -400,7 +400,7 @@ html:has(> body.cl-overview) { overflow-anchor:none; }
 .cl-overview :is(.cbi-title,.cl-legacy-title) + div > :is(h3,h4) { padding-block-start: .65rem; font-size: 1rem; }
 
 @container (min-width: 40rem) and (max-width: 54.99rem) {
-    #view > :is([data-cl-section="memory"],[data-cl-section="storage"]) .table {
+    #view > :is([data-cl-section="memory"],[data-cl-section="storage"]) .table:not(.cl-capacity) {
         grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 2.2rem;
     }
 }
@@ -1456,10 +1456,7 @@ body.modal-overlay-active :is(#cl-workspace,#cl-side) { filter: saturate(.83) bl
 #view .cl-device-table .tr[data-cl-field="architecture"] .td:last-child { flex: 1; }
 #view .cl-device-table .tr[data-cl-field="architecture"] .cl-sensors { white-space: nowrap; }
 
-/* The WAN summary uses the ports row when LuCI has no port include. */
-.cl-overview #view > [data-cl-section="port-status"] { order:-3; }
-.cl-overview #view > [data-cl-section="system"] { order:-2; }
-.cl-overview #view > :is([data-cl-section="memory"],[data-cl-section="storage"]) { order:-1; }
+/* Preserve the native order of the status includes after the WAN overview. */
 #view > [data-cl-section="system"] :is(.cbi-title,.cl-legacy-title) + div:has(.cl-device-table) {
     padding:0; background:none; border-radius:0;
 }
@@ -1472,18 +1469,17 @@ body.modal-overlay-active :is(#cl-workspace,#cl-side) { filter: saturate(.83) bl
         grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
         grid-template-areas:"sys mem" "sys disk"; column-gap:clamp(3rem,5.2vw,5.5rem);
     }
-    .cl-overview #view.cl-paired:has(> [data-cl-section="port-status"],> .cl-rates) {
-        grid-template-areas:"ports ports" "sys mem" "sys disk";
+    .cl-overview #view.cl-paired:has(> .cl-rates) {
+        grid-template-areas:"wan wan" "sys mem" "sys disk";
     }
-    .cl-overview #view.cl-paired > :is([data-cl-section="port-status"],.cl-rates) { grid-area:ports; }
+    .cl-overview #view.cl-paired > .cl-rates { grid-area:wan; }
     .cl-overview #view.cl-paired > [data-cl-section="system"] { grid-area:sys; }
     .cl-overview #view.cl-paired > [data-cl-section="memory"] { grid-area:mem; }
     .cl-overview #view.cl-paired > [data-cl-section="storage"] { grid-area:disk; }
     .cl-overview #view.cl-paired > :is([data-cl-section="memory"],[data-cl-section="storage"]) {
         border-block-start:none; padding-block-start:0;
     }
-    .cl-overview #view.cl-paired > [data-cl-section="memory"] .table { grid-template-columns:minmax(0,1fr); }
-    .cl-overview #view.cl-paired > :is([data-cl-section="memory"],[data-cl-section="storage"]) .table { padding-top:.45rem; }
+    .cl-overview #view.cl-paired > :is([data-cl-section="memory"],[data-cl-section="storage"]) .table:not(.cl-capacity) { padding-top:.45rem; }
 }
 @container (max-width:54.99rem) {
     .cl-overview #view.cl-paired > :is([data-cl-section="memory"],[data-cl-section="storage"]) {
