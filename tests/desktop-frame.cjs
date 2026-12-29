@@ -46,6 +46,7 @@ async function run(engine) {
       return r.continue();
    });
    const name=engine+'-'+mode;
+   let header;
    const shot=async key=>{
        const bytes=await p.screenshot({path:path.join(out,name+'-'+key+'.png'),animations:'disabled',caret:'hide'});
        const {data,info}=await sharp(bytes).removeAlpha().raw().toBuffer({resolveWithObject:true});
@@ -54,6 +55,13 @@ async function run(engine) {
        for(let x=5;x<info.width-25;x+=4)
            for(const y of [4,9,info.height-7])pixels.push(...data.subarray((y*info.width+x)*3,(y*info.width+x)*3+3));
        for(let x=left+2;x<=left+8;x+=2)for(let y=16;y<22;y++)pixels.push(...data.subarray(3*(y*info.width+x),3*(y*info.width+x+1)));
+       // Between title and actions, the toolbar should transmit exactly
+       // the same wallpaper, even when a row of text scrolls behind it.
+       const area=[];
+       for(let x=left+224;x<info.width-200;x+=4)for(let y=26;y<78;y+=3)
+           area.push(...data.subarray(3*(y*info.width+x),3*(y*info.width+x+1)));
+       if(key==='overview')header=area;
+       if(key.startsWith('scroll-'))assert(diff(area,header)<1, name+' toolbar bleed on '+key);
        return pixels;
    };
    const diff=(x,y)=>x.reduce((sum,c,i)=>sum+Math.abs(c-y[i]),0)/x.length;
@@ -73,6 +81,7 @@ async function run(engine) {
    await p.goto(url,{waitUntil:'domcontentloaded'});
    try{
       await p.waitForSelector('#cl-side .cl-optical-edge[data-ready]',{timeout:3000});
+      await p.waitForSelector('body > .cl-workspace-glass[data-ready]',{timeout:3000});
       await waitForRates();
       assert(delayed>0,'test must delay a wallpaper');
       const early=await shot('waiting');
@@ -94,6 +103,12 @@ async function run(engine) {
          const issues=await p.evaluate(()=>{
             const bad=[];
             const box=n=>n.getBoundingClientRect();
+            const glass=document.querySelector('body > .cl-workspace-glass[data-ready]');
+            if(innerWidth>850){
+               const shell=box(document.getElementById('cl-workspace')), pane=glass&&box(glass);
+               if(!pane || Math.abs(shell.x-pane.x)>1 || Math.abs(shell.width-pane.width)>1 ||
+                   pane.height>innerHeight || getComputedStyle(glass).pointerEvents!=='none')bad.push('workspace frame');
+            }else if(glass)bad.push('desktop glass on mobile');
             for(const n of document.querySelectorAll('.cl-rate,.cl-rate-source,.cl-rate-total bdi,.cl-total,.cl-device-table .td:last-child,.cl-speed,.cl-rate-value')) {
                if(n.scrollWidth>n.clientWidth+2&&n.clientWidth>0) bad.push(['text',n.className,n.innerText]);
             }

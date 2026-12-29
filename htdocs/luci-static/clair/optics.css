@@ -6,7 +6,6 @@
     --cl-wall:#dfeefd;
     --cl-ink:#101722;
     --cl-subdued:#34475d;
-    --cl-seam:rgb(255 255 255 / 45%);
     --cl-cast:0 12px 36px rgb(16 35 60 / 12%),0 2px 7px rgb(16 35 60 / 6%);
     --cl-workspace:rgb(253 254 255 / 96%);
     --cl-form:rgb(251 253 255 / 76%);
@@ -20,7 +19,6 @@
     --cl-wall:#111c37;
     --cl-ink:#fafbff;
     --cl-subdued:#ced8e5;
-    --cl-seam:rgb(255 255 255 / 10%);
     --cl-cast:0 16px 44px rgb(0 4 16 / 24%),0 2px 8px rgb(0 4 16 / 14%);
     --cl-workspace:rgb(21 22 27 / 96%);
     --cl-form:rgb(10 16 27 / 72%);
@@ -67,7 +65,7 @@ body.cl-auth .cl-login {
     border-radius:calc(var(--cl-control-r) + var(--cl-pad));
     background:var(--cl-form);
     box-shadow:var(--cl-cast);
-    -webkit-backdrop-filter:blur(21px) saturate(122%); backdrop-filter:blur(21px) saturate(122%);
+    -webkit-backdrop-filter:blur(12px) saturate(115%); backdrop-filter:blur(12px) saturate(115%);
 }
 .cl-optical-edge,.cl-previous-art {
     position:absolute; inset:0; width:100%; height:100%; display:block;
@@ -81,16 +79,23 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
 [data-darkmode] #cl-side:has(> .cl-optical-edge[data-ready]) {
     background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none;
 }
+/* A box shadow follows the browser's corner curve, which can differ from
+ * the optical surface. Cast the shadow from the actual alpha contour. */
+body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) { box-shadow:none; }
+.cl-login > .cl-optical-edge[data-ready] { filter:drop-shadow(0 10px 17px rgb(16 35 60 / 18%)); }
+[data-darkmode="true"] .cl-login > .cl-optical-edge[data-ready] {
+    filter:drop-shadow(0 12px 19px rgb(0 4 16 / 28%));
+}
 .cl-login h1 {
     font-size:1.8rem; letter-spacing:-.032em; font-weight:620;
     font-kerning:normal; line-height:1.2; margin:0 0 1.3rem; text-align:center;
 }
 .cl-login .cl-credentials {
-    background:rgb(255 255 255 / 54%);
+    background:rgb(255 255 255 / 60%);
     border:0; border-radius:var(--cl-control-r); padding:0 1.15rem;
     color:var(--cl-ink); -webkit-backdrop-filter:none; backdrop-filter:none;
 }
-[data-darkmode="true"] .cl-login .cl-credentials { background:rgb(5 10 20 / 29%); }
+[data-darkmode="true"] .cl-login .cl-credentials { background:rgb(5 10 20 / 37%); }
 .cl-login .cl-credentials label {
     display:flex; align-items:center; min-height:3.125rem; gap:.9rem; position:relative;
 }
@@ -185,20 +190,13 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
         padding: var(--side-inset) var(--side-inset) var(--side-inset) 0;
         --gutter:clamp(2rem,3.7vw,4rem);
     }
-    body.cl-app::after {
-        content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-        background:linear-gradient(to right,rgb(241 248 255 / 10%),rgb(241 248 255 / 35%) 65%,rgb(234 245 255 / 12%));
-    }
-    [data-darkmode="true"] body.cl-app::after { background:rgb(10 16 32 / 28%); }
     [dir="rtl"] body.cl-app { padding-inline:0 var(--side-inset); }
     :root[data-compact="true"] .cl-app { --rail:0px; }
     #cl-workspace {
         margin-inline-start: calc(var(--rail) + var(--side-inset));
         min-height:calc(100vh - var(--side-inset)*2); background:var(--cl-workspace);
-        border-radius:var(--window-radius);
-        box-shadow: inset 0 1px .8px var(--cl-seam), 0 0 0 .8px rgb(52 72 100 / 8%),0 14px 40px rgb(10 27 59 / 10%);
+        border-radius:var(--window-radius); isolation:isolate;
     }
-    #cl-bar { border-radius:var(--window-radius) var(--window-radius) 0 0; }
     #cl-bar .cl-bar-inner { min-height: 4.95rem; padding-block: .72rem; }
     #maincontent.container { padding-block-start: .4rem; }
     #cl-bar #indicators > [data-indicator="poll-status"] { margin-inline-end: 0; }
@@ -270,7 +268,7 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
  * follow the 2.5-power contour used by light.js. Only the substrate is
  * clipped; field focus, menus and external shadows can extend past it. */
 @supports (clip-path:shape(from 0 0, line to 100% 0, line to 0 100%, close)) {
-    :is(#cl-workspace,#modal_overlay > .modal,.cl-rounded-surface)::before,
+    :is(#modal_overlay > .modal,.cl-rounded-surface)::before,
     .cl-login .cl-credentials {
         --c:calc(1.235 * var(--cl-contour, 1.35rem));
         --a:calc(.823 * var(--c)); --b:calc(.484284 * var(--c)); --h:calc(.242142 * var(--c));
@@ -295,15 +293,7 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
             curve to var(--c) 0 with var(--b) 0 / var(--a) 0, close);
     }
 
-    #cl-workspace { --cl-contour:var(--window-radius,2.2rem); }
     .cl-login .cl-credentials { --cl-contour:var(--cl-control-r); clip-path:var(--cl-path); }
-    @media (min-width:851px) {
-        #cl-workspace { isolation:isolate; background:transparent; box-shadow:0 12px 36px rgb(10 27 59 / 11%); }
-        #cl-workspace::before {
-            content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-            background:var(--cl-workspace); clip-path:var(--cl-path);
-        }
-    }
     #modal_overlay > .modal:is(.cl-sheet,.uci-dialog) {
         isolation:isolate; position:relative; background:transparent; box-shadow:var(--cl-cast);
         -webkit-backdrop-filter:none; backdrop-filter:none;
@@ -323,10 +313,9 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]),
         #modal_overlay > .modal.cl-sheet::before { clip-path:var(--cl-path-top); }
     }
     @media (prefers-contrast:more),(prefers-reduced-transparency:reduce),(forced-colors:active) {
-        #cl-workspace::before, #modal_overlay > .modal.uci-dialog::before { background:var(--surface); }
+        #modal_overlay > .modal.uci-dialog::before { background:var(--surface); }
         body.cl-drawer #cl-side, [data-darkmode="true"] body.cl-drawer #cl-side { background:var(--surface); }
     }
-    @media print { #cl-workspace::before { display:none; } }
 }
 @supports (corner-shape:superellipse(1.322)) {
     :is(.cl-credentials,.cbi-section-node,.cbi-tblsection,.cbi-dropdown[open] > ul.dropdown,.cbi-tooltip,.apm-card),
@@ -362,6 +351,7 @@ body.cl-auth > img.cl-wallpaper {
     }
 }
 
+.cl-workspace-glass { display:none; }
 /* The document remains the only vertical scroller. Reserve classic scrollbars
  * even while LuCI is still showing its loader, including inside the rail. */
 @media screen and (min-width:851px) {
@@ -393,34 +383,54 @@ body.cl-auth > img.cl-wallpaper {
     /* Cut a fixed rounded window out of the wallpaper. This covers just
        the margins and the four corners, independent of document height. */
     body.cl-app::after, [data-darkmode="true"] body.cl-app::after {
+        content:""; position:fixed; inset:0;
         --s:var(--side-inset);
         --r:var(--window-radius);
         --edge:linear-gradient(#000 0 0);
-        --curve:transparent calc(var(--r) - .65px),#000 var(--r);
+        --curve:transparent calc(var(--r) - 1px),#000 var(--r);
+        /* Overlap the four margin strips at fractional viewport coordinates.
+           Otherwise a one-device-pixel square leaks outside the curve. */
+        --cs:calc(var(--r) + 2px);
+        --cy:calc(var(--s) - 2px);
+        --cx1:calc(var(--cl-left) - 2px);
+        --cx2:calc(var(--cl-right) - 2px);
         --cut:
             var(--edge) top/100% var(--s),
             var(--edge) bottom/100% var(--s),
             var(--edge) left/var(--cl-left) 100%,
             var(--edge) right/var(--cl-right) 100%,
-            radial-gradient(circle at bottom right,var(--curve)) left var(--cl-left) top var(--s)/var(--r) var(--r),
-            radial-gradient(circle at bottom left,var(--curve)) right var(--cl-right) top var(--s)/var(--r) var(--r),
-            radial-gradient(circle at top right,var(--curve)) left var(--cl-left) bottom var(--s)/var(--r) var(--r),
-            radial-gradient(circle at top left,var(--curve)) right var(--cl-right) bottom var(--s)/var(--r) var(--r);
+            radial-gradient(circle at bottom right,var(--curve)) left var(--cx1) top var(--cy)/var(--cs) var(--cs),
+            radial-gradient(circle at bottom left,var(--curve)) right var(--cx2) top var(--cy)/var(--cs) var(--cs),
+            radial-gradient(circle at top right,var(--curve)) left var(--cx1) bottom var(--cy)/var(--cs) var(--cs),
+            radial-gradient(circle at top left,var(--curve)) right var(--cx2) bottom var(--cy)/var(--cs) var(--cs);
         background:var(--cl-glaze),var(--cl-art) center/cover no-repeat,var(--cl-start) center/cover no-repeat,var(--cl-wall);
         z-index:1; pointer-events:none;
         -webkit-mask:var(--cut); -webkit-mask-repeat:no-repeat;
         mask:var(--cut); mask-repeat:no-repeat;
     }
-    #cl-workspace {
-        isolation:isolate; background:var(--cl-workspace);
-        box-shadow:none;
+    /* Use the same viewport coordinates as the cutout above. Keep this
+       layer outside the scrolling subtree, including when a modal opens. */
+    body.cl-app > .cl-workspace-glass {
+        display:block; position:fixed; z-index:-1; pointer-events:none; visibility:hidden;
+        left:var(--cl-left); top:var(--side-inset);
+        width:calc(100% - var(--cl-left) - var(--cl-right));
+        height:calc(100% - 2 * var(--side-inset));
     }
-    #cl-workspace::before { display:none; }
+    body.cl-app > .cl-workspace-glass[data-ready] { visibility:visible; }
+    body.cl-app:has(> .cl-workspace-glass[data-ready]) #cl-workspace { background:transparent; }
     #cl-workspace > #cl-bar {
         top:var(--side-inset); border-radius:var(--window-radius) var(--window-radius) 0 0;
     }
-    #cl-workspace > #cl-bar.cl-scrolled {
-        background:var(--canvas); box-shadow:0 1px var(--line);
+    #cl-workspace > #cl-bar.cl-scrolled { background:var(--canvas); box-shadow:0 1px var(--line); }
+    #cl-bar.cl-scrolled > .cl-workspace-glass[data-ready] {
+        position:absolute; display:block; z-index:-1; pointer-events:none;
+        inset:0; width:100%; height:100%;
+    }
+    body.cl-app:has(> .cl-workspace-glass[data-ready]) #view .cl-system-layout .cl-form-group {
+        --cl-fill:color-mix(in srgb,var(--soft) 79%,transparent);
+    }
+    body.cl-app:has(> .cl-workspace-glass[data-ready]) .cl-time-band.cl-rounded-surface::before {
+        opacity:.78;
     }
     #cl-side #cl-nav { scrollbar-color:transparent transparent; }
     #cl-side #cl-nav:is(:hover,:focus-within) { scrollbar-color:var(--edge) transparent; }
@@ -428,6 +438,9 @@ body.cl-auth > img.cl-wallpaper {
         body.cl-app::after, [data-darkmode="true"] body.cl-app::after {
             display:block; background:var(--side);
         }
-        #cl-workspace { background:var(--canvas); }
+        body.cl-app > .cl-workspace-glass, #cl-bar.cl-scrolled > .cl-workspace-glass[data-ready] { display:none; }
+        #cl-workspace, #cl-workspace > #cl-bar.cl-scrolled {
+            background:var(--canvas); -webkit-backdrop-filter:none; backdrop-filter:none;
+        }
     }
 }

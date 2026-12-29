@@ -75,6 +75,15 @@ if(require.main===module)(async()=>{
        await p.locator('.cl-submit').hover();
        await p.waitForTimeout(240);
        samples.push(...(await sample(p,['.cl-submit'])).map(([v,s,w])=>[v,s+':hover',w]));
+       await p.goto(base+'/cgi-bin/luci/admin/system/system');
+       await p.waitForSelector('body > .cl-workspace-glass[data-ready]');
+       await p.waitForSelector('.cl-time-band');
+       await p.waitForTimeout(250);
+       const settings=await sample(p,['#cl-title','.cl-wall-time','.cl-calendar','.cbi-tabmenu a',
+          '.cl-sync summary','.cl-group-name','.cl-form-group .cbi-value-title',
+          '.cl-form-group .cbi-value-description','#cl-footer a','.cbi-button-reset','.cbi-button-save']);
+       assert(settings.length>=15,'too few system settings sampled');
+       samples.push(...settings);
     }
     await p.goto(base+'/');await p.waitForSelector('.cl-jack');
     if(width>850)await p.waitForSelector('.cl-optical-edge[data-ready]');

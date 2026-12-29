@@ -42,6 +42,8 @@ async function check(engine){
          const sampleA=sample(cv.width/2,cv.height/2),sampleB=sample(cv.width/2,2);
          const form=document.querySelector('.cl-submit').getBoundingClientRect();
          return {count:document.querySelectorAll('canvas.cl-optical-edge').length,
+           corner:sample(0,0)[3],boxShadow:getComputedStyle(cv.parentElement).boxShadow,
+           shadow:getComputedStyle(cv).filter,
            width:document.documentElement.scrollWidth,view:document.documentElement.clientWidth,
            form:form.width,mid:sampleA,rim:sampleB,scheme:document.documentElement.dataset.darkmode,
            focus:document.querySelector('#luci_password').type};
@@ -50,6 +52,9 @@ async function check(engine){
        assert.equal(state.focus,'password');
        assert(state.width<=state.view+1&&state.form>140,JSON.stringify(state));
        assert.equal(state.count,1);
+       assert.equal(state.corner,0);
+       assert.equal(state.boxShadow,'none','a second corner contour would be visible');
+       assert.match(state.shadow,/drop-shadow/,'shadow must follow the optical alpha');
        assert.equal(state.mid[3],255);
        assert.notDeepEqual(state.mid,state.rim);
        assert.equal(state.mid[0]<130,dark);

@@ -24,6 +24,12 @@ async function run(engine) {
        return route.fulfill({contentType:'text/html; charset=utf-8',body});
      }
      if(u.pathname.includes('/clair/background/')){
+       if(u.pathname.endsWith('/bands.png')){
+         const raw=Buffer.alloc(393*852*3);
+         for(let i=0;i<raw.length;i+=3)raw.fill((i/3%393)&8?240:32,i,i+3);
+         const body=await sharp(raw,{raw:{width:393,height:852,channels:3}}).png().toBuffer();
+         return route.fulfill({contentType:'image/png',body});
+       }
        const background=photos[parseInt(path.basename(u.pathname))];
        const body=await sharp({create:{width:512,height:512,channels:3,background}}).png().toBuffer();
        return route.fulfill({contentType:'image/png',body});
@@ -43,6 +49,17 @@ async function run(engine) {
           [form,form.querySelector('button')].every(e=>getComputedStyle(e).backgroundImage==='none') &&
           [...form.querySelectorAll('label')].every(e=>getComputedStyle(e,'::before').content==='none')));
      }
+     // Fine detail should survive in the lip but disappear under the form.
+     await page.goto(base+'/login?i=bands');
+     const levels=await page.locator('body.cl-photo .cl-optical-edge[data-ready]').evaluate(cv=>{
+       function range(y){
+         const row=cv.getContext('2d').getImageData(cv.width/2-100,y,200,1).data;
+         const values=Array.from(row).filter((_,i)=>i%4===0);
+         return Math.max(...values)-Math.min(...values);
+       }
+       return [range(2*devicePixelRatio),range(cv.height/2)];
+     });
+     assert(levels[0]>35 && levels[1]<8,engine+' rim and center ranges '+levels);
      await page.goto(base+'/cgi-bin/luci/admin/status/routesj');
      await page.waitForSelector('#cl-nav a[aria-current]',{state:'attached'});
      await page.tap('#cl-toggle');await page.waitForSelector('body.cl-drawer');
