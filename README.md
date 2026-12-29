@@ -1,3 +1,5 @@
+<p align="right"><strong>简体中文</strong> &nbsp;·&nbsp; <a href="./README.en.md">English</a></p>
+
 <p align="center">
 <picture>
   <source media="(max-width: 920px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/clair-mobile-dark.webp">
