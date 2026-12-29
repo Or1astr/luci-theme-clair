@@ -933,7 +933,9 @@ body { letter-spacing: -.006em; }
     -webkit-mask: var(--refresh-mark) center/contain no-repeat;
     mask: var(--refresh-mark) center/contain no-repeat;
 }
-#indicators > [data-indicator="poll-status"][data-style="inactive"] {
+/* LuCI stops polling behind its apply dialog. Expanding the paused label
+ * there can wrap the toolbar and displace the form by an entire row. */
+body:not(.modal-overlay-active) #indicators > [data-indicator="poll-status"][data-style="inactive"] {
     font-size: .845rem; font-weight: 520; gap: .42rem; width: auto; border-radius: 100px; padding: 0 .85rem;
 }
 #indicators > [data-indicator="poll-status"][data-style="inactive"]::before { -webkit-mask: none; mask: none; width: .55rem; height: .75rem; }

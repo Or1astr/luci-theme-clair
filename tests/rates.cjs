@@ -246,7 +246,7 @@ async function run(engine) {
         await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
         await p.waitForTimeout(220);
         assert.equal(calls.length,n+1);
-        await unavailable();
+        assert.deepEqual(await values(),['0 B/s','0 B/s'],'short visibility gap retained');
         reply=()=>totals(6128,5120);await sample();
         assert.deepEqual(await values(),['40 B/s','12 B/s']);
         await p.waitForFunction(()=>document.querySelector('.cl-rate-value b')?.textContent==='—');
@@ -267,8 +267,10 @@ async function run(engine) {
         await p.waitForFunction(()=>document.querySelector('.cl-rates').getBoundingClientRect().bottom<0);
         await p.waitForTimeout(150);
         const off=calls.length;
-        await sample();assert.equal(calls.length,off);
-        reply=()=>[6];await p.evaluate(()=>scrollTo(0,0));
+        reply=()=>totals(8176,9216);
+        await sample();assert.equal(calls.length,off+1,'scrolling should keep the WAN warm');
+        assert.deepEqual(await values(),['1 KiB/s','2 KiB/s']);
+        reply=()=>[6];await p.evaluate(()=>scrollTo(0,0));await sample();
         await p.waitForSelector('.cl-rates',{state:'detached'});
         assert(await p.evaluate(()=>L.Poll.active()&&!L.Poll.queue.some(e=>e.fn===window.sampleRates)));
         const end=calls.length;

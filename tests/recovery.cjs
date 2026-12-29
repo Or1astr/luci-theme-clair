@@ -6,6 +6,24 @@ const root=path.resolve(__dirname,'..'), out=path.join(root,'.work/v015/recovery
 fs.mkdirSync(out,{recursive:true});
 process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(root,'.work/browsers');
 const pw=require('playwright'),base='http://127.0.0.1:8732';
+async function icons(page) {
+ const items=await page.evaluate(()=>Promise.all(
+  [...document.querySelectorAll('link[rel$="icon"]')].map(async link=>{
+   const url=new URL(link.href), image=new Image();
+   if(url.origin!==location.origin || !url.pathname.startsWith('/luci-static/clair/'))
+    throw Error('Icon must belong to this theme');
+   image.src=url.href;
+   await image.decode();
+   return [link.rel,url.pathname.split('/').pop(),link.sizes.value,
+     link.type==='image/svg+xml'||link.rel==='mask-icon' ? 'svg' : image.naturalWidth+'x'+image.naturalHeight];
+  })
+ ));
+ assert.deepEqual(items,[
+  ['icon','icon-16.png','16x16','16x16'],['icon','icon-32.png','32x32','32x32'],
+  ['icon','mark.svg','any','svg'],['mask-icon','pinned.svg','','svg'],
+  ['apple-touch-icon','touch-icon.png','180x180','180x180']
+ ]);
+}
 async function test(engine){
  const browser=await pw[engine].launch(engine==='chromium'?{channel:'chrome'}:{});
  try{
@@ -29,6 +47,8 @@ async function test(engine){
   };
   try{
     await p.goto(base+'/login-error');
+    await icons(p);
+    assert.equal(await p.locator('script[src*="/rates.js"]').count(),0);
     const msg=q('#cl-login-error[role=alert]'),action=q('button.cl-submit');
     await msg.waitFor();
     assert.equal(await q('#luci_password').getAttribute('aria-describedby'),'cl-login-error');
@@ -39,6 +59,7 @@ async function test(engine){
     assert(box.y+box.height<=height+1&&box.height>=44);
     assert(notice.y+notice.height<=box.y+1,'Login action obscures alert');
     await p.goto(base+'/cgi-bin/luci/admin/system/system');
+    await icons(p);
     await q('.cl-time-band').waitFor();
     const host=q('#view [data-name=hostname] input');
     const prev=await host.inputValue();
@@ -65,7 +86,7 @@ async function test(engine){
     assert.equal(await host.getAttribute('aria-invalid'),null);
     await snap('corrected');
     assert.deepEqual(errors,[]);
-    console.log('PASS',key,'alert, focus and corrected input');
+    console.log('PASS',key,'login and admin icons, alert, focus and corrected input');
   }catch(e){console.error('FAIL',key,e.message.slice(0,220),errors);process.exitCode=1;await snap('failure');}
   finally{await ctx.close()}
  }

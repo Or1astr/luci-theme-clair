@@ -678,3 +678,11 @@ msgstr "重新測量"
 msgctxt "Clair"
 msgid "No data available"
 msgstr "暫無可用資料"
+
+msgctxt "Clair"
+msgid "Applying changes"
+msgstr "正在套用設定"
+
+msgctxt "Clair"
+msgid "Time left to confirm"
+msgstr "確認剩餘時間"

@@ -66,6 +66,96 @@ body.cl-app:has(#view > #cbi-dhcp) { --content:68rem; }
 #maincontent .cbi-page-actions > .cbi-dropdown > ul:not(.dropdown) { padding-inline:1.12rem; }
 #maincontent .cbi-page-actions > .cbi-dropdown > ul.dropdown { min-width:12.5rem; }
 #maincontent .cbi-page-actions > .cbi-dropdown > ul.dropdown[style*="left:"] { min-width:0; }
+
+/* Waiting is an indeterminate operation. Only the confirmation window
+ * has a known duration, and its clock is independent of the spinner. */
+#modal_overlay > .modal:is(.cl-wait,.cl-complete) {
+    display:flex; align-items:center; justify-content:center; gap:1rem;
+    width:min(100%,16.5rem); min-height:5.5rem; border-radius:1.85rem;
+    padding:1.1rem 1.35rem !important;
+}
+#modal_overlay > .modal:is(.cl-wait,.cl-complete) > p {
+    margin:0; color:var(--text); font-size:1.035rem; line-height:1.35; font-weight:560;
+}
+#modal_overlay .cl-timeout {
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:.1rem .5rem;
+    margin-block-start:.26rem; font-weight:420; font-size:.86rem; color:var(--cl-section-ink);
+}
+#modal_overlay .cl-timeout time { font-variant-numeric:tabular-nums; font-weight:530; }
+#modal_overlay > .modal:is(.cl-wait,.cl-complete)::before {
+    content:""; position:static; flex:none; width:1.55rem; height:1.55rem; background:var(--cl-section-ink);
+}
+#modal_overlay > .modal.cl-complete::before {
+    --mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m3.5 12.5 5.6 5.6L20.5 5.9' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+    -webkit-mask:var(--mark) center/contain no-repeat; mask:var(--mark) center/contain no-repeat;
+}
+#modal_overlay > .modal.alert-message:not(.cl-wait,.cl-complete,.spinning):has(> p:only-child) {
+    width:fit-content; min-width:min(100%,14rem); max-width:min(100%,24rem);
+    padding:1.3rem 1.5rem; border-radius:1.7rem; text-align:center;
+}
+#modal_overlay > .modal.alert-message > p:only-child {
+    margin:0; color:var(--text); text-wrap:pretty;
+}
+#modal_overlay > .modal.alert-message.warning > p:only-child code {
+    color:var(--danger); background:var(--danger-fill);
+}
+
+/* The package manager removes its last child before appending stdout,
+ * stderr and the original dismiss action. Keep this structure intact. */
+#modal_overlay > .modal:has(> h4:first-child + :is(p,em).spinning:last-child) {
+    width:fit-content; min-width:min(100%,15rem); max-width:min(100%,23rem);
+    position:relative; border-radius:1.85rem;
+    padding:1.3rem 1.5rem; padding-inline-start:4.1rem;
+}
+#modal_overlay > .modal:has(> h4:first-child + :is(p,em).spinning:last-child) > h4 {
+    margin-bottom:.25rem; font-size:1.06rem; font-weight:600;
+}
+#modal_overlay > .modal > h4:first-child + :is(p,em).spinning:last-child {
+    position:static; padding:0 !important; margin:0; font-size:.92rem; font-style:normal;
+    line-height:1.45; color:var(--secondary);
+}
+#modal_overlay > .modal > h4:first-child + :is(p,em).spinning:last-child::before {
+    width:1.48rem; height:1.48rem; inset-inline-start:1.42rem; top:calc(50% - .74rem);
+}
+#modal_overlay > .modal > p.spinning em,
+#modal_overlay > .modal:has(> pre) > p em { font:500 .94em var(--font-mono); color:var(--text); }
+#modal_overlay > .modal:not(.cbi-modal):has(> pre) {
+    --inset-output:clamp(1rem,3vw,1.45rem);
+    background:var(--sheet);
+    width:min(100%,42rem); padding:var(--inset-output); border-radius:calc(1rem + var(--inset-output));
+    max-height:calc(100dvh - max(var(--gap),env(safe-area-inset-top)) - max(var(--gap),env(safe-area-inset-bottom)));
+    overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+}
+#modal_overlay > .modal:not(.cbi-modal) > pre {
+    user-select:text; -webkit-user-select:text; margin:.75rem 0 0; max-height:none;
+    padding:.9rem 1rem; border-radius:1rem; background:var(--fill); color:var(--text);
+    font:400 .86rem/1.55 var(--font-mono); white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4;
+}
+#modal_overlay > .modal > pre:first-of-type:has(+ pre) {
+    background:none; padding:0; color:var(--cl-section-ink); font-weight:500; border:0; border-radius:0;
+}
+#modal_overlay > .modal > pre + h5 { margin:1rem 0 .25rem; font-size:.94rem; }
+#modal_overlay > .modal:not(.cbi-modal) > pre.errors {
+    background:color-mix(in srgb,var(--danger) 7%,var(--sheet)); color:var(--danger);
+}
+#modal_overlay > .modal > pre + p { margin-top:.9rem; }
+#modal_overlay > .modal:not(.cbi-modal):has(> pre) > .button-row {
+    position:sticky; bottom:calc(-1 * var(--inset-output));
+    margin:0 calc(-1 * var(--inset-output)) calc(-1 * var(--inset-output));
+    max-width:none; padding:.88rem var(--inset-output) var(--inset-output);
+    background:var(--sheet); background:linear-gradient(transparent,var(--sheet) .9rem);
+}
+#modal_overlay > .modal.alert-message.warning:has(> .button-row) > h4 { color:var(--text); }
+#modal_overlay > .modal.alert-message.warning > .button-row {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+}
+#modal_overlay > .modal.alert-message.warning > .button-row > button {
+    margin:0; width:100%; padding-inline:.65rem; white-space:normal;
+}
+@media (max-width:540px) {
+    #modal_overlay > .modal.alert-message.warning > .button-row { grid-template-columns:1fr; }
+    #modal_overlay > .modal:not(.cbi-modal):has(> pre) > .button-row > .btn { width:100%; }
+}
 #modal_overlay > .modal.uci-dialog .button-row:has(> .cbi-button-reset):has(> .cbi-dropdown) {
     display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.75rem; align-items:center;
 }

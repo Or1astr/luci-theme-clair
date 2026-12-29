@@ -678,3 +678,11 @@ msgstr "Erneut messen"
 msgctxt "Clair"
 msgid "No data available"
 msgstr "Keine Daten verfügbar"
+
+msgctxt "Clair"
+msgid "Applying changes"
+msgstr "Änderungen werden angewendet"
+
+msgctxt "Clair"
+msgid "Time left to confirm"
+msgstr "Zeit zur Bestätigung"

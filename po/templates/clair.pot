@@ -677,3 +677,11 @@ msgstr ""
 msgctxt "Clair"
 msgid "No data available"
 msgstr ""
+
+msgctxt "Clair"
+msgid "Applying changes"
+msgstr ""
+
+msgctxt "Clair"
+msgid "Time left to confirm"
+msgstr ""

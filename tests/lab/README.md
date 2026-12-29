@@ -109,3 +109,11 @@ node tests/ports.cjs
 - `uplinks` 与 `overview-layout` 检查双栈分组、IPv6 复制、多个 DNS、统计展开、网关与连接时间对齐。
 - `node tests/port-counts.cjs --capture` 用原生 LuCI 模块验证不同端口数量。当前版本无需旧包。可选的 `--before` 对照需要先把 0.1.18 源码解包到 `.work/v0119/base/`。
 - `node tests/ports.cjs` 导出带真实主题采样代码的离线演示，演示用合成物理口字节计数器。
+
+## 保存并应用、命令弹窗与 WAN 采样
+
+在 8732 和 8738 两个本机样例服务运行时，执行 `node tests/regression.cjs apply command-dialogs rates rates-navigation`。
+
+- `apply` 在浏览器中模拟 LuCI 的保存和确认响应，核对同页重新载入后的滚动位置、标签页、连接风险提示、取消、失败和超时回滚。页面真实跳转，所有配置请求都留在本机。
+- `command-dialogs` 用合成响应测试软件包管理器的等待、输出、长报错、键盘关闭和重启提示。不会执行设备命令。前两项可单独加 `--capture` 将截图保存到 `.work/apply/`。
+- `rates-navigation` 在同一标签页切换概览、设置和路由页，核对首帧速率、历史、请求次数、换口和过期行为。配合 `rates` 检查暂停、折叠、后台标签和权限变化。

@@ -2,7 +2,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-clair
-PKG_VERSION:=0.1.22
+PKG_VERSION:=0.1.23
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 PKG_BUILD_DEPENDS:=luci-base/host
@@ -42,7 +42,7 @@ endef
 
 define Package/luci-theme-clair/install
 	$(INSTALL_DIR) $(1)/www/luci-static/clair
-	$(INSTALL_DATA) ./htdocs/luci-static/clair/*.css ./htdocs/luci-static/clair/*.js ./htdocs/luci-static/clair/*.svg ./htdocs/luci-static/clair/*.webp $(1)/www/luci-static/clair/
+	$(INSTALL_DATA) ./htdocs/luci-static/clair/*.css ./htdocs/luci-static/clair/*.js ./htdocs/luci-static/clair/*.svg ./htdocs/luci-static/clair/*.png ./htdocs/luci-static/clair/*.webp $(1)/www/luci-static/clair/
 	$(INSTALL_DIR) $(1)/usr/share/ucode/luci/template/themes/clair
 	$(INSTALL_DATA) ./ucode/template/themes/clair/*.ut $(1)/usr/share/ucode/luci/template/themes/clair/
 	$(INSTALL_DIR) $(1)/usr/libexec

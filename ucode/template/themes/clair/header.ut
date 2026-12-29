@@ -12,7 +12,7 @@
     const label = entityencode(striptags(dispatched?.title ? _(dispatched.title) : ''), true);
     const lang = dispatcher.lang;
     const rtl = match(lang, /^(ar|fa|he|ur)([-_]|$)/);
-    const ver = '0.1.22';
+    const ver = '0.1.23';
     http.prepare_content('text/html; charset=UTF-8');
 -%}
 <!doctype html>
@@ -36,7 +36,11 @@
             } catch (_) {}
         })();
     </script>
-    <link rel="icon" href="{{ media }}/mark.svg?v={{ ver }}" type="image/svg+xml">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ media }}/icon-16.png?v={{ ver }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ media }}/icon-32.png?v={{ ver }}">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="{{ media }}/mark.svg?v={{ ver }}">
+    <link rel="mask-icon" color="#1468e1" href="{{ media }}/pinned.svg?v={{ ver }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ media }}/touch-icon.png?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/cascade.css?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/optics.css?v={{ ver }}">
     <script defer src="{{ media }}/light.js?v={{ ver }}"></script>
@@ -68,6 +72,7 @@
     <script src="{{ resource }}/cbi.js?v={{ pkgs_update_time }}"></script>
     {% if (!blank_page): %}
     <script defer src="{{ media }}/shell.js?v={{ ver }}"></script>
+    <script defer src="{{ media }}/rates.js?v={{ ver }}"></script>
     <link rel="stylesheet" href="{{ media }}/details.css?v={{ ver }}">
     {% if (route != 'admin-status-overview'): %}
     <script defer src="{{ media }}/details.js?v={{ ver }}"></script>
@@ -104,7 +109,6 @@
     <link rel="stylesheet" href="{{ media }}/jacks.css?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/readings.css?v={{ ver }}">
     <link rel="stylesheet" href="{{ media }}/uplinks.css?v={{ ver }}">
-    <script defer src="{{ media }}/rates.js?v={{ ver }}"></script>
     <script defer src="{{ media }}/cpu.js?v={{ ver }}"></script>
     <script defer src="{{ media }}/uplinks.js?v={{ ver }}"></script>
     {% endif %}

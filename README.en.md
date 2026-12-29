@@ -67,7 +67,7 @@ Clair follows your system’s light or dark appearance. Once you sign in, use th
 
 ## Installation
 
-**Clair 0.1.22-r1** requires a version of LuCI that uses ucode templates. We tested the APK on OpenWrt 25.12.5. The IPK passed offline checks and still needs testing on an opkg router.
+**Clair 0.1.23-r1** requires a version of LuCI that uses ucode templates. We tested the APK on OpenWrt 25.12.5. The IPK passed offline checks and still needs testing on an opkg router.
 
 ### 1. Build on your computer
 
@@ -89,8 +89,8 @@ Locally built APKs are unsigned. Only use a package you built yourself or obtain
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.22-r1.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.22-r1.apk
+grep '  luci-theme-clair-0.1.23-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.23-r1.apk
 ```
 
 </details>
@@ -100,8 +100,8 @@ apk add --allow-untrusted ./luci-theme-clair-0.1.22-r1.apk
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.22-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.22-r1_all.ipk
+grep '  luci-theme-clair_0.1.23-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.23-r1_all.ipk
 ```
 
 </details>
@@ -123,7 +123,9 @@ To uninstall, switch to another theme first. Then run `apk del luci-theme-clair`
 
 Clair follows LuCI’s IPv4 and IPv6 default routes to the ports carrying PPPoE or DHCP traffic. For each address family, it selects online uplinks with the lowest route metric. It combines tied uplinks and counts each shared port once.
 
-Totals count bytes since the physical port’s counters last reset. A PPPoE reconnect can leave those counters intact. When the port changes, Clair shows the new port’s totals and starts a fresh chart. While visible, the chart samples every two seconds and shows the last 30 seconds.
+Totals count bytes since the physical port’s counters last reset. A PPPoE reconnect can leave those counters intact. When the port changes, Clair shows the new port’s totals and starts a fresh chart.
+
+After you open Overview, Clair samples port counters every two seconds and keeps the last 30 seconds of history as you move between LuCI pages in the same tab. Collapse **WAN traffic**, pause automatic refresh, or put the tab in the background to pause sampling. The first speed reading requires two samples.
 
 [WAN counters and storage (Chinese)](docs/REVIEW-0.1.19.md)
 
@@ -132,7 +134,7 @@ Totals count bytes since the physical port’s counters last reset. A PPPoE reco
 <details>
 <summary>Where can I find CPU usage and mount paths?</summary>
 
-If your router shows a clock speed under **Architecture**, select **Sampled frequency** to measure CPU usage over about three seconds. Package power and deep idle readings depend on hardware support and your LuCI permissions. See [sampling and performance (Chinese)](docs/REVIEW-0.1.17.md).
+If your router shows a clock speed under **Architecture**, select **Instantaneous frequency** to measure CPU usage over about three seconds. Package power and deep idle readings depend on hardware support and your LuCI permissions. See [sampling and performance (Chinese)](docs/REVIEW-0.1.17.md).
 
 The memory bar shows how much RAM is used, including cache and buffers. Each independent volume has its own usage bar. Select a storage device to see the mount paths grouped under it.
 

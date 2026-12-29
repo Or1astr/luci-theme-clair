@@ -25,20 +25,22 @@ function check(name, params, required, forbidden) {
     print(name + ' OK, ' + length(s) + ' bytes\n');
 }
 check('header', {}, ['id="cl-side"','id="indicators"','shell.js','id="tabmenu"','initramfs',entityencode('<abc>', true)], ['<abc>']);
-check('header', { blank_page: true }, ['cbi.js'], ['id="cl-side"','shell.js','id="indicators"']);
+check('header', { blank_page: true }, ['cbi.js'], ['id="cl-side"','shell.js','rates.js','id="indicators"']);
 check('footer', {}, ['</main>', '</html>', 'OpenWrt'], ['Argon']);
 check('sysauth', { duser: 'root' }, ['class="cl-login"', 'name="luci_username"', 'name="luci_password"', 'method="post"', '</html>'], ['id="cl-side"', 'shell.js', 'cl-login-error', '<abc>']);
 check('sysauth', { duser: 'root', fuser: 'wrong' }, ['id="cl-login-error"', 'Invalid username', 'autocomplete="current-password"'], ['wrong']);
 // The login and authenticated views use the same versioned assets. Keep
 // LuCI bootstrap and plugin-only resources out of the sign-in response.
-const common = [ 'mark.svg', 'cascade.css', 'optics.css', 'light.js', 'motion.css', 'motion.js' ];
+const common = [ 'mark.svg', 'icon-16.png', 'icon-32.png', 'pinned.svg', 'touch-icon.png',
+    'rel="mask-icon"', 'rel="apple-touch-icon"', 'sizes="any"', 'sizes="180x180"',
+    'cascade.css', 'optics.css', 'light.js', 'motion.css', 'motion.js' ];
 check('sysauth', {}, common, [ 'widgets.css', 'panels.css', 'tables.css', 'live-values.css',
-    'readings.css', 'shell.js', 'cbi.js', '/admin/translations/' ]);
+    'readings.css', 'shell.js', 'rates.js', 'cbi.js', '/admin/translations/' ]);
 const modules = {
     details: ['details.js'],
     tables: ['tables.css','tables.js'],
     panels: ['panels.css','panels.js'],
-    overview: ['jacks.css','readings.css','uplinks.css','rates.js','cpu.js','uplinks.js'],
+    overview: ['jacks.css','readings.css','uplinks.css','cpu.js','uplinks.js'],
     leases: ['leases.css','leases.js'],
     network: ['network.css','network.js'],
     tools: ['tools.css'],
@@ -81,7 +83,7 @@ for (let sample in [
     env.ctx.path = split('admin/' + sample[0], '/');
     // Verify that an alias or the landing page uses the dispatched view.
     env.ctx.request_path = [ 'admin' ];
-    const required = [ 'widgets.css','facets.css','switches.css','switches.js','shell.js',
+    const required = [ 'widgets.css','facets.css','switches.css','switches.js','shell.js','rates.js',
         'details.css','/admin/translations/','cbi.js','data-page="admin"' ];
     const forbidden = [];
     for (let asset in common) push(required, asset);

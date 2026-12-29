@@ -678,3 +678,11 @@ msgstr "再測定"
 msgctxt "Clair"
 msgid "No data available"
 msgstr "データがありません"
+
+msgctxt "Clair"
+msgid "Applying changes"
+msgstr "設定を適用中"
+
+msgctxt "Clair"
+msgid "Time left to confirm"
+msgstr "確認までの残り時間"

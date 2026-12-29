@@ -67,7 +67,7 @@
 
 ## 安装
 
-**0.1.22-r1** 适用于使用 ucode 模板的 LuCI。APK 已在 OpenWrt 25.12.5 上验证安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
+**0.1.23-r1** 适用于使用 ucode 模板的 LuCI。APK 已在 OpenWrt 25.12.5 上验证安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
 
 ### 1. 在电脑上构建
 
@@ -89,8 +89,8 @@ python3 -B tools/package/check.py
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.22-r1.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.22-r1.apk
+grep '  luci-theme-clair-0.1.23-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.23-r1.apk
 ```
 
 </details>
@@ -100,8 +100,8 @@ apk add --allow-untrusted ./luci-theme-clair-0.1.22-r1.apk
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.22-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.22-r1_all.ipk
+grep '  luci-theme-clair_0.1.23-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.23-r1_all.ipk
 ```
 
 </details>
@@ -123,7 +123,9 @@ opkg install ./luci-theme-clair_0.1.22-r1_all.ipk
 
 Clair 分别按 LuCI 的 IPv4 和 IPv6 默认路由，选择优先级最高（metric 最小）的在线出口。PPPoE 和 DHCP 都统计承载连接的底层网口。同优先级的出口合并统计，共用的端口只算一次。
 
-累计值从物理端口计数器上次重置时算起。重新拨号后，原网口可能继续累计。换口后直接显示新口的累计值，曲线重新开始。图表可见时每 2 秒采样，保留最近 30 秒的趋势。
+累计值从物理端口计数器上次重置时算起。重新拨号后，原网口可能继续累计。换口后直接显示新口的累计值，曲线重新开始。
+
+首次打开概览后，Clair 在当前 LuCI 标签页每 2 秒读取一次端口计数，保留最近 30 秒的曲线。切到其他设置页仍会采样。折叠「WAN 流量」、暂停自动刷新或将标签页切到后台即可暂停。第一次测速需要两次读数。
 
 关于双栈连接和物理端口的计量方式，见[外网与存储](docs/REVIEW-0.1.19.md)。
 
@@ -132,7 +134,7 @@ Clair 分别按 LuCI 的 IPv4 和 IPv6 默认路由，选择优先级最高（me
 <details>
 <summary>如何查看 CPU 使用率和磁盘挂载路径？</summary>
 
-如果设备在「架构」下提供主频读数，点按「采样时主频」即可测量约 3 秒的 CPU 使用率。封装功耗与深度空闲数据取决于硬件和现有读取权限。详见[采样与性能](docs/REVIEW-0.1.17.md)。
+如果设备在「架构」下提供主频读数，点按「瞬时频率」即可测量约 3 秒的 CPU 使用率。封装功耗与深度空闲数据取决于硬件和现有读取权限。详见[采样与性能](docs/REVIEW-0.1.17.md)。
 
 内存条按占用构成分段。磁盘、临时空间和独立卷各有一条进度条。点开存储设备名可以查看合并的挂载路径。
 

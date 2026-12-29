@@ -36,6 +36,7 @@ assets='cascade.css widgets.css optics.css facets.css jacks.css
 	motion.css motion.js plugins.css plugins.js openclash.css openclash.js leases.css leases.js uplinks.css uplinks.js
 	panels.css panels.js tables.css tables.js
 	live-values.css firewall-lists.css firewall-lists.js readings.css mark.svg port-down.svg bridge.svg ethernet.svg
+	icon-16.png icon-32.png pinned.svg touch-icon.png
 	optics.webp optics-dark.webp optics-portrait.webp optics-dark-portrait.webp
 	optics-hd.webp optics-dark-hd.webp optics-portrait-hd.webp optics-dark-portrait-hd.webp'
 

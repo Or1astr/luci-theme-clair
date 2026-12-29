@@ -441,6 +441,44 @@
         const key = 'clair.reload';
         const page = body.dataset.page || body.dataset.route;
         if (!page || !content || !body.classList.contains('cl-app')) return;
+        // LuCI rebuilds each map before it confirms the apply. A transiently
+        // shorter map can already have clamped scrollY by the time it succeeds.
+        let origin, release, redirectUntil = 0;
+        function forget() {
+            clearTimeout(release);
+            if (origin?.height && view?.style.minHeight === origin.height)
+                view.style.removeProperty('min-height');
+            origin = null;
+        }
+        document.addEventListener('click', e => {
+            const action = e.target.closest('.cbi-page-actions > :is(.cbi-button-apply,.cbi-dropdown.cbi-button-negative), .uci-dialog .button-row > :is(.cbi-dropdown,.cbi-button-reset)');
+            if (!action || action.matches('[disabled],[open]') || e.target.closest('.cbi-dropdown > .open')) {
+                if (origin && !body.classList.contains('modal-overlay-active')) forget();
+                return;
+            }
+            forget();
+            if (!window.scrollY || history.scrollRestoration === 'manual') return;
+            origin = { y:Math.round(window.scrollY) };
+            if (view && !view.style.minHeight) {
+                origin.height = Math.ceil(view.getBoundingClientRect().height) + 'px';
+                view.style.minHeight = origin.height;
+            }
+            // Validation and third-party save actions need not open a modal.
+            release = setTimeout(forget, 15000);
+        }, true);
+        document.addEventListener('poll-stop', () => {
+            if (origin && body.classList.contains('modal-overlay-active')) {
+                clearTimeout(release);
+                if (Math.abs(scrollY - origin.y) > 1) window.scrollTo(0, origin.y);
+            }
+        });
+        document.addEventListener('poll-start', forget);
+        function committed() {
+            if (!origin && !body.classList.contains('modal-overlay-active')) return;
+            redirectUntil = Date.now() + (Number(L.env.apply_display) || 0) * 1000 + 5000;
+        }
+        document.addEventListener('uci-applied', committed);
+        document.addEventListener('uci-reverted', committed);
         const navigation = performance.getEntriesByType?.('navigation')[0];
         const reload = navigation ? navigation.type === 'reload' : performance.navigation?.type === 1;
         // The browser's entry key distinguishes repeated visits to one URL
@@ -458,21 +496,34 @@
             const raw = sessionStorage.getItem(key);
             sessionStorage.removeItem(key);
             if (traverse) saved = positions().find(item => item.entry === entry);
-            else if (reload && raw) saved = JSON.parse(raw);
+            else if (raw) {
+                const last = JSON.parse(raw);
+                // LuCI assigns the current URL after confirm. Browsers report
+                // a navigation, not a reload. Only consume a confirmed return
+                // once, for this exact view, never a normal link or Back.
+                if (reload || (last?.applied && last.route === body.dataset.route &&
+                    Date.now() - last.at < 15000 && navigation?.type !== 'back_forward'))
+                    saved = last;
+            }
         } catch (_) { /* Storage can be unavailable in private browsing. */ }
 
         window.addEventListener('pagehide', event => {
             try {
-                const y = Math.round(window.scrollY);
+                const applied = Date.now() < redirectUntil;
+                const y = applied && origin ? origin.y : Math.round(window.scrollY);
                 const record = { page, y, at:Date.now() };
-                const keep = y > 0 && !location.hash && history.scrollRestoration !== 'manual';
-                if (event.persisted || !keep) sessionStorage.removeItem(key);
+                if (applied) Object.assign(record, { applied, route:body.dataset.route });
+                const keep = y > 0 && (!location.hash || applied) && history.scrollRestoration !== 'manual';
+                if ((event.persisted && !applied) || !keep) sessionStorage.removeItem(key);
                 else sessionStorage.setItem(key, JSON.stringify(record));
                 if (!entry || entry !== entryKey()) return;
                 const recent = positions().filter(item => item.entry !== entry);
                 if (keep) recent.unshift({ ...record, entry });
                 sessionStorage.setItem(positionsKey, JSON.stringify(recent.slice(0, 32)));
             } catch (_) {}
+        });
+        window.addEventListener('pageshow', e => {
+            if (e.persisted) { redirectUntil = 0; forget(); }
         });
         if (location.hash || saved?.page !== page || !Number.isFinite(saved.y) ||
             saved.y <= 0 || !Number.isFinite(saved.at) || Date.now() - saved.at > (traverse ? 3600000 : 60000) ||
@@ -495,8 +546,9 @@
             clearTimeout(settle);
             if (max <= 0 || view?.querySelector(':scope > .spinning:only-child')) return;
             if (!final && max + 1 < saved.y) {
-                // Shorter results are valid. Let staged rendering finish
-                // before clamping to the new bottom.
+                // A successful apply can remove an entire row of indicators.
+                // Stay near the controls while slower sections finish loading.
+                if (saved.applied && Math.abs(window.scrollY - max) > 1) window.scrollTo(0, max);
                 settle = setTimeout(() => restore(true), 500);
                 return;
             }
@@ -1044,13 +1096,63 @@
     document.addEventListener('keydown', e => {
         if (e.defaultPrevented || e.isComposing || !['Enter', ' '].includes(e.key)) return;
         const target = e.target;
-        if (target.matches('#indicators [role="button"], .cbi-title [role="button"], th[data-sortable-row][tabindex="0"]')) {
+        if (target.matches('#indicators [role="button"], .cbi-title [role="button"], th[data-sortable-row][tabindex="0"], #modal_overlay [data-cl-command-close]')) {
             e.preventDefault();
             if (!e.repeat) target.click();
         }
     });
 
-    // LuCI handles dialog actions, Escape and validation. Only maintain the
+    // LuCI reuses the same dialog and replaces its children on every tick.
+    // Use the time LuCI provides, never a second clock or a completion estimate.
+    function describeDialog(dlg) {
+        const waiting = one(':scope > h4:first-child + em:last-child', dlg);
+        if (waiting && waiting.textContent.trim() === _('Please wait.')) waiting.classList.add('spinning');
+        // Some package manager versions append a clickable div after stdout.
+        // Keep the original node and callback, including its Escape behavior.
+        if (one(':scope > pre', dlg)) {
+            const close = one(':scope > .button-row > div.btn:only-child:not([tabindex],[role],[disabled])', dlg);
+            if (close) {
+                buttonRole(close);
+                close.dataset.clCommandClose = '';
+            }
+        }
+        const p = one(':scope > p:only-child', dlg);
+        if (p && dlg.matches('.alert-message.notice') && !p.childElementCount) {
+            const text = p.textContent.trim();
+            const [start, end] = _('Applying configuration changes… %ds').split('%d');
+            const value = end != null && text.startsWith(start) && text.endsWith(end)
+                ? text.slice(start.length, text.length - end.length) : '';
+            const title = _('Applying changes', 'Clair');
+            const localized = title !== 'Applying changes' || /^en\b/i.test(root.lang);
+            if (dlg.classList.contains('spinning')) {
+                if (localized && /^\d{1,5}$/.test(value)) {
+                    const seconds = Number(value);
+                    const clock = el('time', '', Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'));
+                    clock.dateTime = 'PT' + seconds + 'S';
+                    clock.dir = 'ltr';
+                    const hint = el('span', 'cl-timeout', _('Time left to confirm', 'Clair'));
+                    hint.setAttribute('role', 'timer');
+                    hint.append(' ', clock);
+                    p.replaceChildren(el('strong', '', title), hint);
+                } else if (localized && text === _('Starting configuration apply…')) {
+                    p.textContent = title;
+                }
+            } else if (text === _('Configuration changes applied.') || text === _('Changes have been reverted.')) {
+                dlg.classList.add('cl-complete');
+            }
+        }
+        if (p && dlg.matches('.alert-message.spinning')) dlg.classList.add('cl-wait');
+        const h = one(':scope > h4:not(:empty), :scope > p:only-child > strong:only-of-type', dlg) ||
+            (dlg.matches('.alert-message') && p);
+        if (h?.textContent?.trim()) {
+            if (!h.id) h.id = 'cl-dialog-title';
+            dlg.setAttribute('aria-labelledby', h.id);
+        } else if (dlg.getAttribute('aria-labelledby') === 'cl-dialog-title')
+            dlg.removeAttribute('aria-labelledby');
+    }
+    const dialogContent = new MutationObserver(records => describeDialog(records[0].target));
+
+    // LuCI handles dialog actions, Escape and validation. Maintain the
     // focus boundary between a modal and the application behind it.
     let previous = null;
     document.addEventListener('click', e => {
@@ -1063,6 +1165,7 @@
     });
     const modalState = () => {
         const active = body.classList.contains('modal-overlay-active');
+        dialogContent.disconnect();
         if (active && drawerOpen) sidebar(false);
         if (active) {
             const dlg = one('#modal_overlay > .modal');
@@ -1094,12 +1197,8 @@
                         b.title = b.textContent.trim();
                     }
                 }
-                const h = one(':scope > h4', dlg);
-                if (h?.textContent.trim()) {
-                    if (!h.id) h.id = 'cl-dialog-title';
-                    dlg.setAttribute('aria-labelledby', h.id);
-                } else if (dlg.getAttribute('aria-labelledby') === 'cl-dialog-title')
-                    dlg.removeAttribute('aria-labelledby');
+                describeDialog(dlg);
+                dialogContent.observe(dlg, {childList:true});
             }
         }
         workspace.toggleAttribute('inert', active || drawerOpen);
