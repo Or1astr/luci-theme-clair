@@ -96,6 +96,54 @@ async function run(engine) {
             const y=i?'2.00':(30-28*1336934/(12.5*MiB)).toFixed(2);
             assert.equal(d,Array.from({length:16},(_,n)=>(n?'L':'M')+n*8+' '+y).join(''));
         }
+        // A full window must roll by one interval even as the shared scale
+        // changes sharply. Use actual browser frames and synthetic RPC time.
+        await p.setViewportSize({width:390,height:844});
+        const roll=async(expected, moving=true)=>{
+            const reads=calls.length;
+            const frames=await p.evaluate(async()=>{
+                const lines=[...document.querySelectorAll('.cl-rate-line')];
+                const capture=()=>lines.map(line=>line.getAttribute('d'));
+                const before=capture();
+                window.rateTime+=2000;
+                await window.sampleRates();
+                const frames=[before,capture()], start=document.timeline.currentTime;
+                while(document.timeline.currentTime-start<350) {
+                    await new Promise(resolve=>requestAnimationFrame(resolve));
+                    frames.push(capture());
+                }
+                return frames;
+            });
+            assert.equal(calls.length,reads+1,'motion must not sample the WAN');
+            assert.deepEqual(await values(),expected);
+            assert.deepEqual(frames[0],frames[1]);
+            const unique=[...new Set(frames.map(f=>f[0]))];
+            if (!moving) return assert.equal(unique.length,1,'flat history moved');
+            assert(unique.length>=4,'no intermediate history');
+            let x=120;
+            for (const d of unique.slice(1)) {
+                const points=[...d.matchAll(/(-?[\d.]+) ([\d.]+)(?=[MLC]|$)/g)];
+                const prev=Number(points.at(-2)[1]);
+                assert(prev<=x && prev>=112,'the previous tip jumped or reversed');
+                assert.equal(Number(points.at(-1)[1]),120);
+                assert(points.every(m=>+m[2]>=2 && +m[2]<=30),'scale overflow');
+                x=prev;
+            }
+            assert.equal(x,112);
+            assert(frames.at(-1).every(d=>d.startsWith('M0 ')),'expired sample still painted');
+        };
+        await p.emulateMedia({reducedMotion:'no-preference'});
+        tx+=2*1336934;rx+=25*MiB;
+        await roll(['1.27 MiB/s','12.5 MiB/s'],false);
+        tx+=2*1024*MiB;
+        await roll(['1 GiB/s','0 B/s']);
+        await p.emulateMedia({reducedMotion:'reduce'});
+        for(let i=0;i<15;i++){tx+=2*MiB;rx+=4*MiB;await sample();}
+        await p.emulateMedia({reducedMotion:'no-preference'});
+        tx+=2*MiB;rx+=4*MiB;
+        await roll(['1 MiB/s','2 MiB/s']);
+        await p.emulateMedia({reducedMotion:'reduce'});
+        await p.setViewportSize({width:1280,height:800});
         tx+=6144;rx+=3*1024**3;
         await sample(3000);
         assert.deepEqual(await values(),['2 KiB/s','1 GiB/s']);

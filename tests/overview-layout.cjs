@@ -10,7 +10,7 @@ const routes = { overview: 'status/overview?field=1', system: 'system/system', r
 const close = (a, b, name, tolerance = 1.1) => assert(Math.abs(a-b) <= tolerance, name + ': ' + a + ' / ' + b);
 async function check(engine) {
     const browser = await pw[engine].launch(engine === 'chromium' ? { channel:'chrome' } : {});
-    const p = await browser.newPage({ viewport:{width:1440,height:900}, locale:'zh-CN' });
+    const p = await browser.newPage({ viewport:{width:1440,height:900}, locale:'zh-CN', reducedMotion:'no-preference' });
     p.setDefaultTimeout(8000);
     const errors = [];
     p.on('pageerror', error => errors.push(error.message));
@@ -57,16 +57,19 @@ async function check(engine) {
             clearInterval(L.Poll.timer);
             window.fetchRate = L.Poll.queue.find(t => t.fn.name === 'pollWAN').fn;
         });
-        await p.waitForTimeout(600);
+        // Clear the sampler's one-second guard even on a fast local RPC.
+        await p.waitForTimeout(1100);
         assert.equal(await p.locator('.cl-rate-ticks > *').count(), 3);
         step = 2;
         const frames = await p.evaluate(async () => {
             const result = [];
-            const n = document.querySelector('.cl-rate-plot'), line = n.querySelector('.cl-rate-line');
+            const n = document.querySelector('.cl-rate-plot'), lines = [...n.querySelectorAll('.cl-rate-line')];
+            const values = [...document.querySelectorAll('.cl-rate-value')];
             const record = () => {
-                const box=n.getBoundingClientRect(), data=line.getAttribute('d');
-                result.push([box.x,box.width,data,getComputedStyle(line.parentNode).transform,
-                    [...document.querySelectorAll('.cl-rate-value')].map(e=>e.getBoundingClientRect().x)]);
+                const box=n.getBoundingClientRect();
+                result.push({ at:performance.now(), left:box.x, width:box.width,
+                    paths:lines.map(l=>l.getAttribute('d')), transform:getComputedStyle(n).transform,
+                    text:values.map(e=>e.textContent), anchors:values.map(e=>e.getBoundingClientRect().x) });
             };
             record(); await window.fetchRate(); record();
             const start=performance.now();
@@ -75,23 +78,39 @@ async function check(engine) {
             }
             return result;
         });
-        assert.notEqual(frames[0][2],frames[1][2], 'new sample was not drawn immediately');
-        assert(frames.slice(1).every(row=>row[2]===frames[1][2]), 'the curve shifted after the sample');
+        const [before, received] = frames, final = frames.at(-1);
+        assert.notDeepEqual(received.text,before.text,'the speed must update immediately');
+        assert.deepEqual(received.paths,before.paths,'no jump on receipt');
+        for (const i of [0,1]) {
+            const traces = frames.map(f=>f.paths[i]);
+            assert(new Set(traces).size >= 4,'expected intermediate frames on both traces');
+            assert.notEqual(traces[0],traces.at(-1));
+            const ends = traces.map(d=>Number(d.split(' ').at(-1)));
+            const sign = Math.sign(ends.at(-1)-ends[0]);
+            for (let j=1;j<ends.length;j++)
+                assert((ends[j]-ends[j-1])*sign>=0,'tip reversed or overshot');
+        }
+        for (const f of frames.slice(1)) {
+            assert.deepEqual(f.text,received.text,'intermediate speed displayed');
+            if (f.at-received.at >= 265) assert.deepEqual(f.paths,final.paths,'animation lingered');
+        }
         assert.equal(await p.locator('.cl-rate-plot [fill^="url"],.cl-rate-plot linearGradient').count(),0);
         for (const row of frames) {
-            close(row[0],frames[0][0],'window edge');
-            close(row[1],frames[0][1],'window width');
-            assert.equal(row[3], 'none');
-            assert.deepEqual(row[4],frames[0][4]);
-            assert.match(row[2],/^M[0-9.]+ /);
-            assert(!/NaN|Infinity/.test(row[2]));
+            close(row.left,before.left,'window edge');
+            close(row.width,before.width,'window width');
+            assert.equal(row.transform, 'none');
+            assert.deepEqual(row.anchors,before.anchors);
+            for (const d of row.paths) {
+                assert.match(d,/^M[0-9.]+ .*120 [0-9.]+$/);
+                assert(!/NaN|Infinity/.test(d));
+            }
         }
         await p.emulateMedia({reducedMotion:'reduce'});
         await p.waitForTimeout(550);
         step = 4;
         await p.evaluate(()=>window.fetchRate());
         const after = await p.locator('.cl-rate-line').first().getAttribute('d');
-        assert.notEqual(after, frames.at(-1)[2], 'motion setting must not suppress fresh data');
+        assert.notEqual(after, final.paths[0], 'motion setting must not suppress fresh data');
         await p.waitForTimeout(220);
         assert.equal(await p.locator('.cl-rate-line').first().getAttribute('d'),after);
         for (const width of [1440,1366,1280,1152,1024,851,768,640,430,393,375,320]) {

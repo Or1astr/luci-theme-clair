@@ -410,8 +410,9 @@ async function run(engine) {
                 const expected=await nativeRows(p);
                 assert.equal(expected.length,count);
                 // 29_ports asks for status(eth0) too, even on single-port
-                // boards. Isolate one real WAN callback after its PSE reads.
-                await p.waitForTimeout(600);
+                // boards. Let the one-second duplicate-read guard expire
+                // before isolating one WAN callback after the PSE reads.
+                await p.waitForTimeout(1100);
                 const checkpoint=samples.length;
                 await p.evaluate(()=>L.Poll.queue.find(t=>t.fn.name==='pollWAN').fn());
                 assert.deepEqual(samples.slice(checkpoint).map(s=>s.name),[source],'one shared dual-stack WAN');

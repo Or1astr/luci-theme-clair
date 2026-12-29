@@ -96,14 +96,14 @@ node tests/ports.cjs
 
 - `rates` 在同一页替换模拟的接口状态，通过 LuCI 刷新网络缓存，检查 PPPoE 和 DHCP 换口、主备切换、路由优先级、双栈去重、等价多出口、VPN 与 VLAN。另测计数器重置、面板不可见、暂停与权限不足。
 - `cpu-details` 通过 LuCI 的文件接口返回模拟计数。检查默认零额外采样、能量计数回绕、部分传感器不可用、重新测量、键盘和提前关闭。
-- `overview-layout` 检查曲线及读数同时更新，连续帧中没有移动过渡。`port-counts` 检查表头与端口名称对齐、图标间距和不同端口数量。
+- `overview-layout` 逐帧检查 WAN 读数即时更新、双向曲线短暂滑动、图框和数字位置稳定，并验证减少动态效果时直接更新。`port-counts` 检查表头与端口名称对齐、图标间距和不同端口数量。
 - 页面样例根据 `header.ut` 中的加载条件选择主题资产。用 `tests/templates.uc` 在 LuCI 的 ucode 环境复核实际输出。
 
 ## 0.1.19 物理 WAN 与概览分组
 
 启动 8732、8738、8743 三个本地样例服务，运行 `node tests/regression.cjs rates capacity overview-layout port-counts contrast uplinks`。
 
-- `rates` 区分 PPPoE 拨号设备和底层网口，覆盖双栈去重、单独 IPv6 默认路由、VLAN 父设备、多个出口、单位切换、计数重置、暂停与权限不足。
+- `rates` 区分 PPPoE 拨号设备和底层网口，覆盖双栈去重、单独 IPv6 默认路由、VLAN 父设备、多个出口、单位切换、计数重置、暂停与权限不足。另在窄屏上核对整段平直、峰值进入和移出时间窗时的轨迹、刻度与请求次数。
 - `desktop-navigation` 在原生端口列表和曲线以不同间隔刷新的情况下，逐帧对比同一物理口的累计值和布局。
 - `capacity` 验证内存构成、交换空间、每个文件系统的进度、同一块设备的多个挂载路径、嵌套 overlay 以及数值恰巧相同的独立卷。测试涵盖键盘展开路径、轮询换表和焦点恢复。
 - `uplinks` 与 `overview-layout` 检查双栈分组、IPv6 复制、多个 DNS、统计展开、网关与连接时间对齐。

@@ -104,7 +104,7 @@
 
         // Use monotone Hermite segments: pass through the samples without adding
         // peaks, dipping below zero or drawing across gaps in the counter history.
-        function linePath(points, field, end, peak) {
+        function linePath(points, field, end, peak, progress) {
             const x = p => 120 - (end - p.time) * 120 / windowSize;
             const y = p => 30 - 28 * (p[field] / peak);
             const slope = (a, b) => (y(b) - y(a)) / (x(b) - x(a));
@@ -113,7 +113,9 @@
                 const a = points[i - 1], b = points[i], c = points[i + 1];
                 if (!joins(a, b) || !joins(b, c)) return 0;
                 const u = slope(a, b), v = slope(b, c);
-                return u * v > 0 ? 2 * u * v / (u + v) : 0;
+                // The old endpoint starts flat as the new segment grows.
+                const weight = i === points.length - 2 ? progress : 1;
+                return u * v > 0 ? weight * 2 * u * v / (u + v) : 0;
             };
             let line = '';
             points.forEach((p, i) => {
@@ -122,7 +124,7 @@
                     // The first rate is the mean over the interval ending at p.
                     // Include its start without inventing earlier history.
                     const start = Math.max(0, x(p) - p.dt * 120 / windowSize);
-                    line += start === x(p) ? 'M' + to : 'M' + start + ' ' + y(p).toFixed(2) + 'L' + to;
+                    line += start >= x(p) ? 'M' + to : 'M' + start + ' ' + y(p).toFixed(2) + 'L' + to;
                 } else if (prev[field] === p[field]) {
                     line += 'L' + to;
                 } else {
@@ -134,22 +136,78 @@
             return line;
         }
 
-        // Commit both traces and readouts in the same paint. A sample update
-        // never animates the data between the two snapshots.
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        let frame = null, snapshot;
+
+        function draw(points, peak, progress = 1) {
+            const end = points[points.length - 1]?.time;
+            for (const { direction, line } of cards) {
+                if (!points.length) { line.removeAttribute('d'); continue; }
+                const d = linePath(points, direction, end, peak, progress);
+                if (line.getAttribute('d') !== d) line.setAttribute('d', d);
+            }
+        }
+
+        function settle() {
+            if (frame === null) return;
+            cancelAnimationFrame(frame);
+            frame = null;
+            draw(snapshot.points, snapshot.peak);
+        }
+
+        function updatePlot(last) {
+            const before = snapshot;
+            const prev = before?.last;
+            const peak = Math.max(1, ...series.map(p => Math.max(p.tx, p.rx)));
+            snapshot = { points: series.slice(), peak, last };
+            if (frame !== null) return settle();
+            // First paint, restored history and gaps have no visible step to slide.
+            if (!prev || !last || prev.time !== last.time - last.dt || last.dt > 3000 ||
+                reduced.matches || document.hidden || body.hidden) return draw(series, peak);
+            const oldest = before.points[0];
+            if (prev.time - (oldest.time - oldest.dt) >= windowSize &&
+                before.points.every(p => p.tx === last.tx && p.rx === last.rx)) return draw(series, peak);
+            const bounds = plot.getBoundingClientRect();
+            if (bounds.bottom <= 0 || bounds.top >= innerHeight) return draw(series, peak);
+
+            // Move each measured point with the time axis. Interpolate only
+            // screen heights so even a large change in scale stays in bounds.
+            // The old left edge exits under the clip as the new tip enters.
+            const track = before.points.concat(last);
+            const first = series[0];
+            let start;
+            function slide(stamp) {
+                start ??= stamp;
+                const u = (stamp - start) / 180;
+                if (u >= 1 || reduced.matches || document.hidden || !panel.isConnected) return settle();
+                const t = u * u * (3 - 2 * u);
+                const end = prev.time + t * last.dt;
+                if (end > prev.time) {
+                    const points = track.map(p => {
+                        const a = p === last ? prev : p;
+                        const b = p.time < first.time ? first : p;
+                        return {
+                            time: p === last ? end : p.time, dt: p === last ? end - prev.time : p.dt,
+                            tx: (1 - t) * (a.tx / before.peak) + t * (b.tx / peak),
+                            rx: (1 - t) * (a.rx / before.peak) + t * (b.rx / peak)
+                        };
+                    });
+                    draw(points, 1, t);
+                }
+                frame = requestAnimationFrame(slide);
+            }
+            frame = requestAnimationFrame(slide);
+        }
+
+        // Always commit both readouts immediately, independent of the chart.
         function display() {
             const totals = previous && {
                 tx: previous.bytes.reduce((sum, s) => sum + s.tx_bytes, 0),
                 rx: previous.bytes.reduce((sum, s) => sum + s.rx_bytes, 0)
             };
             const last = series[series.length - 1];
-            const peak = Math.max(1, ...series.map(p => Math.max(p.tx, p.rx)));
-            for (const { direction, digits, unit, counter, line } of cards) {
-                if (last) {
-                    const d = linePath(series, direction, last.time, peak);
-                    if (line.getAttribute('d') !== d) line.setAttribute('d', d);
-                } else {
-                    line.removeAttribute('d');
-                }
+            updatePlot(last);
+            for (const { direction, digits, unit, counter } of cards) {
                 const [label, scale] = last ? size(last[direction]) : ['—', ''];
                 const suffix = scale && scale + '/s';
                 const sum = totals ? portTotal(totals[direction]) : '—';
@@ -177,7 +235,7 @@
             }
         }
 
-        return { panel, toggle, body, source, display, syncPort };
+        return { panel, toggle, body, source, display, syncPort, settle };
     }
 
     // LuCI lists every interface with a default route, including standbys.
@@ -331,7 +389,7 @@
         let ports = pending?.ports, busy = false, away = false, generation = 0;
         const active = () => !away && !document.hidden && L.Poll.active() &&
             (!chart || (chart.panel.isConnected && !chart.body.hidden));
-        const suspend = () => { generation++; };
+        const suspend = () => { generation++; chart?.settle(); };
         const pause = () => {
             suspend();
             // A manual pause ends the interval. LuCI also stops its poller
@@ -371,6 +429,7 @@
         }
         function disable() {
             away = true;
+            chart?.settle();
             clearTimeout(expiry);
             session?.setLocalData?.(cacheKey, null);
             window.removeEventListener('pagehide', leave);
