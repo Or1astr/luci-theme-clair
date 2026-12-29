@@ -12,7 +12,7 @@
     const label = entityencode(striptags(dispatched?.title ? _(dispatched.title) : ''), true);
     const lang = dispatcher.lang;
     const rtl = match(lang, /^(ar|fa|he|ur)([-_]|$)/);
-    const ver = '0.1.19';
+    const ver = '0.1.20-r2';
     http.prepare_content('text/html; charset=UTF-8');
 -%}
 <!doctype html>

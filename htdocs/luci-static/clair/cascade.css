@@ -293,7 +293,10 @@ form.inline { display: inline; }
 /* Polls replace complete rows. Do not anchor the page to a transient row. */
 html:has(> body.cl-overview) { overflow-anchor:none; }
 .cl-overview #maincontent { container-type: inline-size; }
-.cl-overview #view { display: grid; grid-template-columns: minmax(0,1fr); }
+.cl-overview #view {
+    --cl-meter-height: .5rem;
+    display: grid; grid-template-columns: minmax(0,1fr);
+}
 .cl-overview #view > * { grid-column: 1 / -1; min-width: 0; }
 .cl-overview #view > .cbi-section { margin: 0; min-width: 0; }
 .cl-overview .cbi-title h3, .cl-overview .cl-legacy-title {
@@ -389,7 +392,7 @@ html:has(> body.cl-overview) { overflow-anchor:none; }
 }
 #view > :is([data-cl-section="memory"],[data-cl-section="storage"],[data-cl-section="network"]) .tr::after,
 #view > :is([data-cl-section="memory"],[data-cl-section="storage"],[data-cl-section="network"]) .cbi-progressbar > div {
-    position: absolute; height: 5px; inset-inline-start: 0; bottom: 0; border-radius: 99px;
+    position: absolute; height: var(--cl-meter-height); inset-inline-start: 0; bottom: 0; border-radius: 99px;
 }
 #view > :is([data-cl-section="memory"],[data-cl-section="storage"],[data-cl-section="network"]) .tr:has(.cbi-progressbar)::after {
     content: ""; background: var(--fill); width: 100%;
@@ -1544,8 +1547,9 @@ body.modal-overlay-active :is(#cl-workspace,#cl-side) { filter: saturate(.83) bl
     }
     .cl-overview #view .cl-device-table .tr:is([data-cl-field="uptime"],[data-cl-field="load"]) > .td:last-child {
         font-size:clamp(.93rem,4.45cqw,1.13rem); letter-spacing:-.018em; font-weight:575;
-        line-height:1.42; text-align:start !important;
+        line-height:1.42;
     }
+    .cl-overview #view .cl-device-table .tr[data-cl-field="uptime"] > .td:last-child { text-align:start !important; }
 }
 @container (max-width:42rem) {
     .cl-overview #view [data-cl-section="memory"] .tr:nth-child(n+3) .td:first-child {

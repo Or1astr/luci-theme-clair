@@ -2,8 +2,8 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-clair
-PKG_VERSION:=0.1.19
-PKG_RELEASE:=1
+PKG_VERSION:=0.1.20
+PKG_RELEASE:=2
 PKG_LICENSE:=Apache-2.0
 PKG_BUILD_DEPENDS:=luci-base/host
 CLAIR_LANGS:=$(notdir $(patsubst %/,%,$(dir $(wildcard $(CURDIR)/po/*/clair.po))))

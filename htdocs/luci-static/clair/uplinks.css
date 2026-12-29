@@ -194,7 +194,7 @@
 .cl-cap-value { overflow-wrap:normal; white-space:normal; font-weight:515; }
 .cl-cap-axis {
     display:flex; position:relative; grid-column:1/-1; overflow:hidden; isolation:isolate;
-    background:var(--cap-rail); border-radius:1rem; height:.72rem; margin-block:.6rem 1rem;
+    background:var(--cap-rail); border-radius:1rem; height:var(--cl-meter-height); margin-block:.6rem 1rem;
 }
 .cl-cap-axis span { background:var(--cap-main); }
 .cl-cap-axis span:nth-child(2) { background:var(--cap-cache); }
@@ -226,7 +226,7 @@
 .cl-overview #view .cl-volumes .tr > .td:last-child,
 .cl-overview #view .cl-volumes .cl-up-mount > .td:first-child { display:contents; }
 .cl-volumes .cbi-progressbar { grid-area:1 / 2; }
-.cl-volumes .cl-cap-axis { grid-row:2; margin:0; height:.59rem; pointer-events:none; }
+.cl-volumes .cl-cap-axis { grid-row:2; margin:0; pointer-events:none; }
 .cl-volumes .cl-cap-fill { background:var(--cap-disk); border-radius:inherit; }
 @container (max-width:21rem) {
     .cl-overview #view .cl-volumes .tr { column-gap:.42rem; }

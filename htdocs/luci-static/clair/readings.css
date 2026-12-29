@@ -122,6 +122,10 @@
     }
 }
 
+.cl-overview #view .cl-device-table .tr[data-cl-field=load] > .td {
+    align-self:flex-end; text-align:end !important;
+}
+
 /* The sensor row keeps the original reading. Its optional dialog samples
  * counters once, only after a deliberate click. */
 .cl-overview #view .cl-device-table button.cl-sensors {

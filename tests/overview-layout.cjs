@@ -106,7 +106,8 @@ async function check(engine) {
                     const track=getComputedStyle(row,'::after');
                     return {section:row.closest('[data-cl-section]').dataset.clSection,
                         start:box(n.firstElementChild).left-b.left, end:b.width-parseFloat(track.width),
-                        y:last.top-first.top, combined:first.right<=last.left+1, height:parseFloat(track.height)};
+                        y:last.top-first.top, combined:first.right<=last.left+1,
+                        height:parseFloat(track.height), fill:box(n.firstElementChild).height};
                 });
                 const foot=[...document.querySelectorAll('.cl-up-times')].map(box);
                 const dual=!!q('.cl-up-pair');
@@ -116,7 +117,17 @@ async function check(engine) {
                     const edge=box(n.closest('.cbi-section')), axis=box(n);
                     return [axis.left-edge.left,axis.right-edge.right];
                 });
-                return {x:document.documentElement.scrollWidth-innerWidth, axes,
+                const barHeights = [...document.querySelectorAll('.cl-cap-axis,.cl-cap-axis > span')].map(n=>box(n).height);
+                const edgeGaps = ['uptime','load'].flatMap((field,i)=>{
+                    const edge=i?'right':'left', row=q('[data-cl-field="'+field+'"]');
+                    return [...row.cells].map(cell=>{
+                        const range=document.createRange();
+                        range.selectNodeContents(cell);
+                        return range.getBoundingClientRect()[edge]-sys[edge];
+                    });
+                });
+                return {x:document.documentElement.scrollWidth-innerWidth, axes, barHeights, edgeGaps,
+                    meterHeight:parseFloat(getComputedStyle(document.documentElement).fontSize)/2,
                     ends:rates.bottom<=Math.min(sys.top,mem.top) && disk.top>=mem.bottom &&
                         ports.top>=Math.max(sys.bottom,disk.bottom) && ports.bottom<=section('network').top, meters,
                     dual,rows,split:foot[0].x!==foot[1].x, lines:foot.map(f=>f.top),
@@ -124,11 +135,14 @@ async function check(engine) {
             });
             assert(dims.x<=1 && !dims.narrow && dims.ends, width+' '+JSON.stringify(dims));
             assert.equal(dims.axes.length,4,'one memory axis plus each independent filesystem');
+            for(const diff of dims.edgeGaps)close(diff,0,'uptime/load text edges '+width);
+            for(const height of dims.barHeights)close(height,dims.meterHeight,'capacity height '+width,.1);
             for(const pair of dims.axes)for(const diff of pair)close(diff,0,'capacity edge '+width);
             assert(dims.meters.some(m=>m.section==='network'));
             for (const m of dims.meters) {
                 close(m.start,0,'left edge '+width); close(m.end,0,'right edge '+width);
-                close(m.height,5,'meter height');
+                close(m.height,dims.meterHeight,'connection track height '+width,.1);
+                close(m.fill,dims.meterHeight,'connection fill height '+width,.1);
                 if(m.combined && m.section==='network')close(m.y,0,'active connections baseline '+width,3);
             }
             assert(dims.dual,'shared upstream missing');
