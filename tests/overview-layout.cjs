@@ -92,7 +92,7 @@ async function check(engine) {
         }
         for (const f of frames.slice(1)) {
             assert.deepEqual(f.text,received.text,'intermediate speed displayed');
-            if (f.at-received.at >= 265) assert.deepEqual(f.paths,final.paths,'animation lingered');
+            if (f.at-received.at >= 325) assert.deepEqual(f.paths,final.paths,'animation lingered');
         }
         assert.equal(await p.locator('.cl-rate-plot [fill^="url"],.cl-rate-plot linearGradient').count(),0);
         for (const row of frames) {

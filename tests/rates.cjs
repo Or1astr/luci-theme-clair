@@ -83,23 +83,25 @@ async function run(engine) {
         assert.deepEqual(await p.locator('.cl-rate-total span').allTextContents(),['累计','累计']);
         assert.equal(await p.locator('.cl-rates [style]').count(),0);
 
-        // Accumulate a complete, rolling 30-second series. There must be no
+        assert.deepEqual(await p.locator('.cl-rate-ticks bdi').allTextContents(),
+            [-60,-30,0].map(t=>new Intl.RelativeTimeFormat('zh-CN',{numeric:'auto',style:'short'}).format(t,'second')));
+        // Accumulate a complete, rolling 60-second series. There must be no
         // invented history before a pair of counters and no change of scale.
-        for(let i=0;i<18;i++){
+        for(let i=0;i<33;i++){
             tx+=2*1336934;rx+=25*MiB;
             await sample();
             assert.deepEqual(await values(),['1.27 MiB/s','12.5 MiB/s']);
-            if(!i)assert.match(await p.locator('.cl-rate-line').first().getAttribute('d'),/^M112 /);
+            if(!i)assert.match(await p.locator('.cl-rate-line').first().getAttribute('d'),/^M116 /);
         }
         const traces=await p.locator('.cl-rate-line').evaluateAll(ns=>ns.map(n=>n.getAttribute('d')));
         for(const [i,d] of traces.entries()){
             const y=i?'2.00':(30-28*1336934/(12.5*MiB)).toFixed(2);
-            assert.equal(d,Array.from({length:16},(_,n)=>(n?'L':'M')+n*8+' '+y).join(''));
+            assert.equal(d,Array.from({length:31},(_,n)=>(n?'L':'M')+n*4+' '+y).join(''));
         }
         // A full window must roll by one interval even as the shared scale
         // changes sharply. Use actual browser frames and synthetic RPC time.
         await p.setViewportSize({width:390,height:844});
-        const roll=async(expected, moving=true)=>{
+        const roll=async(expected, event)=>{
             const reads=calls.length;
             const frames=await p.evaluate(async()=>{
                 const lines=[...document.querySelectorAll('.cl-rate-line')];
@@ -108,7 +110,7 @@ async function run(engine) {
                 window.rateTime+=2000;
                 await window.sampleRates();
                 const frames=[before,capture()], start=document.timeline.currentTime;
-                while(document.timeline.currentTime-start<350) {
+                while(document.timeline.currentTime-start<460) {
                     await new Promise(resolve=>requestAnimationFrame(resolve));
                     frames.push(capture());
                 }
@@ -118,31 +120,47 @@ async function run(engine) {
             assert.deepEqual(await values(),expected);
             assert.deepEqual(frames[0],frames[1]);
             const unique=[...new Set(frames.map(f=>f[0]))];
-            if (!moving) return assert.equal(unique.length,1,'flat history moved');
+            if (event==='steady') return assert.equal(unique.length,1,'flat history moved');
             assert(unique.length>=4,'no intermediate history');
             let x=120;
             for (const d of unique.slice(1)) {
                 const points=[...d.matchAll(/(-?[\d.]+) ([\d.]+)(?=[MLC]|$)/g)];
                 const prev=Number(points.at(-2)[1]);
-                assert(prev<=x && prev>=112,'the previous tip jumped or reversed');
+                assert(prev<=x && prev>=116,'the previous tip jumped or reversed');
                 assert.equal(Number(points.at(-1)[1]),120);
                 assert(points.every(m=>+m[2]>=2 && +m[2]<=30),'scale overflow');
+                if (event==='exit' && prev>116) {
+                    assert.equal(+points[0][2],2,'departing peak collapsed before leaving the clip');
+                    assert(Math.abs(+points[0][1]-(prev-120))<.001,'left and right moved differently');
+                }
                 x=prev;
             }
-            assert.equal(x,112);
+            assert.equal(x,116);
             assert(frames.at(-1).every(d=>d.startsWith('M0 ')),'expired sample still painted');
         };
         await p.emulateMedia({reducedMotion:'no-preference'});
         tx+=2*1336934;rx+=25*MiB;
-        await roll(['1.27 MiB/s','12.5 MiB/s'],false);
+        await roll(['1.27 MiB/s','12.5 MiB/s'],'steady');
         tx+=2*1024*MiB;
-        await roll(['1 GiB/s','0 B/s']);
+        await roll(['1 GiB/s','0 B/s'],'arrival');
         await p.emulateMedia({reducedMotion:'reduce'});
-        for(let i=0;i<15;i++){tx+=2*MiB;rx+=4*MiB;await sample();}
+        for(let i=0;i<30;i++){tx+=2*MiB*([1.75,1.25][i]??1);rx+=4*MiB;await sample();}
         await p.emulateMedia({reducedMotion:'no-preference'});
         tx+=2*MiB;rx+=4*MiB;
-        await roll(['1 MiB/s','2 MiB/s']);
+        await roll(['1 MiB/s','2 MiB/s'],'exit');
         await p.emulateMedia({reducedMotion:'reduce'});
+        // Move the viewport edge partway along the first cubic. Its slope
+        // still depends on the off-screen peak. Only x may change.
+        const left=async()=> (await p.locator('.cl-rate-line').first().getAttribute('d'))
+            .split(/[LC]/).slice(0,2).join(' ').slice(1).split(' ').map(Number);
+        const start=await left();
+        assert.equal(start.length,8);
+        assert.notEqual(start[1],start[3],'first visible tangent flattened');
+        tx+=1.75*MiB;rx+=3.5*MiB;
+        await sample(1750);
+        const shifted=await left();
+        assert.equal(shifted.length,start.length);
+        start.forEach((n,i)=>assert(Math.abs(n-shifted[i]-(i%2?0:3.5))<.011,'warped left edge'));
         await p.setViewportSize({width:1280,height:800});
         tx+=6144;rx+=3*1024**3;
         await sample(3000);

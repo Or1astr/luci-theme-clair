@@ -12,7 +12,7 @@
 
     // Monotonic timestamps relative to the same epoch survive navigation.
     const now = () => performance.timeOrigin ? performance.timeOrigin + performance.now() : Date.now();
-    const interval = 2, windowSize = 30000, maxAge = 8000;
+    const interval = 2, windowSize = 60000, maxAge = 8000;
     const series = [];
     const chart = overview ? createChart() : null;
     let previous, expiry;
@@ -102,9 +102,19 @@
         history.append(plot, ticks);
         body.append(history);
 
+        // Keep the segment crossing the viewport edge intact. Its start can
+        // be outside the SVG; the preceding sample sets its incoming slope.
+        function firstSegment(points) {
+            const edge = points[points.length - 1]?.time - windowSize;
+            let i = 0;
+            while (points[i + 1]?.time <= edge) i++;
+            return i;
+        }
+
         // Use monotone Hermite segments: pass through the samples without adding
         // peaks, dipping below zero or drawing across gaps in the counter history.
-        function linePath(points, field, end, peak, progress) {
+        function linePath(points, field, first, peak, progress) {
+            const end = points[points.length - 1].time;
             const x = p => 120 - (end - p.time) * 120 / windowSize;
             const y = p => 30 - 28 * (p[field] / peak);
             const slope = (a, b) => (y(b) - y(a)) / (x(b) - x(a));
@@ -119,7 +129,8 @@
             };
             let line = '';
             points.forEach((p, i) => {
-                const prev = points[i - 1], to = x(p) + ' ' + y(p).toFixed(2);
+                if (i < first) return;
+                const prev = i > first && points[i - 1], to = x(p) + ' ' + y(p).toFixed(2);
                 if (!joins(prev, p)) {
                     // The first rate is the mean over the interval ending at p.
                     // Include its start without inventing earlier history.
@@ -137,13 +148,15 @@
         }
 
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const slideMs = 240, rescaleMs = 120;
+        const ease = t => t * t * (3 - 2 * t);
         let frame = null, snapshot;
 
         function draw(points, peak, progress = 1) {
-            const end = points[points.length - 1]?.time;
+            const first = firstSegment(points);
             for (const { direction, line } of cards) {
                 if (!points.length) { line.removeAttribute('d'); continue; }
-                const d = linePath(points, direction, end, peak, progress);
+                const d = linePath(points, direction, first, peak, progress);
                 if (line.getAttribute('d') !== d) line.setAttribute('d', d);
             }
         }
@@ -158,7 +171,7 @@
         function updatePlot(last) {
             const before = snapshot;
             const prev = before?.last;
-            const peak = Math.max(1, ...series.map(p => Math.max(p.tx, p.rx)));
+            const peak = Math.max(1, ...series.slice(firstSegment(series)).map(p => Math.max(p.tx, p.rx)));
             snapshot = { points: series.slice(), peak, last };
             if (frame !== null) return settle();
             // First paint, restored history and gaps have no visible step to slide.
@@ -170,29 +183,32 @@
             const bounds = plot.getBoundingClientRect();
             if (bounds.bottom <= 0 || bounds.top >= innerHeight) return draw(series, peak);
 
-            // Move each measured point with the time axis. Interpolate only
-            // screen heights so even a large change in scale stays in bounds.
-            // The old left edge exits under the clip as the new tip enters.
-            const track = before.points.concat(last);
-            const first = series[0];
+            // Only the newest tip grows. Translate the original measured
+            // points together, with one vertical scale for both directions.
+            const tip = {};
+            const track = before.points.concat(tip);
+            const ceiling = Math.max(before.peak, peak);
             let start;
             function slide(stamp) {
                 start ??= stamp;
-                const u = (stamp - start) / 180;
-                if (u >= 1 || reduced.matches || document.hidden || !panel.isConnected) return settle();
-                const t = u * u * (3 - 2 * u);
-                const end = prev.time + t * last.dt;
-                if (end > prev.time) {
-                    const points = track.map(p => {
-                        const a = p === last ? prev : p;
-                        const b = p.time < first.time ? first : p;
-                        return {
-                            time: p === last ? end : p.time, dt: p === last ? end - prev.time : p.dt,
-                            tx: (1 - t) * (a.tx / before.peak) + t * (b.tx / peak),
-                            rx: (1 - t) * (a.rx / before.peak) + t * (b.rx / peak)
-                        };
-                    });
-                    draw(points, 1, t);
+                const elapsed = stamp - start;
+                if (reduced.matches || document.hidden || !panel.isConnected) return settle();
+                if (elapsed >= slideMs) {
+                    // A departing maximum must clear the clip before we can
+                    // expand the remaining traces without cutting off its top.
+                    const u = (elapsed - slideMs) / rescaleMs;
+                    if (peak === ceiling || u >= 1) return settle();
+                    const t = ease(u);
+                    draw(snapshot.points, 1 / ((1 - t) / ceiling + t / peak));
+                } else if (elapsed > 0) {
+                    const t = ease(elapsed / slideMs);
+                    tip.time = prev.time + t * last.dt;
+                    tip.dt = tip.time - prev.time;
+                    // Interpolate screen heights, not the sampled counters.
+                    const a = (1 - t) / before.peak, b = t / ceiling;
+                    tip.tx = (a * prev.tx + b * last.tx) / (a + b);
+                    tip.rx = (a * prev.rx + b * last.rx) / (a + b);
+                    if (tip.dt > 0) draw(track, 1 / (a + b), t);
                 }
                 frame = requestAnimationFrame(slide);
             }
@@ -223,7 +239,9 @@
         function syncPort(fromList) {
             const name = source.textContent;
             const grid = view.querySelector('.cl-port-list');
-            if (!name || !grid || grid.closest('.cl-folded')) return;
+            // A folded list can miss its own poll. Keep its matching total
+            // current, but never take a stale reading from a folded row.
+            if (!name || !grid || (fromList && grid.closest('.cl-folded'))) return;
             const port = [...grid.children].find(row =>
                 row.querySelector(':scope > .ifacebox-head')?.textContent.trim() === name);
             if (!port) return;
@@ -340,7 +358,9 @@
             const rate = field => bytes.reduce((n, s, i) =>
                 n + (s[field] - previous.bytes[i][field]), 0) * 1000 / dt;
             series.push({ time, dt, tx: rate('tx_bytes'), rx: rate('rx_bytes') });
-            while (time - series[0].time > windowSize) series.shift();
+            // Retain only the crossing segment and its slope neighbour
+            // beyond the visible minute, including on warm navigation.
+            while (series[2]?.time <= time - windowSize) series.shift();
         }
         previous = { time, key, bytes:bytes.map(({tx_bytes,rx_bytes}) => ({tx_bytes,rx_bytes})) };
         chart?.display();
@@ -360,10 +380,11 @@
         const ports = last.key.split('\n');
         if (ports.length !== last.bytes.length || ports.length > 64 ||
             !ports.every(name => /^[^\s/\0]{1,64}$/.test(name)) ||
-            !Array.isArray(data.series) || data.series.length > 1 + windowSize / 500 ||
+            !Array.isArray(data.series) || data.series.length > 2 + windowSize / 500 ||
+            (data.series.length && data.series[data.series.length - 1]?.time !== last.time) ||
             !data.series.every((p, i, a) => valid(p?.time) && valid(p.dt) && p.dt >= 500 &&
-                p.dt <= maxAge && p.time <= last.time && p.time >= last.time - windowSize &&
-                (!i || p.time > a[i-1].time) && Number.isFinite(p.tx) && Number.isFinite(p.rx) &&
+                p.dt <= maxAge && (i < 2 || p.time >= last.time - windowSize) &&
+                (!i || p.time - p.dt === a[i-1].time) && Number.isFinite(p.tx) && Number.isFinite(p.rx) &&
                 p.tx >= 0 && p.rx >= 0)) return null;
         return { ports, last, series:data.series };
     }

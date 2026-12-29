@@ -100,12 +100,12 @@ async function checkDemo(page,standalone,exportBook){
   await inspect(page,'up','up',!exportBook);
   await page.mouse.move(0,0);
   if (exportBook) {
-    // Export a populated 30-second graph without seeding the demo with
+    // Export a populated 60-second graph without seeding the demo with
     // synthetic history or changing the production sampling interval.
     await page.waitForFunction(()=>{
       const lines=[...document.querySelectorAll('.cl-rates .cl-rate-line[d]')];
       return lines.length===2 && lines.every(line=>line.getBBox().width>=line.ownerSVGElement.viewBox.baseVal.width-1);
-    },null,{timeout:40000});
+    },null,{timeout:75000});
     await checkWAN(page);
     await page.locator('#view').screenshot({path:path.join(out,'ports.png')});
   }

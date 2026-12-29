@@ -92,7 +92,7 @@ async function check(engine) {
         assert.equal(await speed(),'8 KiB/s','last sample missing on first paint');
         assert.deepEqual(reads,Array(4).fill('eth0'),'duplicate or unrelated port reads');
         assert.equal(await p.locator(plots).count(),2);
-        assert.match(await p.locator(plots).first().getAttribute('d'),/^M96 /,'lost seconds of history');
+        assert.match(await p.locator(plots).first().getAttribute('d'),/^M108 /,'lost seconds of history');
         await p.waitForLoadState('networkidle');
         await p.reload();
         await p.waitForSelector('.cl-rate-plot path[d]',{state:'attached'});
@@ -107,7 +107,7 @@ async function check(engine) {
         assert.equal(abortRead,false);
         await open(overview);
         assert.equal(await speed(),'8 KiB/s','history lost on request cancellation');
-        await p.waitForFunction(()=>document.querySelector('.cl-rate-line')?.getAttribute('d')?.startsWith('M88 '));
+        await p.waitForFunction(()=>document.querySelector('.cl-rate-line')?.getAttribute('d')?.startsWith('M104 '));
         await open('system/system');
         await sample(2048);
         wan='eth2';
@@ -136,16 +136,17 @@ async function check(engine) {
         await open('status/routesj',false);
         assert.equal(reads.length,n);
         // The chart must survive more than one full history window on a
-        // settings page. Only the latest 30 seconds should be rendered.
+        // settings page. Only the latest 60 seconds should be rendered.
         denied=false;
         await open(overview);
         await open('system/system');
-        for(let i=0;i<18;i++) await sample(6144);
+        for(let i=0;i<36;i++) await sample(6144);
         await open(overview);
         assert.equal(await speed(),'3 KiB/s');
         assert.match(await p.locator(plots).first().getAttribute('d'),/^M0 /);
         const stored=await p.evaluate(async()=>(await L.require('session')).getLocalData('clair.wan'));
-        assert.equal(stored.series.length,16);
+        assert.equal(stored.series.length,32,'31 visible points and one slope neighbour');
+        assert.equal(stored.previous.time-stored.series[1].time,60000);
         assert.deepEqual(Object.keys(stored.previous.bytes[0]).sort(),['rx_bytes','tx_bytes']);
         await open('network/network');
         await p.evaluate(()=>document.dispatchEvent(new CustomEvent('uci-applied')));
@@ -155,7 +156,7 @@ async function check(engine) {
         await open('system/system',false);
         assert(!await p.evaluate(()=>L.Poll.queue.some(x=>x.fn.name==='pollWAN')));
         assert.deepEqual(errors,[]);
-        console.log('PASS',engine,'cold, first paint, reload, failover, expiry, fold, denied, 36s off-page, reconfiguration');
+        console.log('PASS',engine,'cold, first paint, reload, failover, expiry, fold, denied, 72s off-page, reconfiguration');
     } finally { await b.close() }
 }
 (async()=>{for(const engine of ['webkit','chromium'])await check(engine)})().catch(e=>{console.error(e);process.exitCode=1});

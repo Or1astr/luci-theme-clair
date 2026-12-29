@@ -103,7 +103,7 @@ node tests/ports.cjs
 
 启动 8732、8738、8743 三个本地样例服务，运行 `node tests/regression.cjs rates capacity overview-layout port-counts contrast uplinks`。
 
-- `rates` 区分 PPPoE 拨号设备和底层网口，覆盖双栈去重、单独 IPv6 默认路由、VLAN 父设备、多个出口、单位切换、计数重置、暂停与权限不足。另在窄屏上核对整段平直、峰值进入和移出时间窗时的轨迹、刻度与请求次数。
+- `rates` 区分 PPPoE 拨号设备和底层网口，覆盖双栈去重、单独 IPv6 默认路由、VLAN 父设备、多个出口、单位切换、计数重置、暂停与权限不足。在窄屏上核对 60 秒时间轴、峰值进出与请求次数，再用 1.75 秒的采样间隔检查左侧曲线的控制点只发生水平位移。
 - `desktop-navigation` 在原生端口列表和曲线以不同间隔刷新的情况下，逐帧对比同一物理口的累计值和布局。
 - `capacity` 验证内存构成、交换空间、每个文件系统的进度、同一块设备的多个挂载路径、嵌套 overlay 以及数值恰巧相同的独立卷。测试涵盖键盘展开路径、轮询换表和焦点恢复。
 - `uplinks` 与 `overview-layout` 检查双栈分组、IPv6 复制、多个 DNS、统计展开、网关与连接时间对齐。
