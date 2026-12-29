@@ -67,7 +67,7 @@
 
 ## 安装
 
-**0.1.20-r2** 适用于使用 ucode 模板的 LuCI。APK 已在 OpenWrt 25.12.5 上验证安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
+**0.1.21-r1** 适用于使用 ucode 模板的 LuCI。APK 已在 OpenWrt 25.12.5 上验证安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
 
 ### 1. 在电脑上构建
 
@@ -89,8 +89,8 @@ python3 -B tools/package/check.py
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.20-r2.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.20-r2.apk
+grep '  luci-theme-clair-0.1.21-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.21-r1.apk
 ```
 
 </details>
@@ -100,8 +100,8 @@ apk add --allow-untrusted ./luci-theme-clair-0.1.20-r2.apk
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.20-r2_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.20-r2_all.ipk
+grep '  luci-theme-clair_0.1.21-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.21-r1_all.ipk
 ```
 
 </details>
@@ -119,9 +119,11 @@ opkg install ./luci-theme-clair_0.1.20-r2_all.ipk
 ## 常见问题
 
 <details>
-<summary>概览中的流量从什么时候算起？</summary>
+<summary>外网带宽统计哪个端口，累计值从什么时候算起？</summary>
 
-累计值从物理端口计数器上次重置时算起。PPPoE 重新拨号后，底层网口可能继续累计。双栈共用同一端口时只统计一次。图表可见时每 2 秒采样，保留最近 30 秒的趋势。
+Clair 分别按 LuCI 的 IPv4 和 IPv6 默认路由，选择优先级最高（metric 最小）的在线出口。PPPoE 和 DHCP 都统计承载连接的底层网口。同优先级的出口合并统计，共用的端口只算一次。
+
+累计值从物理端口计数器上次重置时算起。重新拨号后，原网口可能继续累计。换口后直接显示新口的累计值，曲线重新开始。图表可见时每 2 秒采样，保留最近 30 秒的趋势。
 
 关于双栈连接和物理端口的计量方式，见[外网与存储](docs/REVIEW-0.1.19.md)。
 

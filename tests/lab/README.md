@@ -94,7 +94,7 @@ node tests/ports.cjs
 
 按上文启动三个本地服务。运行 `node tests/regression.cjs rates cpu-details overview-layout port-counts`。
 
-- `rates` 用合成的出口计数器检查双栈去重、独立多 WAN、计数器重置、切换出口、面板不可见、暂停与权限不足。
+- `rates` 在同一页替换模拟的接口状态，通过 LuCI 刷新网络缓存，检查 PPPoE 和 DHCP 换口、主备切换、路由优先级、双栈去重、等价多出口、VPN 与 VLAN。另测计数器重置、面板不可见、暂停与权限不足。
 - `cpu-details` 通过 LuCI 的文件接口返回模拟计数。检查默认零额外采样、能量计数回绕、部分传感器不可用、重新测量、键盘和提前关闭。
 - `overview-layout` 检查曲线及读数同时更新，连续帧中没有移动过渡。`port-counts` 检查表头与端口名称对齐、图标间距和不同端口数量。
 - 页面样例根据 `header.ut` 中的加载条件选择主题资产。用 `tests/templates.uc` 在 LuCI 的 ucode 环境复核实际输出。

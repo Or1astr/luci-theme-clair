@@ -192,50 +192,75 @@
         }
     }
 
+    // LuCI lists every interface with a default route, including standbys.
+    // Rank each family separately. A route may override the interface metric.
+    function metric(iface, target) {
+        const fallback = iface.getMetric?.() ?? 0;
+        const routes = iface._ubus?.('route')?.filter(r =>
+            !r.table && r.target === target && r.mask === 0);
+        return routes?.length ? Math.min(...routes.map(r => r.metric ?? fallback)) : fallback;
+    }
+
+    // Follow only unambiguous lower links. DSA ports may have a parent
+    // whose counters cover the entire switch.
+    function portDevice(dev) {
+        const seen = new Set();
+        while (dev && !seen.has(dev.getName())) {
+            seen.add(dev.getName());
+            const type = dev.getType?.();
+            if (type === 'vlan') {
+                const parent = dev.getParent?.();
+                if (!parent) break;
+                dev = parent;
+            } else if (type === 'bridge') {
+                const ports = dev.getPorts?.();
+                if (ports?.length !== 1) break;
+                dev = ports[0];
+            } else break;
+        }
+        return dev;
+    }
+
     async function wanPorts(network) {
-        const groups = await Promise.all([network.getWANNetworks(), network.getWAN6Networks()]);
+        const [v4, v6] = await Promise.all([network.getWANNetworks(), network.getWAN6Networks()]);
         // A DHCPv6 child can report the PPP device as both L2 and L3.
         // Prefer the parent's lower link regardless of address-family order.
         const links = new Map();
-        for (const iface of groups.flat()) {
-            if (!iface.isUp()) continue;
-            const upper = iface.getL3Device();
-            const name = upper?.getName();
-            if (!name) return [];
+        function candidate(iface) {
             const lower = iface.getL2Device?.();
+            const upper = iface.getL3Device() || lower;
+            const name = upper?.getName();
             if (!links.has(name) || lower && lower.getName() !== name)
                 links.set(name, lower || upper);
+            return { iface, name };
         }
+        const groups = [v4, v6].map(group => group.filter(iface => iface.isUp()).map(candidate));
         // With only an IPv6 default route, the PPP owner may only be in
         // LuCI's full cached interface list, not in the default-route list.
-        if ([...links.values()].some(d => d.getType?.() === 'tunnel') && network.getNetworks) {
+        if ([...links.values()].some(d => d?.getType?.() === 'tunnel') && network.getNetworks) {
             for (const iface of await network.getNetworks()) {
                 if (!iface.isUp()) continue;
                 const name = iface.getL3Device()?.getName();
                 const lower = iface.getL2Device?.();
-                if (links.has(name) && lower && lower.getName() !== name)
-                    links.set(name,lower);
+                if (name && links.has(name) && lower && lower.getName() !== name)
+                    links.set(name, lower);
             }
         }
-        const names = new Set();
-        for (let dev of links.values()) {
-            const seen = new Set();
-            // Follow explicit VLAN parents only. DSA ports may also have a
-            // parent, but its counters cover the entire switch.
-            while (dev.getType?.() === 'vlan' && !seen.has(dev.getName())) {
-                seen.add(dev.getName());
-                const parent = dev.getParent?.();
-                if (!parent) break;
-                dev = parent;
+
+        // A VPN default without a physical link must not mask its WAN.
+        function preferred(group, target) {
+            const ports = [];
+            for (const { iface, name } of group) {
+                const dev = portDevice(links.get(name));
+                if (['tunnel', 'wireguard', 'alias'].includes(dev?.getType?.())) continue;
+                const rank = group.length === 1 ? 0 : metric(iface, target);
+                ports.push({ name: dev?.getName(), rank });
             }
-            if (dev.getType?.() === 'bridge') {
-                const ports = dev.getPorts?.();
-                if (ports?.length === 1) dev = ports[0];
-            }
-            if (!dev.getName()) return [];
-            if (!['tunnel', 'wireguard', 'alias'].includes(dev.getType?.())) names.add(dev.getName());
+            const best = Math.min(...ports.map(p => p.rank));
+            return ports.filter(p => p.rank === best).map(p => p.name);
         }
-        return [...names].sort();
+        const names = [...preferred(groups[0], '0.0.0.0'), ...preferred(groups[1], '::')];
+        return names.every(Boolean) ? [...new Set(names)].sort() : [];
     }
 
     // The native port list and WAN panel have independent clocks. Mirror

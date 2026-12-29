@@ -67,7 +67,7 @@ Clair follows your system’s light or dark appearance. Once you sign in, use th
 
 ## Installation
 
-**Clair 0.1.20-r2** requires a version of LuCI that uses ucode templates. We tested the APK on OpenWrt 25.12.5. The IPK passed offline checks and still needs testing on an opkg router.
+**Clair 0.1.21-r1** requires a version of LuCI that uses ucode templates. We tested the APK on OpenWrt 25.12.5. The IPK passed offline checks and still needs testing on an opkg router.
 
 ### 1. Build on your computer
 
@@ -89,8 +89,8 @@ Locally built APKs are unsigned. Only use a package you built yourself or obtain
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.20-r2.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.20-r2.apk
+grep '  luci-theme-clair-0.1.21-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.21-r1.apk
 ```
 
 </details>
@@ -100,8 +100,8 @@ apk add --allow-untrusted ./luci-theme-clair-0.1.20-r2.apk
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.20-r2_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.20-r2_all.ipk
+grep '  luci-theme-clair_0.1.21-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.21-r1_all.ipk
 ```
 
 </details>
@@ -119,9 +119,11 @@ To uninstall, switch to another theme first. Then run `apk del luci-theme-clair`
 ## FAQ
 
 <details>
-<summary>When do the WAN traffic counters start?</summary>
+<summary>Which WAN port does Clair measure, and when do the counters start?</summary>
 
-Totals count bytes since the physical port’s counters last reset. A PPPoE reconnect can leave those counters intact. If IPv4 and IPv6 share a physical port, Clair counts it once. While the chart is visible, it samples every two seconds and shows the last 30 seconds.
+Clair follows LuCI’s IPv4 and IPv6 default routes to the ports carrying PPPoE or DHCP traffic. For each address family, it selects online uplinks with the lowest route metric. It combines tied uplinks and counts each shared port once.
+
+Totals count bytes since the physical port’s counters last reset. A PPPoE reconnect can leave those counters intact. When the port changes, Clair shows the new port’s totals and starts a fresh chart. While visible, the chart samples every two seconds and shows the last 30 seconds.
 
 [WAN counters and storage (Chinese)](docs/REVIEW-0.1.19.md)
 

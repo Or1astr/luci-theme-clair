@@ -17,9 +17,9 @@ async function run(engine) {
     p.setDefaultTimeout(9000);
     const errors = [], calls = [];
     p.on('pageerror', error => errors.push(error.message));
-    let dumps = 0, tx = 100, rx = 500, reply = () => totals(tx,rx);
+    let uplinks, dumps = 0, tx = 100, rx = 500, reply = () => totals(tx,rx);
     const isWAN = q => q.params?.[1] === 'network.device' && q.params[2] === 'status' &&
-        ['eth0','wan-a','wan-b'].includes(q.params[3]?.name);
+        q.params[3]?.name;
     await p.addInitScript(() => {
         window.rateTime = 1000000;
         Object.defineProperty(performance,'now',{value:()=>window.rateTime});
@@ -30,18 +30,25 @@ async function run(engine) {
         if(!url.pathname.startsWith('/ubus')||!req.postData())return route.continue();
         const batch=[].concat(req.postDataJSON());
         if(batch.some(q=>q.params?.[2]==='getRealtimeStats'))errors.push('Unexpected history query');
-        dumps+=batch.filter(q=>q.params?.[1]==='network.interface'&&q.params[2]==='dump').length;
+        const dump=batch.find(q=>q.params?.[1]==='network.interface'&&q.params[2]==='dump');
+        if (dump) dumps++;
         if (batch.some(q=>q.params?.[1]==='network.device' && q.params[3]?.name==='pppoe-wan'))
             errors.push('The upper PPP counter was read');
         // The native 29_ports module queries all ports together for PoE.
-        const ports=batch.some(q=>q.params?.[3]?.name==='eth1');
+        const devicesInBatch=new Set(batch.filter(isWAN).map(q=>q.params[3].name));
+        const ports=['eth0','eth1','eth2','eth3'].every(name=>devicesInBatch.has(name));
         const list=batch.find(q=>q.params?.[2]==='getNetworkDevices');
-        if (!list && (ports || !batch.some(isWAN)))return route.continue();
+        if (!list && !(dump && uplinks) && (ports || !devicesInBatch.size))return route.continue();
         const response=await route.fetch(),json=await response.json();
+        if (dump && uplinks) {
+            const state=[].concat(json).find(row=>row.id===dump.id).result[1];
+            state.interface=[state.interface[0], ...uplinks];
+        }
         if (list) {
             const devices=[].concat(json).find(row=>row.id===list.id).result[1];
             Object.assign(devices.eth0.stats,{tx_bytes:tx,rx_bytes:rx});
             Object.assign(devices['pppoe-wan'].stats,{tx_bytes:1234567890,rx_bytes:2222222222});
+            if (uplinks) devices.wg0={...devices.eth2,name:'wg0',devtype:'wireguard',ifindex:9};
         }
         if (ports) return route.fulfill({response,json});
         for (const q of batch.filter(isWAN)) {
@@ -112,6 +119,44 @@ async function run(engine) {
             reply=()=>totals(tx,rx);await sample();await unavailable();
         }
         assert.equal(dumps,initialDumps,'extra network cache rebuild');
+
+        // Refresh the real LuCI cache without navigating or changing the
+        // static UCI fixture (which still says PPPoE on eth0).
+        const link=(name,device,metric,proto='dhcp')=>({
+            interface:name,device,l3_device:proto==='pppoe'?'pppoe-'+name:device,
+            proto,metric,up:true,route:[{target:proto==='dhcpv6'?'::':'0.0.0.0',mask:0}]
+        });
+        const switchTo=async (interfaces,ports)=>{
+            uplinks=interfaces;
+            await p.evaluate(async()=>{await (await L.require('network')).flushCache()});
+            const before=calls.length,cache=dumps;
+            await sample();
+            assert.equal(dumps,cache,'WAN selection rebuilt the network cache');
+            assert.deepEqual(calls.slice(before),ports,'unexpected WAN counter requests');
+            assert.equal(await p.locator('.cl-rate-source').textContent(),ports.join(' · '));
+        };
+        const fiber=link('fiber','eth1',10), spare=link('wan','eth0',50,'pppoe');
+        const dial=link('wan','eth2',10,'pppoe'), child=link('wan_6','pppoe-wan',512,'dhcpv6');
+        reply=name=>totals({eth0:100,eth1:200,eth2:300}[name],800);
+        await switchTo([fiber],['eth1']);await unavailable();
+        assert.deepEqual(await amounts(),['200 B','800 B']);
+        await switchTo([spare,fiber],['eth1']);
+        assert.deepEqual(await values(),['0 B/s','0 B/s']);
+        const vpn=link('vpn','wg0',0,'wireguard');
+        await switchTo([vpn,spare,fiber],['eth1']);
+        await switchTo([{...fiber,up:false},spare],['eth0']);await unavailable();
+        await switchTo([child,dial],['eth2']);await unavailable();
+        assert.deepEqual(await amounts(),['300 B','800 B']);
+        await switchTo([{...dial,route:[]},child],['eth2']);
+        await switchTo([fiber,dial,child],['eth1','eth2']);
+        await switchTo([fiber,spare,link('ipv6','eth2',512,'dhcpv6')],['eth1','eth2']);
+        await switchTo([fiber,{...spare,route:[{target:'0.0.0.0',mask:0,metric:5}]}],['eth0']);
+        await switchTo([{...fiber,route:[{target:'0.0.0.0',mask:0,table:42}]}],[]);
+        await switchTo([vpn],[]);
+        await unavailable();
+        assert.deepEqual(await amounts(),['—','—']);
+        await switchTo(undefined,['eth0']);
+
         // Keep both directions unavailable if even one egress is missing.
         await p.evaluate(async()=>{
             const net=await L.require('network');
@@ -127,7 +172,8 @@ async function run(engine) {
             const port={getName:()=>'wan-a',getType:()=>'switch',getParent:()=>{throw Error('CPU parent')}};
             const tunnel={getName:()=>'pppoe-dial',getType:()=>'tunnel'};
             const vlan={getName:()=>'wan-a.35',getType:()=>'vlan',getParent:()=>port};
-            const owner={isUp:()=>true,getL3Device:()=>tunnel,getL2Device:()=>vlan};
+            const bridge={getName:()=>'br-wan',getType:()=>'bridge',getPorts:()=>[vlan]};
+            const owner={isUp:()=>true,getL3Device:()=>tunnel,getL2Device:()=>bridge};
             const child={...owner,getL2Device:()=>tunnel};
             net.getWANNetworks=async()=>[];
             net.getWAN6Networks=async()=>[child];
