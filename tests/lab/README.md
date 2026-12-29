@@ -122,3 +122,7 @@ node tests/ports.cjs
 ## 玻璃边缘与阅读区
 
 在 8732 端口启动本地样例，运行 `node tests/regression.cjs contrast optics material wallpaper desktop-frame`。登录框轮廓在 1、2、3 倍像素密度下检查，合成黑白条纹用于比较折射边缘与输入区下方的细节。桌面测试会延迟壁纸加载、滚动多屏、切换宽度，并比较顶栏内的像素。文字对比度采样覆盖登录、菜单、概览和系统设置。
+
+## 桌面缩放与窗口背景
+
+运行 `node tests/zoom.cjs --capture` 可在独立的临时 Chrome 配置中测试 80%、90%、100%、110%、125%、150%、175% 和 200% 的网页缩放。每一档都检查 850 个 CSS 像素附近的窗口宽度，截图写到 `.work/zoom/`。运行 `node tests/regression.cjs zoom desktop-frame desktop-navigation contrast` 可一并检查窗口裁切、吸顶顶栏、导航位置和文字对比度。

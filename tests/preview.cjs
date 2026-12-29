@@ -43,6 +43,12 @@ async function run(engine){
    assert(read[1]<=read[0]+1,label+' document overflow '+read.join(','));
  };
  const lens=async target=>{
+   const backdrop=p.locator(target+' > .cl-backdrop');
+   if(await backdrop.count()){
+      await backdrop.waitFor();
+      assert(await backdrop.evaluate(n=>getComputedStyle(n,'::before').backgroundSize==='cover'));
+      return;
+   }
    await p.waitForSelector(target+' .cl-optical-edge[data-ready]');
    const stats=await p.locator(target+' .cl-optical-edge').first().evaluate(c=>{
       const a=c.getBoundingClientRect();

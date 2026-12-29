@@ -601,7 +601,7 @@
         none.setAttribute('role','status');
         none.hidden = bar.hidden = true;
         view.append(none);
-        const desktop = matchMedia('(min-width:851px)');
+        const desktop = matchMedia('not all and (max-width:850px)');
         function place() {
             if (!view.isConnected) return;
             const title = document.querySelector('#cl-bar .cl-bar-inner > #cl-title');

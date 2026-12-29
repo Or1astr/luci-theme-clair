@@ -1,15 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0
- * The edge samples only the displayed backdrop, never page content. Paint on
- * resize or appearance changes, not on the router's status refresh loop. */
+ * The sign-in lens samples only the displayed wallpaper. Desktop panes
+ * use CSS so their backgrounds follow zoom without a delayed canvas pass. */
 (() => {
     'use strict';
 
     const root = document.documentElement;
     const opaque = matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)');
-    const desktop = matchMedia('(min-width: 851px)');
-    const targets = '.cl-auth .cl-login, .cl-app #cl-side';
-    let panel, pane, strip, art, observer, resizeFrame, resizeTimer, photo;
-    const frames = new WeakMap();
+    let panel, art, observer, resizeFrame, photo, lastFrame;
     const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi,n));
 
     // A bad wallpaper must never hide the sign-in form. Keep the local
@@ -68,10 +65,7 @@
 
     function backdrop() {
         const style = getComputedStyle(document.body,'::before');
-        // The diffuse rail uses the embedded first-paint image. Decoding
-        // the larger wallpaper must not repaint it mid-navigation.
-        const preview = panel?.id==='cl-side' && style.getPropertyValue('--cl-start').trim();
-        const match = /^url\(["']?([^"']+)["']?\)(?:,|$)/.exec(preview || style.backgroundImage);
+        const match = /^url\(["']?([^"']+)["']?\)(?:,|$)/.exec(style.backgroundImage);
         if (!match) return '';
         const url = new URL(match[1],document.baseURI);
         if (url.protocol==='data:' && /^data:image\/webp[;,]/i.test(url.href)) return url.href;
@@ -81,9 +75,9 @@
 
     // A small separable Gaussian keeps glass readable on browsers that
     // flatten nested backdrop filters. Photos must also allow canvas access.
-    function frost(source,side,dark,workspace) {
+    function frost(source,dark) {
         const mini=document.createElement('canvas');
-        const step=side ? 7 : workspace ? 3 : 2;
+        const step=2;
         const width=mini.width=Math.ceil(source.width/step);
         const height=mini.height=Math.ceil(source.height/step);
         const g=mini.getContext('2d',{willReadFrequently:true});
@@ -91,7 +85,7 @@
         g.drawImage(source,0,0,width,height);
         const frame=g.getImageData(0,0,width,height);
         const src=frame.data, tmp=new Float32Array(src.length);
-        const sigma=side ? 4.8 : workspace ? 2.2 : 3.3;
+        const sigma=3.3;
         const radius=Math.ceil(sigma*2.9);
         const kernel=Array.from({length:radius*2+1},(_,k)=>Math.exp(-.5*((k-radius)/sigma)**2));
         for(let pass=0;pass<2;pass++) {
@@ -114,16 +108,13 @@
         }
         // Bound luminance after diffusion. Dark photos need very little
         // tint in dark mode, while white skies need more behind white text.
-        const tint=dark ? (workspace ? [19,21,27] : [13,17,26]) : [252,253,255];
+        const tint=dark ? [13,17,26] : [252,253,255];
         // Use a smooth response instead of clipping the brightest and
         // darkest details to a single tone. Keep chroma from the source.
         for(let i=0;i<src.length;i+=4) {
             const luma=Math.sqrt(.213*src[i]**2+.715*src[i+1]**2+.072*src[i+2]**2);
             const light=luma/255;
-            let a;
-            if (side) a=dark ? .63+.16*light : .87*(1-luma/530);
-            else if (workspace) a=dark ? .74+.16*light : .926-.146*light;
-            else a=dark ? .36+.25*light : .60-.27*light;
+            const a=dark ? .36+.25*light : .60-.27*light;
             for(let k=0;k<3;k++) src[i+k]=src[i+k]*(1-a)+tint[k]*a;
             src[i+3]=255;
         }
@@ -132,31 +123,24 @@
     }
     function paintLens(node,image) {
         const bounds = node.getBoundingClientRect();
-        const workspace = node === pane;
-        const side = node.id === 'cl-side';
         const picture=image===photo ? image.getBoundingClientRect() : null;
         const screenW=picture?.width || parseFloat(getComputedStyle(document.body,'::before').width) || root.clientWidth;
         const screenH=picture?.height || window.innerHeight;
         if (bounds.width < 1 || bounds.height < 1 || !image.naturalWidth || !screenW || !screenH) return;
         const zoom = Math.max(screenW / image.naturalWidth, screenH / image.naturalHeight);
-        // The workspace is a single, fixed wallpaper layer. Bound both its
-        // texture and its sample buffer independently of page height and DPR.
         const area=bounds.width*bounds.height;
-        const scale = workspace ? Math.min(1,Math.sqrt(800000/area))
-            : Math.min(devicePixelRatio || 1, 4, Math.sqrt(4500000/area));
+        const scale = Math.min(devicePixelRatio || 1, 4, Math.sqrt(4500000/area));
         const W = Math.ceil(bounds.width*scale), H = Math.ceil(bounds.height*scale);
-        const shell=workspace ? document.getElementById('cl-workspace') : node;
-        const radius = Math.min(parseFloat(getComputedStyle(shell).borderTopLeftRadius) || 28, bounds.width/2, bounds.height/2);
+        const radius = Math.min(parseFloat(getComputedStyle(node).borderTopLeftRadius) || 28, bounds.width/2, bounds.height/2);
         const frame = [screenW,screenH,W,H,Math.round(bounds.left*scale),Math.round(bounds.top*scale),radius,root.dataset.darkmode].join('|');
-        let glass = workspace ? node : node.querySelector(':scope > .cl-optical-edge');
-        const last=frames.get(glass);
-        if (last?.frame===frame && last.image===image && glass.hasAttribute('data-ready')) return;
+        let glass = node.querySelector(':scope > .cl-optical-edge');
+        if (lastFrame?.frame===frame && lastFrame.image===image && glass?.hasAttribute('data-ready')) return;
         const dark = root.dataset.darkmode === 'true';
         // Prefilter fine wallpaper details before bending them around the lip.
         // A login texel spans 1.5 CSS px. Its two-texel diffusion step keeps
         // the same soft backing under the controls at every display density.
-        const margin=side?58:32;
-        const sample=workspace ? Math.min(2/3,Math.sqrt(285000/area)) : side ? 1 : 2/3;
+        const margin=32;
+        const sample=2/3;
         const src=document.createElement('canvas');
         const sw=src.width=Math.ceil((bounds.width+2*margin)*sample);
         const sh=src.height=Math.ceil((bounds.height+2*margin)*sample);
@@ -179,19 +163,19 @@
         glass.height = H;
         const ctx = glass.getContext('2d',{willReadFrequently:true});
         if (!ctx) return;
-        const mist=frost(src,side,dark,workspace);
+        const mist=frost(src,dark);
         const kx=mist.width*sample/sw,ky=mist.height*sample/sh;
         ctx.imageSmoothingEnabled=true;
-        ctx.imageSmoothingQuality=workspace ? 'low' : 'high';
+        ctx.imageSmoothingQuality='high';
         ctx.drawImage(mist,margin*kx,margin*ky,bounds.width*kx,bounds.height*ky,0,0,W,H);
         const bitmap = ctx.getImageData(0,0,W,H);
         const out = bitmap.data;
         const halfW = W/2, halfH = H/2;
-        const continuous=!workspace && CSS.supports('clip-path','shape(from 0 0, line to 100% 0, line to 0 100%, close)');
+        const continuous=CSS.supports('clip-path','shape(from 0 0, line to 100% 0, line to 0 100%, close)');
         const r=Math.min(halfW,halfH,radius*scale*(continuous ? 1.235 : 1));
-        const rim=(side ? 4 : workspace ? 12 : Math.min(radius*.3,11.5))*scale;
-        const thickness=side ? 5 : workspace ? 16 : 12;
-        const clarity=side ? .18 : workspace ? .32 : .50;
+        const rim=Math.min(radius*.3,11.5)*scale;
+        const thickness=12;
+        const clarity=.50;
         // Rounded-rectangle distance and the local outward normal. A curved
         // outer lip bends adjacent features inward while the center stays
         // frosted. CSS provides the fallback when canvas is unavailable.
@@ -220,9 +204,7 @@
                 }
                 const dist=(r-len)/gradient;
                 const row=4*(y*W+x);
-                // The workspace already has one fixed CSS mask above the
-                // scrolling content. Only the sign-in and rail need alpha.
-                if (!workspace && dist<.5) out[row+3]=Math.round(255*clamp(dist+.5,0,1));
+                if (dist<.5) out[row+3]=Math.round(255*clamp(dist+.5,0,1));
                 if (dist<-.5 || dist>=rim || !len) continue;
                 const d=Math.max(0,dist);
                 nx*=Math.sign(px);ny*=Math.sign(py);
@@ -260,62 +242,29 @@
         }
         ctx.putImageData(bitmap,0,0);
         glass.dataset.ready='';
-        frames.set(glass,{image,frame});
+        lastFrame={image,frame};
     }
 
-    function dropWorkspace() {
-        if (strip?.parentNode) observer?.unobserve(strip.parentNode);
-        strip?.remove();
-        pane?.remove();
-        pane=strip=null;
-    }
-    function paintWorkspace(image) {
-        const bar=document.getElementById('cl-bar');
-        if (!bar) return;
-        if (!pane) {
-            pane=document.createElement('canvas');
-            pane.className='cl-workspace-glass';
-            pane.setAttribute('aria-hidden','true');
-            document.body.append(pane);
-            strip=pane.cloneNode();
-            bar.append(strip);
-            observer?.observe(bar);
-        }
-        paintLens(pane,image);
-        // The sticky toolbar shows the same piece of wallpaper at every
-        // scroll position. No content from a moving table can show through.
-        const frame=frames.get(pane);
-        if (!frame || !pane.hasAttribute('data-ready')) return;
-        const height=Math.ceil(pane.height*bar.getBoundingClientRect().height/pane.getBoundingClientRect().height);
-        if (frames.get(strip)===frame && strip.height===height) return;
-        strip.width=pane.width;
-        strip.height=height;
-        strip.getContext('2d').drawImage(pane,0,0);
-        strip.dataset.ready='';
-        frames.set(strip,frame);
-    }
     function draw() {
         if (!panel?.isConnected) return;
         const previous=panel.querySelector(':scope > .cl-optical-edge');
-        if (opaque.matches || (panel.id==='cl-side' && !desktop.matches)) {
+        if (opaque.matches) {
             previous?.remove();
-            dropWorkspace();
+            lastFrame=null;
             art=null;
             return;
         }
-        if(photo?.isConnected && panel.matches('.cl-login')){
+        if(photo?.isConnected){
             try {paintLens(panel,photo);}catch {previous?.remove();}
             return;
         }
         const src=backdrop();
-        if (!src) { previous?.remove(); dropWorkspace(); return; }
+        if (!src) { previous?.remove(); lastFrame=null; return; }
         if (!art || art.src!==src) {
             const candidate = new Image();
             previous?.removeAttribute('data-ready');
-            pane?.removeAttribute('data-ready');
-            strip?.removeAttribute('data-ready');
             art=candidate;
-            candidate.decoding=panel.id==='cl-side' ? 'sync' : 'async';
+            candidate.decoding='async';
             candidate.onload=()=>{ if (art===candidate) draw(); };
             candidate.onerror=()=>{ if (art===candidate && !photo) previous?.remove(); };
             candidate.src=src;
@@ -323,36 +272,27 @@
         if (art.complete && art.naturalWidth) {
             try { paintLens(panel,art); }
             catch { panel.querySelector(':scope > .cl-optical-edge')?.remove(); }
-            if (panel.id==='cl-side') {
-                try { paintWorkspace(art); }
-                catch { dropWorkspace(); }
-            }
         }
     }
+    // Only the sign-in lens needs pixel sampling. Coalesce viewport and
+    // element changes before paint, including a browser zoom in progress.
     function schedule() {
-        if (resizeFrame) return;
+        if (!panel || resizeFrame) return;
         resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;draw();});
     }
-    // Browser CSS handles continuous dragging. Regenerate the physical
-    // pixel buffer once when a burst of resize events settles.
-    function resized() {
-        clearTimeout(resizeTimer);
-        resizeTimer=setTimeout(schedule,72);
-    }
     function attach() {
-        const next=document.querySelector(targets);
+        const next=document.querySelector('.cl-auth .cl-login');
         if (next!==panel) {
             observer?.disconnect();
             panel=next;
-            dropWorkspace();
+            lastFrame=null;
             if (!panel) return;
             if ('ResizeObserver' in window) {
-                observer=new ResizeObserver(resized);
+                observer=new ResizeObserver(schedule);
                 observer.observe(panel);
             }
         }
-        if (panel?.id==='cl-side') draw();
-        else schedule();
+        if (panel) schedule();
     }
     // A touch that navigates to a new page can leave :hover over a new
     // interface badge. Reveal details only when that badge itself was tapped.
@@ -379,15 +319,13 @@
     document.addEventListener('keydown',event=>{ if (event.key==='Escape') hideDetail(); });
     window.addEventListener('resize',hideDetail,{passive:true});
     document.addEventListener('clair-preview-ready',attach);
-    window.addEventListener('resize',resized,{passive:true});
-    window.addEventListener('scroll',()=>{
-        if (panel?.matches('.cl-login')) resized();
-    },{passive:true});
-    window.visualViewport?.addEventListener('resize',resized,{passive:true});
+    window.addEventListener('resize',schedule,{passive:true});
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.visualViewport?.addEventListener('resize',schedule,{passive:true});
     window.addEventListener('pageshow',attach);
-    for (const mq of [desktop,opaque]) mq.addEventListener?.('change',schedule);
+    opaque.addEventListener?.('change',schedule);
     opaque.addEventListener?.('change',choosePhoto);
-    new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['data-darkmode','data-compact']});
+    new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['data-darkmode']});
     attach();
     choosePhoto();
 })();

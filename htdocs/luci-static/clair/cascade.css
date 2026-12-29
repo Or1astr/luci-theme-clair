@@ -263,7 +263,7 @@ form.inline { display: inline; }
 .cl-statistics svg { stroke-width: 3.5; }
 .cl-logout { background: none; box-shadow: none; color: inherit; }
 #cl-dim { position: fixed; inset: 0; background-color: rgb(0 7 22 / 28%); z-index: 750; }
-@media (min-width: 851px) {
+@media not all and (max-width: 850px) {
     :root[data-compact="true"] #cl-side { display: none; }
 }
 @media (max-width: 850px) {
@@ -940,7 +940,7 @@ body:not(.modal-overlay-active) #indicators > [data-indicator="poll-status"][dat
 }
 #indicators > [data-indicator="poll-status"][data-style="inactive"]::before { -webkit-mask: none; mask: none; width: .55rem; height: .75rem; }
 #indicators > [data-indicator="uci-changes"] { color: var(--accent); }
-@media (min-width: 851px) {
+@media not all and (max-width: 850px) {
     #cl-workspace > #cl-bar { padding-top: 0; }
     .cl-app:has(#view > .cbi-map .cbi-value):not(:has(#view .cbi-tblsection)) { --content: 68rem; }
     .cl-app:has(#view > .cbi-map .cbi-value):not(:has(#view .cbi-tblsection)) #maincontent { max-width: 50rem; }
@@ -1347,7 +1347,7 @@ body.modal-overlay-active :is(#cl-workspace,#cl-side) { filter: saturate(.83) bl
     .cl-drawer #cl-dim { background: rgb(15 25 39 / 24%); }
 
 }
-@media (min-width: 851px) {
+@media not all and (max-width: 850px) {
     .cl-overview #view.cl-paired > :is([data-cl-section="memory"],[data-cl-section="storage"]) {
         border-top: 0; padding-top: .25rem;
     }

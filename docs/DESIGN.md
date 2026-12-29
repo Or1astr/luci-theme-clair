@@ -31,7 +31,9 @@ Apple 采用平台点数和原生材质。这里的 CSS 尺寸、颜色和布局
 
 登录框取样当前壁纸。标题和输入区下方保留磨砂，只有最外侧不超过 11.5 个 CSS 像素的区域显示较清晰的折射。阴影取自同一张画布的透明轮廓，避免浏览器圆角和折射边缘错位。
 
-在宽度达到 851 个 CSS 像素的视口里，侧栏与工作区取样同一张本地背景预览，折射范围分别为 4 和 12 个 CSS 像素。工作区的底图固定在视口上。滚动时，顶栏使用这张底图顶部的对应区域，挡住从下面经过的表格和文字。背景取样只读取壁纸。滚动和状态轮询都不会触发光学计算。
+桌面侧栏、阅读区和吸顶工具栏使用同一幅本地横向背景，随窗口等比裁切。右侧以炭灰或浅灰为底，只混入少量经过模糊的壁纸色。表单、表格和输入框保留实底。顶栏单独绘制同一位置的壁纸，避免滚动时出现文字重叠。
+
+浏览器缩放时，视口宽度可能带有小数。窄屏布局覆盖不超过 850 个 CSS 像素的宽度，桌面采用同一个条件的反向查询。背景和圆角遮罩跟随浏览器布局同步调整。
 
 手机抽屉打开时模糊底下的实际页面，抽屉内的文字和图标保持清晰。浏览器无法创建画布时保留 CSS 底色和模糊。开启“减少透明度”或“增强对比度”时隐藏背景和折射层。
 
@@ -39,7 +41,7 @@ Apple 采用平台点数和原生材质。这里的 CSS 尺寸、颜色和布局
 
 ## 详情页和操作位置
 
-弧线连接直边时采用[连续曲率圆角](https://developer.apple.com/documentation/swiftui/roundedcornerstyle/continuous)的理念。Web 版在每个角用两段相切的贝塞尔曲线近似 2.5 次超椭圆，两个端点的曲率趋近零。登录面板和侧栏的边缘折射按同一轮廓的法线计算。浏览器只支持常规圆角时使用基础样式。菜单与键盘焦点允许越出背景边界。
+弧线连接直边时采用[连续曲率圆角](https://developer.apple.com/documentation/swiftui/roundedcornerstyle/continuous)的理念。Web 版在每个角用两段相切的贝塞尔曲线近似 2.5 次超椭圆，两个端点的曲率趋近零。登录面板按圆角轮廓的法线计算边缘折射。浏览器只支持常规圆角时使用基础样式。菜单与键盘焦点允许越出背景边界。
 
 参考 Apple 的[设置](https://developer.apple.com/design/human-interface-guidelines/settings)、[列表与表格](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables)、[就地帮助](https://developer.apple.com/design/human-interface-guidelines/offering-help)与[渐进披露](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls)，各页按主要任务安排内容。
 

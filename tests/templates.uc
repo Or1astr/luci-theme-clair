@@ -35,7 +35,7 @@ const common = [ 'mark.svg', 'icon-16.png', 'icon-32.png', 'pinned.svg', 'touch-
     'rel="mask-icon"', 'rel="apple-touch-icon"', 'sizes="any"', 'sizes="180x180"',
     'cascade.css', 'optics.css', 'light.js', 'motion.css', 'motion.js' ];
 check('sysauth', {}, common, [ 'widgets.css', 'panels.css', 'tables.css', 'live-values.css',
-    'readings.css', 'shell.js', 'rates.js', 'cbi.js', '/admin/translations/' ]);
+    'readings.css', 'shell.js', 'rates.js', 'cl-backdrop', 'cbi.js', '/admin/translations/' ]);
 const modules = {
     details: ['details.js'],
     tables: ['tables.css','tables.js'],
@@ -83,7 +83,7 @@ for (let sample in [
     env.ctx.path = split('admin/' + sample[0], '/');
     // Verify that an alias or the landing page uses the dispatched view.
     env.ctx.request_path = [ 'admin' ];
-    const required = [ 'widgets.css','facets.css','switches.css','switches.js','shell.js','rates.js',
+    const required = [ 'widgets.css','facets.css','switches.css','switches.js','shell.js','rates.js','cl-backdrop',
         'details.css','/admin/translations/','cbi.js','data-page="admin"' ];
     const forbidden = [];
     for (let asset in common) push(required, asset);

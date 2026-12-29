@@ -80,8 +80,7 @@ async function run(engine) {
    const url=origin+'/cgi-bin/luci/admin/status/overview?field=1';
    await p.goto(url,{waitUntil:'domcontentloaded'});
    try{
-      await p.waitForSelector('#cl-side .cl-optical-edge[data-ready]',{timeout:3000});
-      await p.waitForSelector('body > .cl-workspace-glass[data-ready]',{timeout:3000});
+      await p.waitForSelector('#cl-side > .cl-backdrop',{timeout:3000});
       await waitForRates();
       assert(delayed>0,'test must delay a wallpaper');
       const early=await shot('waiting');
@@ -103,12 +102,15 @@ async function run(engine) {
          const issues=await p.evaluate(()=>{
             const bad=[];
             const box=n=>n.getBoundingClientRect();
-            const glass=document.querySelector('body > .cl-workspace-glass[data-ready]');
-            if(innerWidth>850){
-               const shell=box(document.getElementById('cl-workspace')), pane=glass&&box(glass);
-               if(!pane || Math.abs(shell.x-pane.x)>1 || Math.abs(shell.width-pane.width)>1 ||
-                   pane.height>innerHeight || getComputedStyle(glass).pointerEvents!=='none')bad.push('workspace frame');
-            }else if(glass)bad.push('desktop glass on mobile');
+            const rail=document.querySelector('#cl-side > .cl-backdrop');
+            const paper=getComputedStyle(document.body,'::before');
+            if(!matchMedia('(max-width:850px)').matches){
+               const shell=box(document.getElementById('cl-workspace')), pane=box(rail);
+               if(!pane.width || pane.right>=shell.left || shell.top<=0 ||
+                   getComputedStyle(rail).pointerEvents!=='none')bad.push('workspace frame');
+               if(paper.backgroundSize!=='cover'||paper.filter==='none'||+paper.opacity<=0||+paper.opacity>.12)
+                   bad.push('unprotected wallpaper');
+            }else if(rail.getClientRects().length)bad.push('desktop glass on mobile');
             for(const n of document.querySelectorAll('.cl-rate,.cl-rate-source,.cl-rate-total bdi,.cl-total,.cl-device-table .td:last-child,.cl-speed,.cl-rate-value')) {
                if(n.scrollWidth>n.clientWidth+2&&n.clientWidth>0) bad.push(['text',n.className,n.innerText]);
             }

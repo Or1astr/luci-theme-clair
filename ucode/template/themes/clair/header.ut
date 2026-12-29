@@ -12,7 +12,7 @@
     const label = entityencode(striptags(dispatched?.title ? _(dispatched.title) : ''), true);
     const lang = dispatcher.lang;
     const rtl = match(lang, /^(ar|fa|he|ur)([-_]|$)/);
-    const ver = '0.1.25';
+    const ver = '0.1.26';
     http.prepare_content('text/html; charset=UTF-8');
 -%}
 <!doctype html>
@@ -130,6 +130,7 @@
 {% if (!blank_page): %}
     <a id="cl-skip" href="#maincontent">{{ _('Skip to content') }}</a>
     <aside id="cl-side" aria-label="{{ _('Menu') }}">
+        <span class="cl-backdrop" aria-hidden="true"></span>
         <div class="cl-side-head">
             <a class="brand" href="{{ dispatcher.build_url() }}">
                 <span dir="auto">{{ host }}</span>
@@ -155,6 +156,7 @@
     <div id="cl-dim" hidden></div>
     <div id="cl-workspace">
         <header id="cl-bar">
+            <span class="cl-backdrop" aria-hidden="true"></span>
             <div class="cl-bar-inner">
                 <button type="button" class="cl-icon" id="cl-toggle" aria-controls="cl-side" aria-expanded="false" aria-label="{{ _('Menu') }}">
                     <svg viewBox="0 0 24 24" aria-hidden="true">

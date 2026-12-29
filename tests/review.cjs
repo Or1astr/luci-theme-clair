@@ -141,9 +141,8 @@ async function frame(browser,record,screen,scheme) {
       await document.fonts.ready;
       await Promise.all([...document.images].filter(i=>i.loading!=='lazy').map(i=>i.decode().catch(()=>{})));
     });
-    if (!mobile || scene==='login') {
-      await page.waitForSelector('canvas.cl-optical-edge[data-ready]',{state:'attached'});
-    }
+    if (scene==='login') await page.waitForSelector('.cl-login canvas.cl-optical-edge[data-ready]');
+    else if (!mobile) await page.waitForSelector('#cl-side > .cl-backdrop',{state:'attached'});
     await delay(460);
     if (scene==='network' || scene==='leases') {
       const place=await page.evaluate(async isLease=>{
