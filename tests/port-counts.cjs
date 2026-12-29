@@ -240,7 +240,7 @@ async function inspect(page,expected,key) {
         for (const plot of plots) inside(plot,panel,'WAN plot');
         check(panel.title==='WAN · '+source,'WAN device '+panel.title);
         const title=q(panel,'.cl-rate-title > .cl-rate-toggle');
-        check(title?.textContent.includes(_('WAN bandwidth','Clair')),'WAN title');
+        check(title?.textContent.includes(_('WAN traffic','Clair')),'WAN title');
         if (!before) {
             const device=q(title,'bdi.cl-rate-source');
             check(device?.textContent.trim()===source,'WAN source');

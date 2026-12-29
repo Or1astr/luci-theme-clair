@@ -18,7 +18,7 @@
     const title = element('h3', 'cl-rate-title');
     const toggle = element('button', 'cl-rate-toggle');
     const source = element('bdi', 'cl-rate-source');
-    toggle.append(element('span', null, _('WAN bandwidth', 'Clair')), source);
+    toggle.append(element('span', null, _('WAN traffic', 'Clair')), source);
     const body = element('div', 'cl-rate-body');
     title.id = 'cl-wan-title';
     body.id = 'cl-wan-data';

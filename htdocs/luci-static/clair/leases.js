@@ -132,8 +132,8 @@
         row.setAttribute('data-cl-lease','');
         row.setAttribute('role','row');
         if (/\d/.test(values.time)) {
-            const remaining = _('Left', 'Clair');
-            cells.time.dataset.clRemaining = remaining === 'Left' && !/^en\b/i.test(document.documentElement.lang)
+            const remaining = _('Remaining time');
+            cells.time.dataset.clRemaining = remaining === 'Remaining time' && !/^en\b/i.test(document.documentElement.lang)
                 ? cells.time.dataset.title : remaining;
         } else delete cells.time.dataset.clRemaining;
         row.toggleAttribute('data-cl-anonymous', !values.host && !!values.address);

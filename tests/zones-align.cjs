@@ -71,13 +71,13 @@ function verify(data,lang,id) {
     assert.deepEqual(data.defaults,expected,id+' default policies');
     for (const {name,headings,compact,labels} of data.captions) {
         assert.deepEqual(headings.slice(0,2),expected.slice(0,2),id+' directions');
-        if (lang==='zh') assert.equal(headings[2],'区内转发');
+        if (lang==='zh') assert.equal(headings[2],'区域内转发');
         assert.deepEqual(compact,headings,id+' compact labels');
         assert.deepEqual(labels,headings.map(s=>s+' · '+name),id+' accessible labels');
     }
     near(rows[0].arrow.cx,rows[1].arrow.cx,'arrow column');
     if(lang==='zh') {
-        assert.equal(rows[0].text,'其余拒绝');
+        assert.equal(rows[0].text,'拒绝其他流量');
         assert.equal(rows[1].text,'拒绝');
         near(rows[0].fallback.x,rows[1].fallback.x,'fallback column');
     }

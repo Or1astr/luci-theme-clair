@@ -114,6 +114,8 @@
 #view #cbi-firewall-zone .zone-forwards > .zone-dest {
     min-width:0; flex-flow:row wrap; align-items:center; gap:.38rem .75rem;
 }
+/* Reserve the same space for a zone badge and its five-character caption. */
+#view #cbi-firewall-zone .zone-forwards:lang(zh) { --zone-name:4.5rem; }
 #view #cbi-firewall-zone .zone-forwards:has(.zone-dest > .zonebadge:nth-child(3)) {
     align-items:start;
 }

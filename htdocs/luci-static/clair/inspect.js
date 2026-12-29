@@ -100,7 +100,7 @@
         field('logFacilitySelect', 'invertLogFacilitySearch');
         field('logFromTime', 'invertLogRangeTime');
         field('logSeveritySelect', one(box,'#invertSeverity') ? 'invertSeverity' : 'invertLogSeveritySearch',
-            _('Severity', 'Clair'));
+            _('Log level'));
         field('logMaxRows');
         field('invertLogTextSearch');
         field('invertAscendingSort');
@@ -259,7 +259,7 @@
         const type = kind === 'processes' ? (columns === 6 ? 'process' : '') :
             ({4:'neighbor',7:'route',11:'rule'})[columns];
         if (type) table.dataset.ciType = type;
-        if (type === 'process') headers[4].dataset.ciMemory = _('RAM', 'Clair');
+        if (type === 'process') headers[4].dataset.ciMemory = _('Memory');
         table.setAttribute('role','table');
         const group = list.previousElementSibling?.querySelector('.ci-group');
         if (group) {

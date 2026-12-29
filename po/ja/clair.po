@@ -272,10 +272,6 @@ msgid "Leave blank for default Tailscale control plane."
 msgstr "空欄の場合は Tailscale の既定の制御サーバーを使用します。"
 
 msgctxt "Clair"
-msgid "Left"
-msgstr "残り"
-
-msgctxt "Clair"
 msgid "Light mode"
 msgstr "ライト"
 
@@ -366,10 +362,6 @@ msgstr "プル"
 msgctxt "Clair"
 msgid "Push"
 msgstr "プッシュ"
-
-msgctxt "Clair"
-msgid "RAM"
-msgstr "メモリ"
 
 msgctxt "Clair"
 msgid "Read-only access"
@@ -472,10 +464,6 @@ msgid "Set an alphanumeric tag based on the DHCP option and optional value sent 
 msgstr "クライアントから受け取った DHCP オプションと任意の値に基づき、英数字のタグを設定します。"
 
 msgctxt "Clair"
-msgid "Severity"
-msgstr "重要度"
-
-msgctxt "Clair"
 msgid "Show sidebar"
 msgstr "サイドバーを表示"
 
@@ -518,10 +506,6 @@ msgstr "テーマの外観"
 msgctxt "Clair"
 msgid "Theme mode"
 msgstr "表示モード"
-
-msgctxt "Clair"
-msgid "Time left"
-msgstr "有効期限まで"
 
 msgctxt "Clair"
 msgid "Time zone & format"
@@ -636,8 +620,8 @@ msgid "No matching rules or chains"
 msgstr "一致するルールやチェーンがありません"
 
 msgctxt "Clair"
-msgid "Total traffic"
-msgstr "累積通信量"
+msgid "Port traffic"
+msgstr "ポートのトラフィック"
 
 msgctxt "Clair"
 msgid "Total sent"
@@ -652,8 +636,8 @@ msgid "Link speed"
 msgstr "リンク速度"
 
 msgctxt "Clair"
-msgid "WAN bandwidth"
-msgstr "WAN 帯域幅"
+msgid "WAN traffic"
+msgstr "WAN トラフィック"
 
 msgctxt "Clair"
 msgid "Total"
@@ -664,8 +648,8 @@ msgid "Buffers"
 msgstr "バッファ"
 
 msgctxt "Clair"
-msgid "Sampled frequency"
-msgstr "測定周波数"
+msgid "Instantaneous frequency"
+msgstr "瞬時周波数"
 
 msgctxt "Clair"
 msgid "CPU details"

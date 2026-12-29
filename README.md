@@ -19,7 +19,7 @@
 
 ## 状态概览
 
-在同一页查看外网速率、资源占用和各网口的流量。
+在同一页查看 WAN 实时速率、资源占用和各端口的累计流量。
 
 <picture>
   <source media="(max-width: 920px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/capacity-dark.webp">
@@ -67,7 +67,7 @@
 
 ## 安装
 
-**0.1.21-r1** 适用于使用 ucode 模板的 LuCI。APK 已在 OpenWrt 25.12.5 上验证安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
+**0.1.22-r1** 适用于使用 ucode 模板的 LuCI。APK 已在 OpenWrt 25.12.5 上验证安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
 
 ### 1. 在电脑上构建
 
@@ -89,8 +89,8 @@ python3 -B tools/package/check.py
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.21-r1.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.21-r1.apk
+grep '  luci-theme-clair-0.1.22-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.22-r1.apk
 ```
 
 </details>
@@ -100,8 +100,8 @@ apk add --allow-untrusted ./luci-theme-clair-0.1.21-r1.apk
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.21-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.21-r1_all.ipk
+grep '  luci-theme-clair_0.1.22-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.22-r1_all.ipk
 ```
 
 </details>
@@ -119,7 +119,7 @@ opkg install ./luci-theme-clair_0.1.21-r1_all.ipk
 ## 常见问题
 
 <details>
-<summary>外网带宽统计哪个端口，累计值从什么时候算起？</summary>
+<summary>WAN 流量取自哪个端口，累计值从什么时候算起？</summary>
 
 Clair 分别按 LuCI 的 IPv4 和 IPv6 默认路由，选择优先级最高（metric 最小）的在线出口。PPPoE 和 DHCP 都统计承载连接的底层网口。同优先级的出口合并统计，共用的端口只算一次。
 

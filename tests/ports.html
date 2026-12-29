@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
-<title>外网带宽与端口 · Clair</title>
+<title>WAN 流量与端口 · Clair</title>
 <style>
 /*STYLES*/
 body.cl-overview {display:grid;min-height:100vh;min-height:100svh;align-items:start;justify-items:center;padding:1.15rem;}
@@ -123,7 +123,7 @@ cable.onclick=()=>{
 };
 // Test-only LuCI interface. Supply cumulative sample counters to the same
 // renderer as the package without network access or stored router data.
-const _=s=>({Upload:'上传',Download:'下载','WAN bandwidth':'外网带宽',Total:'累计'})[s]||s;
+const _=s=>({Upload:'上传',Download:'下载','WAN traffic':'WAN 流量',Total:'累计'})[s]||s;
 const ethernet={getName:()=>'eth0',getType:()=>'ethernet'};
 const tunnel={getName:()=>'pppoe-wan',getType:()=>'tunnel'};
 const wan={isUp:()=>true,getL2Device:()=>ethernet,getL3Device:()=>tunnel};

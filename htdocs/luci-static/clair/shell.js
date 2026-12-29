@@ -640,7 +640,7 @@
                     detail.type = 'button';
                     detail.setAttribute('aria-haspopup', 'dialog');
                     if (reading[1]) detail.append(el('bdi', '', reading[1]), ' · ');
-                    detail.append(el('span', '', _('Sampled frequency', 'Clair') + ' ' + reading[2]));
+                    detail.append(el('span', '', _('Instantaneous frequency', 'Clair') + ' ' + reading[2]));
                 } else {
                     detail.append(text);
                 }
@@ -698,7 +698,7 @@
             const replaced = !grid.classList.contains('cl-port-list');
             grid.classList.add('cl-port-list');
             grid.setAttribute('role', 'group');
-            grid.setAttribute('aria-label', _('Total traffic', 'Clair'));
+            grid.setAttribute('aria-label', _('Port traffic', 'Clair'));
             if (!one(':scope > .cl-port-head', grid)) grid.prepend(head);
             const current = new Map();
             for (const port of all(':scope > .ifacebox', grid)) {

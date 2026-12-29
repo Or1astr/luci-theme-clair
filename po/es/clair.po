@@ -272,10 +272,6 @@ msgid "Leave blank for default Tailscale control plane."
 msgstr "Deje el campo en blanco para usar el servidor de control predeterminado de Tailscale."
 
 msgctxt "Clair"
-msgid "Left"
-msgstr "Restante"
-
-msgctxt "Clair"
 msgid "Light mode"
 msgstr "Claro"
 
@@ -366,10 +362,6 @@ msgstr "Descargar"
 msgctxt "Clair"
 msgid "Push"
 msgstr "Subir"
-
-msgctxt "Clair"
-msgid "RAM"
-msgstr "RAM"
 
 msgctxt "Clair"
 msgid "Read-only access"
@@ -472,10 +464,6 @@ msgid "Set an alphanumeric tag based on the DHCP option and optional value sent 
 msgstr "Asigne una etiqueta alfanumérica según la opción DHCP enviada por el cliente y su valor opcional."
 
 msgctxt "Clair"
-msgid "Severity"
-msgstr "Gravedad"
-
-msgctxt "Clair"
 msgid "Show sidebar"
 msgstr "Mostrar barra lateral"
 
@@ -518,10 +506,6 @@ msgstr "Apariencia del tema"
 msgctxt "Clair"
 msgid "Theme mode"
 msgstr "Modo de apariencia"
-
-msgctxt "Clair"
-msgid "Time left"
-msgstr "Tiempo restante"
 
 msgctxt "Clair"
 msgid "Time zone & format"
@@ -636,8 +620,8 @@ msgid "No matching rules or chains"
 msgstr "No hay reglas ni cadenas coincidentes"
 
 msgctxt "Clair"
-msgid "Total traffic"
-msgstr "Tráfico total"
+msgid "Port traffic"
+msgstr "Tráfico de los puertos"
 
 msgctxt "Clair"
 msgid "Total sent"
@@ -652,8 +636,8 @@ msgid "Link speed"
 msgstr "Enlace"
 
 msgctxt "Clair"
-msgid "WAN bandwidth"
-msgstr "Ancho de banda WAN"
+msgid "WAN traffic"
+msgstr "Tráfico WAN"
 
 msgctxt "Clair"
 msgid "Total"
@@ -664,8 +648,8 @@ msgid "Buffers"
 msgstr "Búferes"
 
 msgctxt "Clair"
-msgid "Sampled frequency"
-msgstr "Frecuencia medida"
+msgid "Instantaneous frequency"
+msgstr "Frecuencia instantánea"
 
 msgctxt "Clair"
 msgid "CPU details"

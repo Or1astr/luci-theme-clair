@@ -271,10 +271,6 @@ msgid "Leave blank for default Tailscale control plane."
 msgstr ""
 
 msgctxt "Clair"
-msgid "Left"
-msgstr ""
-
-msgctxt "Clair"
 msgid "Light mode"
 msgstr ""
 
@@ -364,10 +360,6 @@ msgstr ""
 
 msgctxt "Clair"
 msgid "Push"
-msgstr ""
-
-msgctxt "Clair"
-msgid "RAM"
 msgstr ""
 
 msgctxt "Clair"
@@ -471,10 +463,6 @@ msgid "Set an alphanumeric tag based on the DHCP option and optional value sent 
 msgstr ""
 
 msgctxt "Clair"
-msgid "Severity"
-msgstr ""
-
-msgctxt "Clair"
 msgid "Show sidebar"
 msgstr ""
 
@@ -516,10 +504,6 @@ msgstr ""
 
 msgctxt "Clair"
 msgid "Theme mode"
-msgstr ""
-
-msgctxt "Clair"
-msgid "Time left"
 msgstr ""
 
 msgctxt "Clair"
@@ -635,7 +619,7 @@ msgid "No matching rules or chains"
 msgstr ""
 
 msgctxt "Clair"
-msgid "Total traffic"
+msgid "Port traffic"
 msgstr ""
 
 msgctxt "Clair"
@@ -651,7 +635,7 @@ msgid "Link speed"
 msgstr ""
 
 msgctxt "Clair"
-msgid "WAN bandwidth"
+msgid "WAN traffic"
 msgstr ""
 
 msgctxt "Clair"
@@ -663,7 +647,7 @@ msgid "Buffers"
 msgstr ""
 
 msgctxt "Clair"
-msgid "Sampled frequency"
+msgid "Instantaneous frequency"
 msgstr ""
 
 msgctxt "Clair"

@@ -29,7 +29,7 @@ msgstr "Go 執行環境的記憶體軟上限。用量接近上限時會加快回
 
 msgctxt "Clair"
 msgid "About Tailscale"
-msgstr "Tailscale 說明"
+msgstr "關於 Tailscale"
 
 msgctxt "Clair"
 msgid "Accept"
@@ -37,7 +37,7 @@ msgstr "接受"
 
 msgctxt "Clair"
 msgid "Accept all others"
-msgstr "其餘接受"
+msgstr "接受其他流量"
 
 msgctxt "Clair"
 msgid "Access and DNS"
@@ -45,7 +45,7 @@ msgstr "存取控制與 DNS"
 
 msgctxt "Clair"
 msgid "Access and sessions"
-msgstr "存取與工作階段"
+msgstr "存取控制與工作階段"
 
 msgctxt "Clair"
 msgid "Access points"
@@ -57,15 +57,15 @@ msgstr "搜尋位址或介面"
 
 msgctxt "Clair"
 msgid "Allow forwarding from"
-msgstr "允許從這些區域轉入"
+msgstr "允許來自這些區域的轉送"
 
 msgctxt "Clair"
 msgid "Argon theme configuration"
-msgstr "Argon 設定"
+msgstr "Argon 佈景主題設定"
 
 msgctxt "Clair"
 msgid "Available as exit node"
-msgstr "可作為出口"
+msgstr "可作為出口節點"
 
 msgctxt "Clair"
 msgid "Background file list"
@@ -113,7 +113,7 @@ msgstr "連線"
 
 msgctxt "Clair"
 msgid "Cross-zone"
-msgstr "跨區轉送"
+msgstr "區域間轉送"
 
 msgctxt "Clair"
 msgid "Dark mode"
@@ -157,7 +157,7 @@ msgstr "捨棄"
 
 msgctxt "Clair"
 msgid "Drop all others"
-msgstr "其餘捨棄"
+msgstr "捨棄其他流量"
 
 msgctxt "Clair"
 msgid "Exclude matching text"
@@ -197,7 +197,7 @@ msgstr "強制移除"
 
 msgctxt "Clair"
 msgid "Forward to"
-msgstr "允許轉送至"
+msgstr "允許轉送至這些區域"
 
 msgctxt "Clair"
 msgid "Forwarding policies"
@@ -229,7 +229,7 @@ msgstr "隱藏側邊欄"
 
 msgctxt "Clair"
 msgid "How tags match"
-msgstr "如何比對標籤"
+msgstr "標籤比對規則"
 
 msgctxt "Clair"
 msgid "IPv4 masquerading"
@@ -257,7 +257,7 @@ msgstr "區域間轉送"
 
 msgctxt "Clair"
 msgid "Intra-zone forwarding"
-msgstr "區內轉送"
+msgstr "區域內轉送"
 
 msgctxt "Clair"
 msgid "Larger value will more blurred (suggest: clear: 1 or blur preset: 10)."
@@ -272,16 +272,12 @@ msgid "Leave blank for default Tailscale control plane."
 msgstr "留空使用 Tailscale 預設控制伺服器。"
 
 msgctxt "Clair"
-msgid "Left"
-msgstr "剩餘"
-
-msgctxt "Clair"
 msgid "Light mode"
 msgstr "淺色"
 
 msgctxt "Clair"
 msgid "Listener"
-msgstr "監聽"
+msgstr "監聽設定"
 
 msgctxt "Clair"
 msgid "Matching syntax and examples"
@@ -301,15 +297,15 @@ msgstr "找不到檔案。"
 
 msgctxt "Clair"
 msgid "No matching entries"
-msgstr "沒有符合的項目"
+msgstr "找不到相符的項目"
 
 msgctxt "Clair"
 msgid "No matching menus"
-msgstr "沒有相符的選單"
+msgstr "找不到相符的選單"
 
 msgctxt "Clair"
 msgid "No results"
-msgstr "沒有符合項目"
+msgstr "找不到相符的設定"
 
 msgctxt "Clair"
 msgid "Not provided"
@@ -357,7 +353,7 @@ msgstr "清除未使用項目"
 
 msgctxt "Clair"
 msgid "Prune stopped containers"
-msgstr "清除已停止的容器"
+msgstr "清理已停止的容器"
 
 msgctxt "Clair"
 msgid "Pull"
@@ -366,10 +362,6 @@ msgstr "拉取"
 msgctxt "Clair"
 msgid "Push"
 msgstr "推送"
-
-msgctxt "Clair"
-msgid "RAM"
-msgstr "記憶體"
 
 msgctxt "Clair"
 msgid "Read-only access"
@@ -385,7 +377,7 @@ msgstr "拒絕"
 
 msgctxt "Clair"
 msgid "Reject all others"
-msgstr "其餘拒絕"
+msgstr "拒絕其他流量"
 
 msgctxt "Clair"
 msgid "Remote logging"
@@ -397,7 +389,7 @@ msgstr "將開始時間重設為 1970-01-01 00:00"
 
 msgctxt "Clair"
 msgid "Resume auto refresh"
-msgstr "繼續自動重新整理"
+msgstr "恢復自動重新整理"
 
 msgctxt "Clair"
 msgid "Retry"
@@ -472,10 +464,6 @@ msgid "Set an alphanumeric tag based on the DHCP option and optional value sent 
 msgstr "根據用戶端送出的 DHCP 選項與選填值，設定由字母與數字組成的標籤。"
 
 msgctxt "Clair"
-msgid "Severity"
-msgstr "等級"
-
-msgctxt "Clair"
 msgid "Show sidebar"
 msgstr "顯示側邊欄"
 
@@ -485,7 +473,7 @@ msgstr "排序"
 
 msgctxt "Clair"
 msgid "Source and forwarding"
-msgstr "來源與跨區轉送"
+msgstr "來源區域與轉送目標"
 
 msgctxt "Clair"
 msgid "Static leases"
@@ -513,19 +501,15 @@ msgstr "可同時執行使用者層級 Go 程式碼的作業系統執行緒數�
 
 msgctxt "Clair"
 msgid "Theme configuration"
-msgstr "主題外觀"
+msgstr "佈景主題設定"
 
 msgctxt "Clair"
 msgid "Theme mode"
 msgstr "外觀模式"
 
 msgctxt "Clair"
-msgid "Time left"
-msgstr "剩餘有效期"
-
-msgctxt "Clair"
 msgid "Time zone & format"
-msgstr "時區與格式"
+msgstr "時區與時間格式"
 
 msgctxt "Clair"
 msgid "Tunes the garbage collector's aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers."
@@ -557,11 +541,11 @@ msgstr "詳細記錄"
 
 msgctxt "Clair"
 msgid "Wallpaper source"
-msgstr "桌布來源"
+msgstr "背景來源"
 
 msgctxt "Clair"
 msgid "Web access"
-msgstr "網頁存取"
+msgstr "Web 存取"
 
 msgctxt "Clair"
 msgid "Will be owned by the service user."
@@ -636,8 +620,8 @@ msgid "No matching rules or chains"
 msgstr "找不到相符的規則或鏈"
 
 msgctxt "Clair"
-msgid "Total traffic"
-msgstr "累計流量"
+msgid "Port traffic"
+msgstr "連接埠流量"
 
 msgctxt "Clair"
 msgid "Total sent"
@@ -652,8 +636,8 @@ msgid "Link speed"
 msgstr "連線速率"
 
 msgctxt "Clair"
-msgid "WAN bandwidth"
-msgstr "外網頻寬"
+msgid "WAN traffic"
+msgstr "WAN 流量"
 
 msgctxt "Clair"
 msgid "Total"
@@ -664,8 +648,8 @@ msgid "Buffers"
 msgstr "緩衝區"
 
 msgctxt "Clair"
-msgid "Sampled frequency"
-msgstr "取樣時脈"
+msgid "Instantaneous frequency"
+msgstr "瞬時時脈"
 
 msgctxt "Clair"
 msgid "CPU details"
@@ -681,7 +665,7 @@ msgstr "封裝功耗"
 
 msgctxt "Clair"
 msgid "Deep idle (C6+)"
-msgstr "深度閒置（C6 以上）"
+msgstr "深度閒置比例（C6+）"
 
 msgctxt "Clair"
 msgid "Measuring for 3 seconds…"

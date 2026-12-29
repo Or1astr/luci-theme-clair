@@ -63,7 +63,7 @@ async function checkDemo(page,standalone,exportBook){
   await page.waitForSelector('#cable');
   const panel=page.locator(wan);
   await panel.locator('.cl-rate-plot').first().waitFor();
-  assert.equal(await panel.locator('.cl-rate-title > .cl-rate-toggle > span').textContent(),'外网带宽');
+  assert.equal(await panel.locator('.cl-rate-title > .cl-rate-toggle > span').textContent(),'WAN 流量');
   assert.equal(await page.locator('.cl-rates').count(),1);
   const bounds=await panel.boundingBox(),list=await page.locator(bank).boundingBox();
   assert(bounds.y+bounds.height<=list.y+1,'WAN must be above ports');

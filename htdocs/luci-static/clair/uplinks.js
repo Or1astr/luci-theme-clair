@@ -84,8 +84,8 @@
         row.dataset.up = field;
         if (field === 'stats') return row;
         if (label && !label.childElementCount) {
-            const remaining = _('Time left', 'Clair');
-            label.textContent = field === 'expires' && (remaining !== 'Time left' || text === 'Expires')
+            const remaining = _('Remaining time');
+            label.textContent = field === 'expires' && (remaining !== 'Remaining time' || text === 'Expires')
                 ? remaining : text;
         }
         const value = part('bdi', 'cl-up-value');

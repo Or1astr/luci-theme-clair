@@ -272,10 +272,6 @@ msgid "Leave blank for default Tailscale control plane."
 msgstr "اترك الحقل فارغًا لاستخدام خادم التحكم الافتراضي في Tailscale."
 
 msgctxt "Clair"
-msgid "Left"
-msgstr "المتبقي"
-
-msgctxt "Clair"
 msgid "Light mode"
 msgstr "فاتح"
 
@@ -366,10 +362,6 @@ msgstr "سحب"
 msgctxt "Clair"
 msgid "Push"
 msgstr "دفع"
-
-msgctxt "Clair"
-msgid "RAM"
-msgstr "الذاكرة"
 
 msgctxt "Clair"
 msgid "Read-only access"
@@ -472,10 +464,6 @@ msgid "Set an alphanumeric tag based on the DHCP option and optional value sent 
 msgstr "عيّن وسمًا من حروف وأرقام استنادًا إلى خيار DHCP الذي أرسله العميل وقيمته الاختيارية."
 
 msgctxt "Clair"
-msgid "Severity"
-msgstr "مستوى الخطورة"
-
-msgctxt "Clair"
 msgid "Show sidebar"
 msgstr "إظهار الشريط الجانبي"
 
@@ -518,10 +506,6 @@ msgstr "مظهر السمة"
 msgctxt "Clair"
 msgid "Theme mode"
 msgstr "وضع المظهر"
-
-msgctxt "Clair"
-msgid "Time left"
-msgstr "الوقت المتبقي"
 
 msgctxt "Clair"
 msgid "Time zone & format"
@@ -636,8 +620,8 @@ msgid "No matching rules or chains"
 msgstr "لا توجد قواعد أو سلاسل مطابقة"
 
 msgctxt "Clair"
-msgid "Total traffic"
-msgstr "إجمالي حركة البيانات"
+msgid "Port traffic"
+msgstr "حركة مرور المنافذ"
 
 msgctxt "Clair"
 msgid "Total sent"
@@ -652,8 +636,8 @@ msgid "Link speed"
 msgstr "سرعة الرابط"
 
 msgctxt "Clair"
-msgid "WAN bandwidth"
-msgstr "عرض نطاق WAN"
+msgid "WAN traffic"
+msgstr "حركة مرور WAN"
 
 msgctxt "Clair"
 msgid "Total"
@@ -664,8 +648,8 @@ msgid "Buffers"
 msgstr "المخازن المؤقتة"
 
 msgctxt "Clair"
-msgid "Sampled frequency"
-msgstr "التردد المقاس"
+msgid "Instantaneous frequency"
+msgstr "التردد اللحظي"
 
 msgctxt "Clair"
 msgid "CPU details"

@@ -144,7 +144,7 @@ async function run(engine) {
     await loc(action).focus();
     await page.keyboard.press('Enter');
     assert.equal(await val(action,'data-style'),'inactive');
-    assert.equal(await val(action,'aria-label'),'继续自动刷新');
+    assert.equal(await val(action,'aria-label'),'恢复自动刷新');
     await page.keyboard.press('Space');
     assert.equal(await val(action,'data-style'),'active');
     const memory='[data-cl-section="memory"]';

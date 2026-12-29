@@ -29,7 +29,7 @@ msgstr "Go 运行时的内存软上限。接近上限时会加快垃圾回收，
 
 msgctxt "Clair"
 msgid "About Tailscale"
-msgstr "Tailscale 说明"
+msgstr "关于 Tailscale"
 
 msgctxt "Clair"
 msgid "Accept"
@@ -37,7 +37,7 @@ msgstr "接受"
 
 msgctxt "Clair"
 msgid "Accept all others"
-msgstr "其余接受"
+msgstr "接受其他流量"
 
 msgctxt "Clair"
 msgid "Access and DNS"
@@ -45,7 +45,7 @@ msgstr "访问控制与 DNS"
 
 msgctxt "Clair"
 msgid "Access and sessions"
-msgstr "访问与会话"
+msgstr "访问控制与会话"
 
 msgctxt "Clair"
 msgid "Access points"
@@ -57,15 +57,15 @@ msgstr "搜索地址或接口"
 
 msgctxt "Clair"
 msgid "Allow forwarding from"
-msgstr "允许从这些区域转入"
+msgstr "允许来自这些区域的转发"
 
 msgctxt "Clair"
 msgid "Argon theme configuration"
-msgstr "Argon 设置"
+msgstr "Argon 主题设置"
 
 msgctxt "Clair"
 msgid "Available as exit node"
-msgstr "可作出口"
+msgstr "可用作出口节点"
 
 msgctxt "Clair"
 msgid "Background file list"
@@ -93,7 +93,7 @@ msgstr "获取此设备的登录链接。"
 
 msgctxt "Clair"
 msgid "Client notes"
-msgstr "终端备注"
+msgstr "客户端备注"
 
 msgctxt "Clair"
 msgid "Command output"
@@ -113,7 +113,7 @@ msgstr "连接"
 
 msgctxt "Clair"
 msgid "Cross-zone"
-msgstr "跨区转发"
+msgstr "区域间转发"
 
 msgctxt "Clair"
 msgid "Dark mode"
@@ -149,7 +149,7 @@ msgstr "这会断开 Tailscale 连接，使当前节点密钥失效。"
 
 msgctxt "Clair"
 msgid "Docker daemon"
-msgstr "守护进程"
+msgstr "Docker 守护进程"
 
 msgctxt "Clair"
 msgid "Drop"
@@ -157,7 +157,7 @@ msgstr "丢弃"
 
 msgctxt "Clair"
 msgid "Drop all others"
-msgstr "其余丢弃"
+msgstr "丢弃其他流量"
 
 msgctxt "Clair"
 msgid "Exclude matching text"
@@ -165,7 +165,7 @@ msgstr "排除匹配的文本"
 
 msgctxt "Clair"
 msgid "File System Access"
-msgstr "文件访问权限"
+msgstr "文件系统访问权限"
 
 msgctxt "Clair"
 msgid "Files and directories"
@@ -181,7 +181,7 @@ msgstr "筛选"
 
 msgctxt "Clair"
 msgid "Filters applied"
-msgstr "筛选已启用"
+msgstr "已应用筛选条件"
 
 msgctxt "Clair"
 msgid "Follow system"
@@ -197,7 +197,7 @@ msgstr "强制删除"
 
 msgctxt "Clair"
 msgid "Forward to"
-msgstr "允许转发到"
+msgstr "允许转发到这些区域"
 
 msgctxt "Clair"
 msgid "Forwarding policies"
@@ -229,7 +229,7 @@ msgstr "隐藏侧栏"
 
 msgctxt "Clair"
 msgid "How tags match"
-msgstr "如何匹配标签"
+msgstr "标签匹配规则"
 
 msgctxt "Clair"
 msgid "IPv4 masquerading"
@@ -257,7 +257,7 @@ msgstr "区域间转发"
 
 msgctxt "Clair"
 msgid "Intra-zone forwarding"
-msgstr "区内转发"
+msgstr "区域内转发"
 
 msgctxt "Clair"
 msgid "Larger value will more blurred (suggest: clear: 1 or blur preset: 10)."
@@ -272,16 +272,12 @@ msgid "Leave blank for default Tailscale control plane."
 msgstr "留空使用 Tailscale 默认控制服务器。"
 
 msgctxt "Clair"
-msgid "Left"
-msgstr "剩余"
-
-msgctxt "Clair"
 msgid "Light mode"
 msgstr "浅色"
 
 msgctxt "Clair"
 msgid "Listener"
-msgstr "监听"
+msgstr "监听设置"
 
 msgctxt "Clair"
 msgid "Matching syntax and examples"
@@ -305,11 +301,11 @@ msgstr "未找到匹配项"
 
 msgctxt "Clair"
 msgid "No matching menus"
-msgstr "没有匹配的菜单"
+msgstr "未找到匹配的菜单"
 
 msgctxt "Clair"
 msgid "No results"
-msgstr "没有匹配的设置"
+msgstr "未找到匹配的设置"
 
 msgctxt "Clair"
 msgid "Not provided"
@@ -333,11 +329,11 @@ msgstr "填写自定义控制服务器的认证密钥。无需密钥时留空。
 
 msgctxt "Clair"
 msgid "Original setting"
-msgstr "原配置"
+msgstr "原始设置"
 
 msgctxt "Clair"
 msgid "Parent directory will be owned by the service user."
-msgstr "上级目录将归运行用户所有。"
+msgstr "上级目录将归服务用户所有。"
 
 msgctxt "Clair"
 msgid "Pause auto refresh"
@@ -357,7 +353,7 @@ msgstr "清理未使用项"
 
 msgctxt "Clair"
 msgid "Prune stopped containers"
-msgstr "清理已停止容器"
+msgstr "清理已停止的容器"
 
 msgctxt "Clair"
 msgid "Pull"
@@ -366,10 +362,6 @@ msgstr "拉取"
 msgctxt "Clair"
 msgid "Push"
 msgstr "推送"
-
-msgctxt "Clair"
-msgid "RAM"
-msgstr "内存"
 
 msgctxt "Clair"
 msgid "Read-only access"
@@ -385,7 +377,7 @@ msgstr "拒绝"
 
 msgctxt "Clair"
 msgid "Reject all others"
-msgstr "其余拒绝"
+msgstr "拒绝其他流量"
 
 msgctxt "Clair"
 msgid "Remote logging"
@@ -397,7 +389,7 @@ msgstr "将起始时间设为 1970-01-01 00:00"
 
 msgctxt "Clair"
 msgid "Resume auto refresh"
-msgstr "继续自动刷新"
+msgstr "恢复自动刷新"
 
 msgctxt "Clair"
 msgid "Retry"
@@ -461,19 +453,15 @@ msgstr "服务"
 
 msgctxt "Clair"
 msgid "Service group"
-msgstr "运行用户组"
+msgstr "服务用户组"
 
 msgctxt "Clair"
 msgid "Service user"
-msgstr "运行用户"
+msgstr "服务用户"
 
 msgctxt "Clair"
 msgid "Set an alphanumeric tag based on the DHCP option and optional value sent by the client."
 msgstr "根据客户端发送的 DHCP 选项及其可选值，设置由字母和数字组成的标签。"
-
-msgctxt "Clair"
-msgid "Severity"
-msgstr "级别"
 
 msgctxt "Clair"
 msgid "Show sidebar"
@@ -485,7 +473,7 @@ msgstr "排序"
 
 msgctxt "Clair"
 msgid "Source and forwarding"
-msgstr "来源与跨区转发"
+msgstr "源区域与转发目标"
 
 msgctxt "Clair"
 msgid "Static leases"
@@ -513,19 +501,15 @@ msgstr "可同时执行用户级 Go 代码的操作系统线程数上限。"
 
 msgctxt "Clair"
 msgid "Theme configuration"
-msgstr "主题外观"
+msgstr "主题设置"
 
 msgctxt "Clair"
 msgid "Theme mode"
 msgstr "外观模式"
 
 msgctxt "Clair"
-msgid "Time left"
-msgstr "剩余有效期"
-
-msgctxt "Clair"
 msgid "Time zone & format"
-msgstr "时区与格式"
+msgstr "时区与时间格式"
 
 msgctxt "Clair"
 msgid "Tunes the garbage collector's aggressiveness by setting the percentage of heap growth allowed before the next collection cycle triggers."
@@ -557,15 +541,15 @@ msgstr "详细日志"
 
 msgctxt "Clair"
 msgid "Wallpaper source"
-msgstr "壁纸来源"
+msgstr "背景来源"
 
 msgctxt "Clair"
 msgid "Web access"
-msgstr "网页访问"
+msgstr "Web 访问"
 
 msgctxt "Clair"
 msgid "Will be owned by the service user."
-msgstr "此目录将归运行用户所有。"
+msgstr "此目录将归服务用户所有。"
 
 msgctxt "Clair"
 msgid "Working directory"
@@ -633,11 +617,11 @@ msgstr "跳转到链"
 
 msgctxt "Clair"
 msgid "No matching rules or chains"
-msgstr "没有匹配的规则或链"
+msgstr "未找到匹配的规则或链"
 
 msgctxt "Clair"
-msgid "Total traffic"
-msgstr "累计流量"
+msgid "Port traffic"
+msgstr "端口流量"
 
 msgctxt "Clair"
 msgid "Total sent"
@@ -652,8 +636,8 @@ msgid "Link speed"
 msgstr "链路速率"
 
 msgctxt "Clair"
-msgid "WAN bandwidth"
-msgstr "外网带宽"
+msgid "WAN traffic"
+msgstr "WAN 流量"
 
 msgctxt "Clair"
 msgid "Total"
@@ -664,8 +648,8 @@ msgid "Buffers"
 msgstr "缓冲区"
 
 msgctxt "Clair"
-msgid "Sampled frequency"
-msgstr "采样时主频"
+msgid "Instantaneous frequency"
+msgstr "瞬时频率"
 
 msgctxt "Clair"
 msgid "CPU details"
@@ -681,7 +665,7 @@ msgstr "封装功耗"
 
 msgctxt "Clair"
 msgid "Deep idle (C6+)"
-msgstr "深度空闲（C6 及更深）"
+msgstr "深度空闲占比（C6+）"
 
 msgctxt "Clair"
 msgid "Measuring for 3 seconds…"

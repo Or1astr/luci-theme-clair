@@ -56,7 +56,7 @@ async function test(engine) {
         assert(await p.evaluate(()=>L.env.sessionid==='offline'));
         await button.evaluate(el=>el.scrollIntoView({block:'center'}));
         const label=await button.innerText();
-        assert.match(label,/采样时主频/);
+        assert.match(label,/瞬时频率/);
         assert.match(label,/1600/);
         await p.waitForTimeout(900);
         assert.equal(calls.length,0,'CPU sensor readers started before a click');
