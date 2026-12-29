@@ -1,14 +1,14 @@
 <p align="center">
 <picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/clair-mobile-dark.webp">
-  <source media="(max-width: 700px)" srcset="./docs/screenshots/clair-mobile.webp">
+  <source media="(max-width: 920px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/clair-mobile-dark.webp">
+  <source media="(max-width: 920px)" srcset="./docs/screenshots/clair-mobile.webp">
   <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/clair-dark.webp">
   <img src="./docs/screenshots/clair.webp" width="100%" alt="Clair · 为 OpenWrt 设计的 LuCI 主题">
 </picture>
 </p>
 
 <p align="center">
-  <strong>Clair</strong> 是一款适配手机和电脑的 OpenWrt LuCI 主题。
+  <strong>Clair</strong> 自动适配手机、平板和电脑。
 </p>
 
 <p align="center">
@@ -17,11 +17,11 @@
 
 ## 状态概览
 
-在同一页查看外网速率、资源占用和各个网口的累计流量。
+在同一页查看外网速率、资源占用和各网口的流量。
 
 <picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/capacity-dark.webp">
-  <source media="(max-width: 700px)" srcset="./docs/screenshots/capacity.webp">
+  <source media="(max-width: 920px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/capacity-dark.webp">
+  <source media="(max-width: 920px)" srcset="./docs/screenshots/capacity.webp">
   <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/overview-dark.webp">
   <img src="./docs/screenshots/overview.webp" width="100%" alt="路由器概览，展示内存、存储和物理端口的收发量">
 </picture>
@@ -31,8 +31,8 @@
 界面跟随系统切换深浅色。登录后，从侧栏搜索菜单即可跳转到相应的设置页。
 
 <picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/login-dark.webp">
-  <source media="(max-width: 700px)" srcset="./docs/screenshots/login.webp">
+  <source media="(max-width: 920px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/login-dark.webp">
+  <source media="(max-width: 920px)" srcset="./docs/screenshots/login.webp">
   <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/mobile-dark.webp">
   <img src="./docs/screenshots/mobile.webp" width="100%" alt="Clair 的手机界面与登录壁纸">
 </picture>
@@ -41,8 +41,8 @@
 <summary>接口详情与收发统计</summary>
 
 <picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/interface-phone-dark.webp">
-  <source media="(max-width: 700px)" srcset="./docs/screenshots/interface-phone.webp">
+  <source media="(max-width: 920px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/interface-phone-dark.webp">
+  <source media="(max-width: 920px)" srcset="./docs/screenshots/interface-phone.webp">
   <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/interface-dark.webp">
   <img src="./docs/screenshots/interface.webp" width="100%" alt="网络接口，展开 LAN 可查看收发量和端口状态">
 </picture>
@@ -53,8 +53,8 @@
 <summary>IPv4 和 IPv6 上游信息</summary>
 
 <picture>
-  <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/ports-phone-dark.webp">
-  <source media="(max-width: 700px)" srcset="./docs/screenshots/ports-phone.webp">
+  <source media="(max-width: 920px) and (prefers-color-scheme: dark)" srcset="./docs/screenshots/ports-phone-dark.webp">
+  <source media="(max-width: 920px)" srcset="./docs/screenshots/ports-phone.webp">
   <source media="(prefers-color-scheme: dark)" srcset="./docs/screenshots/ports-dark.webp">
   <img src="./docs/screenshots/ports.webp" width="100%" alt="端口状态与 IPv4、IPv6 上游信息">
 </picture>
