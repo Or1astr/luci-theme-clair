@@ -67,7 +67,7 @@
 
 ## 安装
 
-**0.1.23-r2** 适用于使用 ucode 模板的 LuCI。APK 已在 OpenWrt 25.12.5 上验证安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
+**0.1.24-r1** 适用于使用 ucode 模板的 LuCI。APK 已在 OpenWrt 25.12.5 上验证安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
 
 ### 1. 在电脑上构建
 
@@ -89,8 +89,8 @@ python3 -B tools/package/check.py
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.23-r2.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.23-r2.apk
+grep '  luci-theme-clair-0.1.24-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.24-r1.apk
 ```
 
 </details>
@@ -100,8 +100,8 @@ apk add --allow-untrusted ./luci-theme-clair-0.1.23-r2.apk
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.23-r2_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.23-r2_all.ipk
+grep '  luci-theme-clair_0.1.24-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.24-r1_all.ipk
 ```
 
 </details>
