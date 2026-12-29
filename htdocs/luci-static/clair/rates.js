@@ -416,7 +416,7 @@
                 const sent = now();
                 // Navigating several times in one interval needs no extra reads.
                 if (previous && sent - previous.time < 1000) return;
-                const results = await Promise.all(devices.map(name => read(name).catch(() => null)));
+                const results = await Promise.all(devices.map(name => read(name)));
                 if (current !== generation || !active()) return;
                 if (results.some(result => [3, 6, 8].includes(result))) return disable();
                 if (chart) chart.panel.title = ['WAN', ...devices].join(' · ');
@@ -424,7 +424,10 @@
                 if (!chart && !previous) return disable();
                 if (chart && previous && devices.length === 1) chart.syncPort(false);
             } catch (_) {
-                if (current === generation) clear();
+                // WebKit can abort the last XHR before pagehide. A transport
+                // failure isn't a new counter reading. Keep the last complete
+                // batch until its original expiry, without extending it.
+                if (current === generation && !previous && !chart) disable();
             } finally {
                 busy = false;
             }

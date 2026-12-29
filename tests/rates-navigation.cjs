@@ -15,7 +15,7 @@ async function check(engine) {
     const b = await pw[engine].launch(engine==='chromium'?{channel:'chrome'}:{});
     const p = await b.newPage({viewport:{width:390,height:780},locale:'en-US',isMobile:true,hasTouch:true});
     p.setDefaultTimeout(7000);
-    let clock = 1900000000000, counter = 1024, wan = 'eth0', denied = false;
+    let clock = 1900000000000, counter = 1024, wan = 'eth0', denied = false, abortRead = false;
     const reads = [], errors = [];
     p.on('pageerror', error => errors.push(error.stack || error.message));
     await p.route('**/*', async r => {
@@ -32,6 +32,10 @@ async function check(engine) {
         const isDevice=q=>q.params?.[1]==='network.device'&&q.params[2]==='status'&&q.params[3]?.name;
         const native=new Set(batch.some(q=>isDevice(q)&&q.params[3].name==='eth3')
             ? ['eth0','eth1','eth2','eth3'] : []);
+        if (abortRead && batch.length===1 && isDevice(batch[0])) {
+            abortRead=false;
+            return r.abort('aborted');
+        }
         if(!batch.some(q=>isDevice(q)||['dump','getNetworkDevices'].includes(q.params?.[2]))) return r.continue();
         const response=await r.fetch(), json=await response.json();
         for(const q of batch){
@@ -94,6 +98,16 @@ async function check(engine) {
         await p.waitForSelector('.cl-rate-plot path[d]',{state:'attached'});
         await p.evaluate(()=>clearInterval(L.Poll.timer));
         assert.equal(await speed(),'8 KiB/s');
+        // On WebKit an unfinished XHR may be aborted before pagehide.
+        // A rejected read must not erase the last complete measurement.
+        await open('system/system');
+        await p.waitForLoadState('networkidle');
+        abortRead=true;
+        await sample(16384);
+        assert.equal(abortRead,false);
+        await open(overview);
+        assert.equal(await speed(),'8 KiB/s','history lost on request cancellation');
+        await p.waitForFunction(()=>document.querySelector('.cl-rate-line')?.getAttribute('d')?.startsWith('M88 '));
         await open('system/system');
         await sample(2048);
         wan='eth2';
