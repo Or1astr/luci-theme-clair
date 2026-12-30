@@ -117,6 +117,10 @@ async function run(engine) {
                const style=getComputedStyle(pane);
                if(!/^rgba\(.+, 0\.\d+\)$/.test(style.backgroundColor) ||
                    !(style.backdropFilter||style.webkitBackdropFilter)?.includes('blur('))bad.push(['missing glass',selector]);
+               const rim=getComputedStyle(pane,'::after');
+               if(rim.pointerEvents!=='none'||rim.maskImage==='none'||!rim.backgroundImage.includes('gradient')||
+                  rim.borderTopLeftRadius!==style.borderTopLeftRadius||parseFloat(rim.paddingTop)<1)
+                  bad.push(['glass edge',selector]);
             }
             for(const n of document.querySelectorAll('.cl-rate,.cl-rate-source,.cl-rate-total bdi,.cl-total,.cl-device-table .td:last-child,.cl-speed,.cl-rate-value')) {
                if(n.scrollWidth>n.clientWidth+2&&n.clientWidth>0) bad.push(['text',n.className,n.innerText]);
