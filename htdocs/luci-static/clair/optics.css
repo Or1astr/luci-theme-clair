@@ -10,7 +10,7 @@
     --cl-cast:0 12px 36px rgb(16 35 60 / 12%),0 2px 7px rgb(16 35 60 / 6%);
     --cl-workspace:#fdfefe;
     --cl-through:.065;
-    --cl-form:rgb(251 253 255 / 76%);
+    --cl-form:rgb(248 252 255 / 61%);
     --cl-rail:#fcfdff;
     --cl-well:rgb(20 38 64 / 7.5%);
     --cl-active:#003970;
@@ -24,7 +24,7 @@
     --cl-cast:0 16px 44px rgb(0 4 16 / 24%),0 2px 8px rgb(0 4 16 / 14%);
     --cl-workspace:#121316;
     --cl-through:.095;
-    --cl-form:rgb(10 16 27 / 72%);
+    --cl-form:rgb(10 16 27 / 62%);
     --cl-rail:#0d111a;
     --cl-well:rgb(240 246 255 / 10%);
     --cl-active:#c1e3ff;
@@ -66,7 +66,7 @@ body.cl-auth .cl-login {
     border-radius:calc(var(--cl-control-r) + var(--cl-pad));
     background:var(--cl-form);
     box-shadow:var(--cl-cast);
-    -webkit-backdrop-filter:blur(12px) saturate(115%); backdrop-filter:blur(12px) saturate(115%);
+    -webkit-backdrop-filter:blur(7px) saturate(112%); backdrop-filter:blur(7px) saturate(112%);
 }
 .cl-optical-edge,.cl-previous-art {
     position:absolute; inset:0; width:100%; height:100%; display:block;
@@ -90,7 +90,7 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) {
     font-kerning:normal; line-height:1.2; margin:0 0 1.3rem; text-align:center;
 }
 .cl-login .cl-credentials {
-    background:rgb(255 255 255 / 60%);
+    background:rgb(255 255 255 / 64%);
     border:0; border-radius:var(--cl-control-r); padding:0 1.15rem;
     color:var(--cl-ink); -webkit-backdrop-filter:none; backdrop-filter:none;
 }
@@ -116,7 +116,9 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) {
 .cl-login .cl-submit {
     position:relative; border-radius:var(--cl-command-radius); color:var(--cl-ink); box-shadow:var(--cl-command-shadow);
     margin-top:1rem; min-height:calc(2 * var(--cl-control-r)); font-size:1.03rem; font-weight:560;
-    background:var(--cl-command-fill); border:none; width:100%; padding:.6rem 1rem;
+    background:var(--cl-command-fill);
+    background:color-mix(in srgb,var(--cl-command-fill) 58%,transparent);
+    border:none; width:100%; padding:.6rem 1rem;
     transition:filter .15s, transform .15s var(--ease);
 }
 .cl-submit:hover { filter:brightness(1.035); }
@@ -206,24 +208,75 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) {
     #cl-side #cl-search { height: 2.35rem; }
 }
 @media (max-width:850px) {
-    /* Anchor the fade and the artwork together. Paint the same crop behind
-     * the sticky controls so scrolling content cannot show through them. */
+    /* A single stable crop continues under the sections. Repeat the same
+       crop in the toolbar so scrolling text cannot bleed through it. */
     body.cl-app {
-        --cl-wash:rgb(255 255 255 / 83%);
-        --cl-paper:linear-gradient(var(--cl-wash),var(--canvas) 14rem),
+        --cl-wash:rgb(242 247 255 / 72%);
+        --cl-paper:linear-gradient(var(--cl-wash),var(--cl-wash)),
                    var(--cl-art) center/cover no-repeat var(--canvas);
+        --cl-glass-filter:blur(18px) saturate(130%);
+        --cl-pane:rgb(255 255 255 / 65%);
+        --cl-lip:rgb(255 255 255 / 78%);
+        --cl-shade:rgb(34 59 99 / 10%);
+        --secondary:#465369;
         background:var(--canvas);
     }
-    [data-darkmode="true"] body.cl-app { --cl-wash:rgb(20 20 22 / 71%); }
-    body.cl-app::before { height:24rem; background:var(--cl-paper); }
-    #cl-workspace > #cl-bar {
-        background:var(--cl-paper);
-        background-position:center, center calc(50% + (24rem - var(--bar-height) - env(safe-area-inset-top,0px)) / 2);
-        -webkit-backdrop-filter:none; backdrop-filter:none;
+    [data-darkmode="true"] body.cl-app {
+        --cl-wash:rgb(10 14 28 / 62%);
+        --cl-pane:rgb(31 35 49 / 66%);
+        --cl-lip:rgb(207 226 255 / 21%);
+        --cl-shade:rgb(0 0 0 / 22%);
+        --secondary:#c0c9dc;
     }
+    body.cl-app::before, #cl-bar > .cl-backdrop::before {
+        /* Keep the crop anchored when Safari changes its toolbar height. */
+        height:calc(max(100vh,min(230vw,82rem)) + 32px);
+        height:calc(max(100lvh,min(230vw,82rem)) + 32px); margin:-16px;
+        background:var(--cl-paper); filter:blur(6px);
+    }
+    #cl-workspace > #cl-bar {
+        background:var(--canvas); -webkit-backdrop-filter:none; backdrop-filter:none;
+    }
+    #cl-bar > .cl-backdrop {
+        display:block; position:absolute; inset:0; overflow:hidden; z-index:-1; pointer-events:none;
+    }
+    #cl-bar > .cl-backdrop::before { content:""; display:block; }
     @media (max-height:430px) {
         #cl-workspace > #cl-bar { background:transparent; box-shadow:none; }
+        #cl-bar > .cl-backdrop { display:none; }
     }
+
+    /* Keep each heading and its disclosure target outside the reading pane. */
+    body.cl-app.cl-overview #view > .cbi-section[data-cl-section] {
+        border-block-start:0; padding-block-start:0;
+    }
+    body.cl-app.cl-overview #view {
+        --cl-card-pad:clamp(.65rem,3.8vw,1.1rem);
+        row-gap:1.1rem;
+    }
+    /* Align the data columns to the section. Extend only the glass and
+       disclosure heading into the surrounding inset. */
+    body.cl-app.cl-overview #view > :is([data-cl-section="system"],[data-cl-section="memory"],[data-cl-section="storage"]) {
+        margin-inline:var(--cl-card-pad);
+    }
+    body.cl-app.cl-overview #view > :is([data-cl-section="system"],[data-cl-section="memory"],[data-cl-section="storage"]) > :is(.cbi-title,.cl-legacy-title,div:has(> :is(.cl-device-table,.cl-capacity))) {
+        margin-inline:calc(-1 * var(--cl-card-pad));
+    }
+    body.cl-app #view :is(.cl-rate-body,.cl-port-list,.cl-up-group,.cl-device-table,.table.cl-capacity,table[data-cl-lease-table]),
+    body.cl-app #view .cl-system-layout :is(.cl-form-group,.cl-time-band),
+    body.cl-app:not(.cl-overview) #view .cbi-map > .cbi-tblsection,
+    body.cl-app:not(.cl-overview) #view .cbi-map > .cbi-section:not(.cl-system-layout,.cbi-tblsection) > .cbi-section-node:not(:has(> .cbi-section-node)) {
+        --cl-fill:transparent;
+        background:var(--cl-pane); border-radius:var(--cl-panel-radius);
+        box-shadow:inset 0 1px 0 var(--cl-lip),inset 0 0 0 .5px var(--cl-lip),0 3px 9px -4px var(--cl-shade);
+        -webkit-backdrop-filter:var(--cl-glass-filter);
+        backdrop-filter:var(--cl-glass-filter);
+    }
+    body.cl-app.cl-overview #view :is(.cl-device-table,.table.cl-capacity,table[data-cl-lease-table]) {
+        padding:.65rem var(--cl-card-pad) .8rem;
+    }
+    body.cl-app #view .cl-device-table .tr:first-child { border-top:0; }
+    body.cl-app #view .cl-rate-body { background:color-mix(in srgb,var(--cl-pane) 90%,transparent); }
     /* WebKit can flatten backdrop filters on a moving layer. Blur the
        content once, below the actual drawer, while the document is inert. */
     body.cl-drawer #cl-side, [data-darkmode="true"] body.cl-drawer #cl-side {
@@ -240,6 +293,14 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) {
 }
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
     body.cl-app { --cl-paper:var(--canvas); }
+    @media (max-width:850px) {
+        #cl-bar > .cl-backdrop { display:none; }
+        body.cl-app #view {
+            --cl-pane:var(--surface); --cl-glass-filter:none;
+            --cl-lip:transparent; --cl-shade:transparent;
+        }
+        body.cl-app #view .cl-rate-body { background:var(--surface); }
+    }
     body.cl-auth::before, body.cl-app::before, body.cl-auth::after, body.cl-app::after,
     .cl-optical-edge { display:none; }
     #cl-workspace, body.cl-auth,body.cl-app,body.cl-auth .cl-login,body.cl-app #cl-side,
@@ -249,6 +310,7 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) {
     #cl-side #cl-nav .cl-sub a[aria-current="page"], [data-darkmode="true"] #cl-side #cl-nav .cl-sub a[aria-current="page"] {
         background:var(--primary); color:white;
     }
+    body.cl-auth .cl-login .cl-submit { background:var(--cl-command-fill); }
     body.cl-auth .cl-login .cl-credentials { outline:1px solid var(--edge); outline-offset:-1px; }
 }
 /* Keep accessibility preferences inside a group. OpenClash removes top-level reduced-motion rules. */

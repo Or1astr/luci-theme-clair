@@ -72,6 +72,26 @@ async function check(browser,engine,mode) {
     }
     try {
         await load('status/overview?field=1','#status_leases tr[data-cl-lease]');
+        // Every reading pane needs a translucent fill over the same fixed
+        // wallpaper, including those below the first screen.
+        const panes = ['.cl-rate-body','.cl-device-table','.cl-ram','.cl-volumes','.cl-port-list','.cl-up-group'];
+        await p.waitForFunction(selectors=>selectors.every(s=>document.querySelector(s)),panes);
+        const surfaces=()=>p.evaluate(selectors=>selectors.map(s=>{
+            const css=getComputedStyle(document.querySelector(s));
+            return [css.backgroundColor,css.backdropFilter||css.webkitBackdropFilter];
+        }),panes);
+        for(const [color,filter] of await surfaces()){
+            assert.match(color,/^rgba\(.+, 0\.\d+\)$/,tag+' '+color);
+            assert.match(filter,/blur\(/,tag+' '+filter);
+        }
+        await p.emulateMedia({contrast:'more'});
+        if(await p.evaluate(()=>matchMedia('(prefers-contrast:more)').matches)){
+            for(const [color,filter] of await surfaces()){
+                assert.match(color,/^rgb\(/,tag+' '+color);
+                assert.equal(filter,'none');
+            }
+        }
+        await p.emulateMedia({contrast:'no-preference'});
         const original=await paint('top');
         for(const y of [2,3,48,190,460]) {
             await go(y);

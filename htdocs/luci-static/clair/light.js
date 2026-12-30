@@ -85,7 +85,7 @@
         g.drawImage(source,0,0,width,height);
         const frame=g.getImageData(0,0,width,height);
         const src=frame.data, tmp=new Float32Array(src.length);
-        const sigma=3.3;
+        const sigma=2.45;
         const radius=Math.ceil(sigma*2.9);
         const kernel=Array.from({length:radius*2+1},(_,k)=>Math.exp(-.5*((k-radius)/sigma)**2));
         for(let pass=0;pass<2;pass++) {
@@ -114,7 +114,7 @@
         for(let i=0;i<src.length;i+=4) {
             const luma=Math.sqrt(.213*src[i]**2+.715*src[i+1]**2+.072*src[i+2]**2);
             const light=luma/255;
-            const a=dark ? .36+.25*light : .60-.27*light;
+            const a=dark ? .06+.58*light**1.46 : .10+.50*(1-light)**2;
             for(let k=0;k<3;k++) src[i+k]=src[i+k]*(1-a)+tint[k]*a;
             src[i+3]=255;
         }
@@ -173,9 +173,9 @@
         const halfW = W/2, halfH = H/2;
         const continuous=CSS.supports('clip-path','shape(from 0 0, line to 100% 0, line to 0 100%, close)');
         const r=Math.min(halfW,halfH,radius*scale*(continuous ? 1.235 : 1));
-        const rim=Math.min(radius*.3,11.5)*scale;
-        const thickness=12;
-        const clarity=.50;
+        const rim=Math.min(radius*.18,7)*scale;
+        const thickness=14;
+        const clarity=.90;
         // Rounded-rectangle distance and the local outward normal. A curved
         // outer lip bends adjacent features inward while the center stays
         // frosted. CSS provides the fallback when canvas is unavailable.
