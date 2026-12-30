@@ -67,7 +67,7 @@ Clair follows your system’s light or dark appearance. Once you sign in, use th
 
 ## Installation
 
-**Clair 0.1.30-r1** requires a version of LuCI that uses ucode templates. We tested the APK on OpenWrt 25.12.5. The IPK passed offline checks and still needs testing on an opkg router.
+**Clair 0.1.31-r1** requires a version of LuCI that uses ucode templates. We tested the APK on OpenWrt 25.12.5. The IPK passed offline checks and still needs testing on an opkg router.
 
 ### 1. Build on your computer
 
@@ -89,8 +89,8 @@ Locally built APKs are unsigned. Only use a package you built yourself or obtain
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.30-r1.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.30-r1.apk
+grep '  luci-theme-clair-0.1.31-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.31-r1.apk
 ```
 
 </details>
@@ -100,8 +100,8 @@ apk add --allow-untrusted ./luci-theme-clair-0.1.30-r1.apk
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.30-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.30-r1_all.ipk
+grep '  luci-theme-clair_0.1.31-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.31-r1_all.ipk
 ```
 
 </details>

@@ -8,8 +8,6 @@
     --cl-ink:#101722;
     --cl-subdued:#34475d;
     --cl-cast:0 12px 36px rgb(16 35 60 / 12%),0 2px 7px rgb(16 35 60 / 6%);
-    --cl-workspace:#fdfefe;
-    --cl-through:.065;
     --cl-form:rgb(248 252 255 / 61%);
     --cl-rail:#fcfdff;
     --cl-well:rgb(20 38 64 / 7.5%);
@@ -22,8 +20,6 @@
     --cl-ink:#fafbff;
     --cl-subdued:#ced8e5;
     --cl-cast:0 16px 44px rgb(0 4 16 / 24%),0 2px 8px rgb(0 4 16 / 14%);
-    --cl-workspace:#121316;
-    --cl-through:.095;
     --cl-form:rgb(10 16 27 / 62%);
     --cl-rail:#0d111a;
     --cl-well:rgb(240 246 255 / 10%);
@@ -185,6 +181,22 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) {
 }
 #cl-workspace { position:relative; min-width:0; }
 @media not all and (max-width:850px) {
+    body.cl-app {
+        --cl-workspace:#e9eff7;
+        --cl-through:.105;
+        --cl-pane:rgb(255 255 255 / 61%);
+        --cl-lip:rgb(255 255 255 / 87%);
+        --cl-shade:rgb(36 52 78 / 11%);
+        --secondary:#515c70;
+    }
+    [data-darkmode="true"] body.cl-app {
+        --cl-workspace:#101117;
+        --cl-through:.115;
+        --cl-pane:rgb(62 68 86 / 38%);
+        --cl-lip:rgb(213 226 255 / 16%);
+        --cl-shade:rgb(0 0 0 / 24%);
+        --secondary:#c0c7d7;
+    }
     .cl-app {
         --rail:calc(var(--side-width) + var(--side-inset));
         --window-radius:2.25rem;
@@ -214,7 +226,6 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) {
         --cl-wash:rgb(242 247 255 / 72%);
         --cl-paper:linear-gradient(var(--cl-wash),var(--cl-wash)),
                    var(--cl-art) center/cover no-repeat var(--canvas);
-        --cl-glass-filter:blur(18px) saturate(130%);
         --cl-pane:rgb(255 255 255 / 65%);
         --cl-lip:rgb(255 255 255 / 78%);
         --cl-shade:rgb(34 59 99 / 10%);
@@ -246,6 +257,22 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) {
         #cl-bar > .cl-backdrop { display:none; }
     }
 
+    /* WebKit can flatten backdrop filters on a moving layer. Blur the
+       content once, below the actual drawer, while the document is inert. */
+    body.cl-drawer #cl-side, [data-darkmode="true"] body.cl-drawer #cl-side {
+        background:rgb(255 255 255 / 58%); box-shadow:var(--cl-cast);
+        -webkit-backdrop-filter:none; backdrop-filter:none;
+    }
+    [data-darkmode="true"] body.cl-drawer #cl-side { background:rgb(48 50 60 / 42%); }
+    body.cl-drawer #cl-workspace, body.cl-drawer::before { filter:blur(21px) saturate(132%); }
+    /* Keep data from showing through the panel as it slides off screen. */
+    body.cl-app:not(.cl-drawer) #cl-side { background:var(--side); }
+    body.cl-drawer #cl-dim { background:rgb(9 14 25 / 14%); }
+    #cl-bar .cl-bar-inner { padding-block:.65rem; }
+    #cl-side .cl-icon { box-shadow:none; background:var(--cl-well); }
+}
+@media screen {
+    body.cl-app { --cl-glass-filter:blur(18px) saturate(130%); }
     /* Keep each heading and its disclosure target outside the reading pane. */
     body.cl-app.cl-overview #view > .cbi-section[data-cl-section] {
         border-block-start:0; padding-block-start:0;
@@ -253,6 +280,15 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) {
     body.cl-app.cl-overview #view {
         --cl-card-pad:clamp(.65rem,3.8vw,1.1rem);
         row-gap:1.1rem;
+    }
+    @container (min-width:55rem) {
+        .cl-overview #view.cl-paired { column-gap:1.6rem; }
+        .cl-overview #view.cl-paired > [data-cl-section="system"]:not(.cl-folded) {
+            display:grid; grid-template-rows:auto 1fr; grid-template-columns:minmax(0,1fr);
+        }
+        .cl-overview #view.cl-paired > [data-cl-section="system"]:not(.cl-folded) > div:has(> .cl-device-table) {
+            display:grid; grid-template-columns:minmax(0,1fr);
+        }
     }
     /* Align the data columns to the section. Extend only the glass and
        disclosure heading into the surrounding inset. */
@@ -277,30 +313,15 @@ body.cl-auth .cl-login:has(> .cl-optical-edge[data-ready]) {
     }
     body.cl-app #view .cl-device-table .tr:first-child { border-top:0; }
     body.cl-app #view .cl-rate-body { background:color-mix(in srgb,var(--cl-pane) 90%,transparent); }
-    /* WebKit can flatten backdrop filters on a moving layer. Blur the
-       content once, below the actual drawer, while the document is inert. */
-    body.cl-drawer #cl-side, [data-darkmode="true"] body.cl-drawer #cl-side {
-        background:rgb(255 255 255 / 58%); box-shadow:var(--cl-cast);
-        -webkit-backdrop-filter:none; backdrop-filter:none;
-    }
-    [data-darkmode="true"] body.cl-drawer #cl-side { background:rgb(48 50 60 / 42%); }
-    body.cl-drawer #cl-workspace, body.cl-drawer::before { filter:blur(21px) saturate(132%); }
-    /* Keep data from showing through the panel as it slides off screen. */
-    body.cl-app:not(.cl-drawer) #cl-side { background:var(--side); }
-    body.cl-drawer #cl-dim { background:rgb(9 14 25 / 14%); }
-    #cl-bar .cl-bar-inner { padding-block:.65rem; }
-    #cl-side .cl-icon { box-shadow:none; background:var(--cl-well); }
 }
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
     body.cl-app { --cl-paper:var(--canvas); }
-    @media (max-width:850px) {
-        #cl-bar > .cl-backdrop { display:none; }
-        body.cl-app #view {
-            --cl-pane:var(--surface); --cl-glass-filter:none;
-            --cl-lip:transparent; --cl-shade:transparent;
-        }
-        body.cl-app #view .cl-rate-body { background:var(--surface); }
+    #cl-bar > .cl-backdrop { display:none; }
+    body.cl-app #view {
+        --cl-pane:var(--surface); --cl-glass-filter:none;
+        --cl-lip:transparent; --cl-shade:transparent;
     }
+    body.cl-app #view .cl-rate-body { background:var(--surface); }
     body.cl-auth::before, body.cl-app::before, body.cl-auth::after, body.cl-app::after,
     .cl-optical-edge { display:none; }
     #cl-workspace, body.cl-auth,body.cl-app,body.cl-auth .cl-login,body.cl-app #cl-side,

@@ -97,7 +97,7 @@ async function run(engine) {
       await p.reload();await waitForRates();
       const reload=diff(loaded,await shot('reload'));
       assert(reload<1.8,'reloaded frame '+reload);
-      for(const w of [320,390,851,960,1024,1100,1200,1280,1366,1440,1680,1920]){
+      for(const w of [320,390,768,820,850,851,960,1024,1100,1194,1200,1280,1366,1440,1680,1920]){
          await p.setViewportSize({width:w,height:w===851?980:860});await p.waitForTimeout(140);
          const issues=await p.evaluate(()=>{
             const bad=[];
@@ -111,6 +111,13 @@ async function run(engine) {
                if(paper.backgroundSize!=='cover'||paper.filter==='none'||+paper.opacity<=0||+paper.opacity>.12)
                    bad.push('unprotected wallpaper');
             }else if(rail.getClientRects().length)bad.push('desktop glass on mobile');
+            for(const selector of ['.cl-rate-body','.cl-device-table','.cl-ram','.cl-volumes','.cl-port-list','.cl-up-group']){
+               const pane=document.querySelector(selector);
+               if(!pane){bad.push(['missing pane',selector]);continue;}
+               const style=getComputedStyle(pane);
+               if(!/^rgba\(.+, 0\.\d+\)$/.test(style.backgroundColor) ||
+                   !(style.backdropFilter||style.webkitBackdropFilter)?.includes('blur('))bad.push(['missing glass',selector]);
+            }
             for(const n of document.querySelectorAll('.cl-rate,.cl-rate-source,.cl-rate-total bdi,.cl-total,.cl-device-table .td:last-child,.cl-speed,.cl-rate-value')) {
                if(n.scrollWidth>n.clientWidth+2&&n.clientWidth>0) bad.push(['text',n.className,n.innerText]);
             }
