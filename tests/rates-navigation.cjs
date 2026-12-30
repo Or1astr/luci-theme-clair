@@ -62,6 +62,7 @@ async function check(engine) {
         await p.waitForFunction(()=>L.loaded && document.querySelector('#view > :not(.spinning)'));
         if (warm) await p.waitForFunction(()=>L.Poll.queue.some(x=>x.fn.name==='pollWAN'));
         await p.evaluate(()=>clearInterval(L.Poll.timer));
+        if (warm) assert.equal(await p.evaluate(()=>L.Poll.queue.find(x=>x.fn.name==='pollWAN').i),route.startsWith(overview)?1:2);
         if (route===overview) await p.locator('.cl-rates[title*="'+wan+'"]').waitFor();
         else if (route.startsWith(overview)) await p.locator('.cl-rate-toggle[aria-expanded=false]').waitFor();
         else assert.equal(await p.locator('.cl-rates').count(),0);

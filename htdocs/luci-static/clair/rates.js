@@ -12,7 +12,7 @@
 
     // Monotonic timestamps relative to the same epoch survive navigation.
     const now = () => performance.timeOrigin ? performance.timeOrigin + performance.now() : Date.now();
-    const interval = 2, windowSize = 60000, maxAge = 8000;
+    const interval = overview ? 1 : 2, windowSize = 60000, maxAge = 8000;
     const series = [];
     const chart = overview ? createChart() : null;
     let previous, expiry;
@@ -168,6 +168,11 @@
             draw(snapshot.points, snapshot.peak);
         }
 
+        function onScreen() {
+            const bounds = plot.getBoundingClientRect();
+            return bounds.bottom > 0 && bounds.top < innerHeight;
+        }
+
         function updatePlot(last) {
             const before = snapshot;
             const prev = before?.last;
@@ -180,8 +185,7 @@
             const oldest = before.points[0];
             if (prev.time - (oldest.time - oldest.dt) >= windowSize &&
                 before.points.every(p => p.tx === last.tx && p.rx === last.rx)) return draw(series, peak);
-            const bounds = plot.getBoundingClientRect();
-            if (bounds.bottom <= 0 || bounds.top >= innerHeight) return draw(series, peak);
+            if (!onScreen()) return draw(series, peak);
 
             // Only the newest tip grows. Translate the original measured
             // points together, with one vertical scale for both directions.
@@ -253,7 +257,7 @@
             }
         }
 
-        return { panel, toggle, body, source, display, syncPort, settle };
+        return { panel, toggle, body, source, display, syncPort, settle, onScreen };
     }
 
     // LuCI lists every interface with a default route, including standbys.
@@ -464,6 +468,10 @@
         }
         async function pollWAN() {
             if (busy || !active()) return;
+            // Leave headroom for timer jitter and the previous RPC midpoint.
+            // Skip alternate overview ticks off screen, before resolving links.
+            const minGap = chart?.onScreen() ? 700 : 1600;
+            if (previous && now() - previous.time < minGap) return;
             busy = true;
             const current = generation;
             try {
@@ -495,7 +503,7 @@
                 }
                 const sent = now();
                 // Navigating several times in one interval needs no extra reads.
-                if (previous && sent - previous.time < 1000) return;
+                if (cached && previous && sent - previous.time < minGap) return;
                 const results = await Promise.all(devices.map(name => read(name)));
                 if (current !== generation || !active()) return;
                 if (results.some(result => [3, 6, 8].includes(result))) return disable();

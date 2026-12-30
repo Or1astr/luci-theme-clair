@@ -57,7 +57,7 @@ async function check(engine) {
             clearInterval(L.Poll.timer);
             window.fetchRate = L.Poll.queue.find(t => t.fn.name === 'pollWAN').fn;
         });
-        // Clear the sampler's one-second guard even on a fast local RPC.
+        // Clear the sampler's duplicate-read guard even on a fast local RPC.
         await p.waitForTimeout(1100);
         assert.equal(await p.locator('.cl-rate-ticks > *').count(), 3);
         step = 2;

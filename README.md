@@ -67,7 +67,7 @@
 
 ## 安装
 
-**0.1.28-r1** 适用于使用 ucode 模板的 LuCI。APK 已在 OpenWrt 25.12.5 上验证安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
+**0.1.29-r1** 适用于使用 ucode 模板的 LuCI。APK 已在 OpenWrt 25.12.5 上验证安装。IPK 已通过离线打包检查，尚未在 opkg 设备上实装。
 
 ### 1. 在电脑上构建
 
@@ -89,8 +89,8 @@ python3 -B tools/package/check.py
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair-0.1.28-r1.apk$' SHA256SUMS | sha256sum -c - &&
-apk add --allow-untrusted ./luci-theme-clair-0.1.28-r1.apk
+grep '  luci-theme-clair-0.1.29-r1.apk$' SHA256SUMS | sha256sum -c - &&
+apk add --allow-untrusted ./luci-theme-clair-0.1.29-r1.apk
 ```
 
 </details>
@@ -100,8 +100,8 @@ apk add --allow-untrusted ./luci-theme-clair-0.1.28-r1.apk
 
 ```sh
 cd /tmp
-grep '  luci-theme-clair_0.1.28-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
-opkg install ./luci-theme-clair_0.1.28-r1_all.ipk
+grep '  luci-theme-clair_0.1.29-r1_all.ipk$' SHA256SUMS | sha256sum -c - &&
+opkg install ./luci-theme-clair_0.1.29-r1_all.ipk
 ```
 
 </details>
@@ -125,7 +125,7 @@ Clair 分别按 LuCI 的 IPv4 和 IPv6 默认路由，选择优先级最高（me
 
 累计值从物理端口计数器上次重置时算起。重新拨号后，原网口可能继续累计。换口后直接显示新口的累计值，曲线重新开始。
 
-首次打开概览后，Clair 在当前 LuCI 标签页每 2 秒读取一次端口计数，保留最近 60 秒的曲线。切到其他设置页仍会采样。折叠「WAN 流量」、暂停自动刷新或将标签页切到后台即可暂停。第一次测速需要两次读数。
+Clair 保留最近 60 秒的流量曲线。曲线在屏幕内时每秒读取一次端口计数。滚出屏幕或在同一标签页切换到其他 LuCI 页面后，每 2 秒读取一次。折叠「WAN 流量」、暂停自动刷新或将标签页切到后台即可暂停。第一次测速需要两次读数。
 
 关于双栈连接和物理端口的计量方式，见[外网与存储](docs/REVIEW-0.1.19.md)。
 

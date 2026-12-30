@@ -71,7 +71,7 @@ async function run(engine) {
         await p.evaluate(()=>{
             clearInterval(L.Poll.timer);
             const tasks=L.Poll.queue.filter(e=>e.fn.name==='pollWAN');
-            if(tasks.length!==1||tasks[0].i!==2||L.env.pollinterval!==5)throw Error('Unexpected task interval');
+            if(tasks.length!==1||tasks[0].i!==1||L.env.pollinterval!==5)throw Error('Unexpected task interval');
             window.sampleRates=tasks[0].fn;
         });
         const initialDumps=dumps;
@@ -333,10 +333,22 @@ async function run(engine) {
         await p.waitForFunction(()=>document.querySelector('.cl-rates').getBoundingClientRect().bottom<0);
         await p.waitForTimeout(150);
         const off=calls.length;
+        await sample(1000);
+        assert.equal(calls.length,off,'offscreen chart must skip the one-second tick');
         reply=()=>totals(8176,9216);
-        await sample();assert.equal(calls.length,off+1,'scrolling should keep the WAN warm');
+        await sample(1000);assert.equal(calls.length,off+1,'scrolling should keep the WAN warm');
         assert.deepEqual(await values(),['1 KiB/s','2 KiB/s']);
-        reply=()=>[6];await p.evaluate(()=>scrollTo(0,0));await sample();
+        await p.evaluate(()=>scrollTo(0,0));
+        await p.waitForFunction(()=>document.querySelector('.cl-rate-plot').getBoundingClientRect().top<innerHeight);
+        await sample(985);
+        assert.equal(calls.length,off+2,'visible chart should tolerate a slightly early tick');
+        // Let a minute of one-second readings replace the slower history.
+        for (let i=0;i<61;i++) await sample(1000);
+        assert.equal(calls.length,off+63);
+        const anchors=await p.locator('.cl-rate-line').evaluateAll(lines=>
+            lines.map(line=>line.getAttribute('d').match(/[MLC]/g).length));
+        assert.deepEqual(anchors,[61,61]);
+        reply=()=>[6];await sample();
         await p.waitForSelector('.cl-rates',{state:'detached'});
         assert(await p.evaluate(()=>L.Poll.active()&&!L.Poll.queue.some(e=>e.fn===window.sampleRates)));
         const end=calls.length;

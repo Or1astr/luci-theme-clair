@@ -185,7 +185,7 @@ async function foldPorts(page) {
     await page.locator(bank+' .cl-port-list').waitFor({state:'hidden'});
     assert(await chart.isVisible());
     await page.waitForFunction(old=>{
-        // Tens of GiB rounded to 0.1 GiB need not change every two seconds.
+        // Tens of GiB rounded to 0.1 GiB need not change every second.
         const lines=[...document.querySelectorAll('#view > .cl-rates .cl-rate-line[d]')];
         return lines.length===2 && lines.every((n,i)=>n.getAttribute('d')!==old[i]) &&
             document.querySelectorAll('#view > .cl-rates .cl-rate-value small:not(:empty)').length===2;
@@ -410,7 +410,7 @@ async function run(engine) {
                 const expected=await nativeRows(p);
                 assert.equal(expected.length,count);
                 // 29_ports asks for status(eth0) too, even on single-port
-                // boards. Let the one-second duplicate-read guard expire
+                // boards. Let the duplicate-read guard expire
                 // before isolating one WAN callback after the PSE reads.
                 await p.waitForTimeout(1100);
                 const checkpoint=samples.length;

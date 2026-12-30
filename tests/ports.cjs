@@ -84,10 +84,13 @@ async function checkDemo(page,standalone,exportBook){
   assert(await panel.isVisible());
   const previous=await panel.locator('.cl-rate-total bdi').allTextContents();
   const initial=await page.locator('.cl-rate-line').evaluateAll(lines=>lines.map(line=>line.getAttribute('d')));
-  await page.waitForFunction(paths=>{
+  // At one-second intervals a new sample may round to the same 0.1 GiB.
+  await page.waitForFunction(({paths,previous})=>{
     const lines=[...document.querySelectorAll('.cl-rate-line[d]')];
-    return lines.length===2 && lines.every((line,i)=>line.getTotalLength()>0 && line.getAttribute('d')!==paths[i]);
-  },initial,{timeout:7500});
+    const totals=[...document.querySelectorAll('.cl-rate-total bdi')];
+    return lines.length===2 && lines.every((line,i)=>line.getTotalLength()>0 && line.getAttribute('d')!==paths[i])
+      && totals.length===2 && totals.every((sum,i)=>parseFloat(sum.textContent)>parseFloat(previous[i]));
+  },{paths:initial,previous},{timeout:7500});
   const current=await panel.locator('.cl-rate-total bdi').allTextContents();
   assert(current.every((sum,i)=>parseFloat(sum)>parseFloat(previous[i])),'WAN stopped with folded ports');
   assert.equal(await page.locator('.cl-rate-value small:not(:empty)').count(),2);
